@@ -1,5 +1,10 @@
 # Draftory
 
+M9B.2 adds opt-in [sacrifice accounting](docs/SACRIFICE_ACCOUNTING.md), full-PA
+preparation and supported joint SH/SF outcomes. See the
+[source/calibration report](data/validation/sacrifice-accounting-v1.md).
+Default gameplay and existing publications remain unchanged.
+
 Draftory is an expandable sports drafting and simulation platform. The first
 playable game drafts nine real 2024 MLB hitters within 65 fictional credits and
 simulates a 162-game season in a Rust/WASM Web Worker. Review your record and

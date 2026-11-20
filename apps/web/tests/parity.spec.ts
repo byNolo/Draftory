@@ -8,6 +8,132 @@ import {
 } from './helpers';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
+test('sacrifice opt-in full-PA native/WASM parity, accounting and costs', async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  const sacrifice = JSON.parse(
+    readFileSync('data/fixtures/sacrifice-season-2024-v1.json', 'utf8'),
+  );
+  const runner = JSON.parse(
+    readFileSync('data/fixtures/runner-season-2024-v1.json', 'utf8'),
+  );
+  await page.goto('/__bench.html');
+  const measurements = [];
+  for (const [mode, input] of [
+    ['legacy', fixture],
+    ['runner', runner],
+    ['sacrifice', sacrifice],
+  ] as const) {
+    const worker = await session(page);
+    const runs = [];
+    const expected = nativeDashboard(input);
+    for (let i = 0; i < 6; i++) {
+      const response = await worker.evaluate((w, request) => w.send(request), {
+        type: 'simulate' as const,
+        requestId: `compact-${i}`,
+        inputJson: JSON.stringify(input),
+        output: 'dashboard' as const,
+      });
+      expect(response.type).toBe('result');
+      if (response.type !== 'result') throw new Error(JSON.stringify(response));
+      expect(response.batting).toEqual(expected.batting);
+      expect(response.dashboard).toEqual(expected.dashboard);
+      expect(response).not.toHaveProperty('resultJson');
+      runs.push(response.timings);
+      if (mode === 'sacrifice') {
+        const s = response.batting!.totals;
+        expect(response.summary.schemaVersion).toBe('1.3.0');
+        expect(response.batting!.schemaVersion).toBe('1.1.0');
+        expect(s.plateAppearances).toBe(
+          s.atBats +
+            s.walks +
+            s.hitByPitch +
+            (s.sacrificeHits ?? 0) +
+            (s.sacrificeFlies ?? 0),
+        );
+        expect(s.sacrificeFlies).toBeGreaterThan(0);
+      }
+    }
+    for (const seed of ['0', '18446744073709551615']) {
+      const detailed = { ...input, seed, detail: 'events' };
+      const expected = nativeResult(detailed);
+      for (let i = 0; i < 2; i++) {
+        const response = await worker.evaluate(
+          (w, request) => w.send(request),
+          {
+            type: 'simulate' as const,
+            requestId: `${seed}-${i}`,
+            inputJson: JSON.stringify(detailed),
+            output: 'full' as const,
+          },
+        );
+        expect(response.type).toBe('result');
+        if (response.type !== 'result')
+          throw new Error(JSON.stringify(response));
+        expect(JSON.parse(response.resultJson!)).toEqual(expected);
+      }
+    }
+    measurements.push({
+      mode,
+      inputBytes: Buffer.byteLength(JSON.stringify(input)),
+      runs,
+    });
+    await worker.evaluate((w) => w.terminate());
+  }
+  mkdirSync('target/m9b2', { recursive: true });
+  writeFileSync(
+    `target/m9b2/browser-${info.project.name}.json`,
+    JSON.stringify(measurements, null, 2),
+  );
+});
+
+test('dedicated sacrifice timing samples', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.goto('/__bench.html');
+  const measurements = [];
+  for (const [mode, input] of [
+    ['legacy', fixture],
+    [
+      'runner',
+      JSON.parse(
+        readFileSync('data/fixtures/runner-season-2024-v1.json', 'utf8'),
+      ),
+    ],
+    [
+      'sacrifice',
+      JSON.parse(
+        readFileSync('data/fixtures/sacrifice-season-2024-v1.json', 'utf8'),
+      ),
+    ],
+  ] as const) {
+    const worker = await session(page);
+    const runs = [];
+    for (let i = 0; i < 6; i++) {
+      const response = await worker.evaluate((w, request) => w.send(request), {
+        type: 'simulate' as const,
+        requestId: String(i),
+        inputJson: JSON.stringify(input),
+        output: 'dashboard' as const,
+      });
+      expect(response.type).toBe('result');
+      if (response.type !== 'result') throw new Error(JSON.stringify(response));
+      runs.push(response.timings);
+    }
+    measurements.push({
+      mode,
+      inputBytes: Buffer.byteLength(JSON.stringify(input)),
+      runs,
+    });
+    await worker.evaluate((w) => w.terminate());
+  }
+  mkdirSync('target/m9b2', { recursive: true });
+  writeFileSync(
+    `target/m9b2/timing-${info.project.name}.json`,
+    JSON.stringify(measurements, null, 2),
+  );
+});
+
 test('runner transitions opt-in native/WASM parity and measured season costs', async ({
   page,
 }, info) => {

@@ -82,6 +82,8 @@ export type SeasonSuccess = Extract<WorkerResponse, { type: 'result' }> & {
 
 // Compact projection v1: counters copied directly from Rust season box scores.
 export interface BattingLine {
+  sacrificeHits?: number;
+  sacrificeFlies?: number;
   plateAppearances: number;
   atBats: number;
   hits: number;
@@ -97,7 +99,7 @@ export interface BattingLine {
   runsBattedIn: number;
 }
 export interface SeasonBatting {
-  schemaVersion: '1.0.0';
+  schemaVersion: '1.0.0' | '1.1.0';
   teamId: string;
   totals: BattingLine;
   batters: { batterId: string; stats: BattingLine }[];
@@ -105,6 +107,8 @@ export interface SeasonBatting {
 
 // Dashboard projection v1. All pairs are user/opponent, including inning lines.
 export interface DashboardGame {
+  sacrificeHits?: [number, number];
+  sacrificeFlies?: [number, number];
   gameNumber: number;
   opponentId: string;
   userHome: boolean;

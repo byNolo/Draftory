@@ -13,7 +13,7 @@ export function simulatedRates(s: BattingLine) {
     avg: ratio(s.hits, s.atBats),
     obp: ratio(
       s.hits + s.walks + s.hitByPitch,
-      s.atBats + s.walks + s.hitByPitch,
+      s.atBats + s.walks + s.hitByPitch + (s.sacrificeFlies ?? 0),
     ),
     slg: ratio(
       s.singles + 2 * s.doubles + 3 * s.triples + 4 * s.homeRuns,

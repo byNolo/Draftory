@@ -126,6 +126,7 @@ pub(crate) fn simulate_game_prepared(
         crate::CONTEXT_INPUT_SCHEMA_VERSION,
         crate::DEFENSE_INPUT_VERSION,
         crate::RUNNER_INPUT_VERSION,
+        crate::SACRIFICE_INPUT_VERSION,
     ]
     .contains(&input.schema_version.as_str())
     {

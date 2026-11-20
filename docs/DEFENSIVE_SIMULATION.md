@@ -1,5 +1,9 @@
 # Error-avoidance simulation v1 (M8C.4)
 
+M9B.2 [sacrifice rules](SACRIFICE_ACCOUNTING.md) reject this immutable supplement,
+as M9B.1 does. Compatibility requires a separately versioned error/out mapping
+against the full-PA joint table; no current defensive rating or effect is retuned.
+
 This is an **opt-in experiment**, not an overall defensive ability model. At the
 completed lineup screen select **Experimental error avoidance**. Unchecked is
 the original neutral-defense simulation and remains the default/comparison mode.

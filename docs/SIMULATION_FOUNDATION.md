@@ -1,5 +1,8 @@
 # Rust simulation foundation — contract decision and implementation scope
 
+M9B.2 adds separate opt-in [full-PA sacrifice preparation and SH/SF accounting](SACRIFICE_ACCOUNTING.md).
+It preserves the earlier rules and replay modes documented below.
+
 M9B.1 adds a separate opt-in [runner-transition ruleset](RUNNER_TRANSITIONS.md)
 for source-supported hit running outs, batter extra advances and force/timing
 accounting. The legacy behavior documented below remains available and unchanged.

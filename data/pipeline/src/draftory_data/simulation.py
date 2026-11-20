@@ -192,7 +192,12 @@ def verify_historical_profile(profile: dict, dataset: Dataset) -> None:
 
 
 def prepare_profile(
-    profile: dict, dataset: Dataset, policy: PreparationPolicy, context: dict
+    profile: dict,
+    dataset: Dataset,
+    policy: PreparationPolicy,
+    context: dict,
+    *,
+    outcome_mapper=map_outcomes,
 ) -> dict:
     verify_historical_profile(profile, dataset)
     if profile["status"] != "ok" or profile["excludedSeasons"]:
@@ -217,8 +222,8 @@ def prepare_profile(
     # Re-derive its ID to reject accidental tampering, including altered baseline rates.
     if context["id"] != identity({k: v for k, v in context.items() if k != "id"}, "context"):
         raise DataError("League context digest mismatch")
-    mapped, audit = map_outcomes(profile["probabilities"], policy)
-    baseline, _ = map_outcomes(context["historicalProbabilities"], policy)
+    mapped, audit = outcome_mapper(profile["probabilities"], policy)
+    baseline, _ = outcome_mapper(context["historicalProbabilities"], policy)
     alpha = Fraction(n, n + policy.prior_pa)
     smoothed = {k: alpha * mapped[k] + (1 - alpha) * baseline[k] for k in ENGINE_OUTCOMES}
     weights = integer_weights(smoothed)

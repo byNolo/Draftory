@@ -1,5 +1,11 @@
 # Shared contracts
 
+M9B.2 adds separate `sacrifice-*` contracts: game input 1.5.0, game/season
+result and season input 1.3.0, full-PA preparation, joint catch/SH/SF metadata,
+and closed compact output schemas with batting projection 1.1.0. See
+[sacrifice accounting](../docs/SACRIFICE_ACCOUNTING.md). Old schemas remain
+available; new rules reject old prepared profiles and incompatible defense.
+
 M9B.1 adds separate `runner-model`, `runner-game-input` (1.4.0),
 `runner-season-input` (1.2.0), and runner game/season result (1.2.0) schemas.
 They select `runner-outs-nine-inning-v1` / `retrosheet-runner-outs-v1` and

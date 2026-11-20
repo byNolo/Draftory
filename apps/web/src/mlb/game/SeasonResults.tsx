@@ -4,7 +4,13 @@ import type { SeasonSuccess, BattingLine } from '../../workers/protocol';
 import { DraftEngine, type DraftState } from '../draft/engine';
 import type { BattingOrder } from '../draft/batting-order';
 
-function Cells({ stats }: { stats: BattingLine }) {
+function Cells({
+  stats,
+  sacrifices,
+}: {
+  stats: BattingLine;
+  sacrifices: boolean;
+}) {
   const r = simulatedRates(stats);
   return (
     <>
@@ -18,6 +24,12 @@ function Cells({ stats }: { stats: BattingLine }) {
       <td>{stats.strikeouts}</td>
       <td>{stats.runsBattedIn}</td>
       <td>{stats.runs}</td>
+      {sacrifices && (
+        <>
+          <td>{stats.sacrificeHits ?? 0}</td>
+          <td>{stats.sacrificeFlies ?? 0}</td>
+        </>
+      )}
       <td>{rate(r.avg)}</td>
       <td>{rate(r.obp)}</td>
       <td>{rate(r.slg)}</td>
@@ -40,7 +52,7 @@ export default function SeasonResults({
   order: BattingOrder;
 }) {
   const { summary: s, batting: b } = result;
-  if (!b || b.schemaVersion !== '1.0.0')
+  if (!b || !['1.0.0', '1.1.0'].includes(b.schemaVersion))
     throw new Error('Missing batting projection.');
   const rows = order.map((id) => {
     const pick = draft.history.find((p) => p.playerId === id)!;
@@ -149,6 +161,7 @@ export default function SeasonResults({
                 'SO',
                 'RBI',
                 'R',
+                ...(b.schemaVersion === '1.1.0' ? ['SH', 'SF'] : []),
                 'AVG',
                 'OBP',
                 'SLG',
@@ -169,14 +182,17 @@ export default function SeasonResults({
                     {position} · {pick.price} credits
                   </small>
                 </th>
-                <Cells stats={stats} />
+                <Cells stats={stats} sacrifices={b.schemaVersion === '1.1.0'} />
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
               <th scope="row">Team totals</th>
-              <Cells stats={b.totals} />
+              <Cells
+                stats={b.totals}
+                sacrifices={b.schemaVersion === '1.1.0'}
+              />
             </tr>
           </tfoot>
         </table>
@@ -192,7 +208,8 @@ export default function SeasonResults({
         <summary>How to read these results</summary>
         <p>
           AVG = H / AB. SLG = total bases / AB. Simulated OBP = (H + BB + HBP) /
-          (AB + BB + HBP); sacrifices are not simulated. Intentional walks are
+          (AB + BB + HBP + SF). SH and SF are excluded from AB when modeled;
+          sacrifices require the opt-in sacrifice rules. Intentional walks are
           already included in BB. Zero denominators display —. Individual games
           played are not tracked.
         </p>

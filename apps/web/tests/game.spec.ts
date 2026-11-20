@@ -224,6 +224,9 @@ test('simulated rates handle zero denominators and walks already including IBB',
     runsBattedIn: 3,
   };
   expect(simulatedRates(s)).toEqual({ avg: 0.3, obp: 0.5, slg: 0.7 });
+  expect(simulatedRates({ ...s, sacrificeHits: 2, sacrificeFlies: 1 })).toEqual(
+    { avg: 0.3, obp: 7 / 15, slg: 0.7 },
+  );
   expect(
     simulatedRates({
       ...s,

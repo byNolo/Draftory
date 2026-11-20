@@ -1,0 +1,4359 @@
+{
+  "artifacts": {
+    "data\\processed\\m9b2\\measurements\\inputs-2022-legacy.json": "81e5ebbe2d8d064bd856bd0a01b41e5e8d806835e2694f7a141fa6b02c01070c",
+    "data\\processed\\m9b2\\measurements\\inputs-2022-runner.json": "c3b6a293ffcf99cce4a81cb2417422ab416e069c29d3c43560c1a48ac96237d1",
+    "data\\processed\\m9b2\\measurements\\inputs-2022-sacrifice.json": "f8f684fab36e451860dc22fc7bb58e8834ac012734edef1b7e45cbcfe0165492",
+    "data\\processed\\m9b2\\measurements\\inputs-2023-legacy.json": "91c9017c366089054b866ecec5e8dc97619ba062e0988140b878fa77b0c2e4a5",
+    "data\\processed\\m9b2\\measurements\\inputs-2023-runner.json": "811832b79867876a8976d5328c47d9d05e5f2197c3f4aa37a836364d316d8f33",
+    "data\\processed\\m9b2\\measurements\\inputs-2023-sacrifice.json": "ef8048b1b0d7f96745323b97f9d065b7bd0ff095f7dd99e6a49f7b6e6f188fb5",
+    "data\\processed\\m9b2\\measurements\\inputs-2024-legacy.json": "6fa3294dcb99b1be83f745406575eb574f3d2d70d3c29ebdbadc99d0c76ce0aa",
+    "data\\processed\\m9b2\\measurements\\inputs-2024-runner.json": "72c37d478745ecce4887e5cdf4bcb6d9601716b88184aae9e4523e9bec0037c1",
+    "data\\processed\\m9b2\\measurements\\inputs-2024-sacrifice.json": "4b349651d576d1aac0068c185ad747c89238a3a916b553f29150de39947be881",
+    "data\\processed\\m9b2\\measurements\\native-performance.json": "279f1a24e63bb2a4767646dd6be84517e21ffd6fd54818bbf9dd5638bedf4a8a",
+    "data\\processed\\m9b2\\measurements\\probe-legacy.json": "382e892f73613e6f8d999177748d6416372db45b3831fba55a1ba8e2ae23ceae",
+    "data\\processed\\m9b2\\measurements\\probe-runner.json": "cefb92e5d219509fd1be72e66429c6b9252049df59b8224a06e58386a0c692f4",
+    "data\\processed\\m9b2\\measurements\\probe-sacrifice.json": "aeaaa34b101a25d15a66a35f378acaf80b122b59fc1decdff3dde1e1ac33902f",
+    "data\\processed\\m9b2\\measurements\\rows-2022-legacy.jsonl": "4b03a151de290ffb740197d48c0b3f495fb576e7692443d930b04dd3a007acb0",
+    "data\\processed\\m9b2\\measurements\\rows-2022-runner.jsonl": "6feb0ea10d003c602b00abcf000f0fb198832184b423adfd909e2b0264c7a9b9",
+    "data\\processed\\m9b2\\measurements\\rows-2022-sacrifice.jsonl": "d9d3cb7d495f5427c2ece047e2dc2de47732538f63a3250e41c75a5f73e50720",
+    "data\\processed\\m9b2\\measurements\\rows-2023-legacy.jsonl": "23113cce4b21e4880e832b7ae10c17fce1988a3941a8006c056360afbbdb33c7",
+    "data\\processed\\m9b2\\measurements\\rows-2023-runner.jsonl": "e6e89b1176974b308126f98ce0ceba3c0f697c12dc76323076fc45c05c41485a",
+    "data\\processed\\m9b2\\measurements\\rows-2023-sacrifice.jsonl": "a8c9555c794ffa9e03ada3963e22ed7e3d4968c1069d12d19bfaf9e9b099cfbe",
+    "data\\processed\\m9b2\\measurements\\rows-2024-legacy.jsonl": "bcc713fc501ac3d30b3b8726f7c9399a98cc49a4ed3b63ec822e74069ba5a1e6",
+    "data\\processed\\m9b2\\measurements\\rows-2024-runner.jsonl": "48ff7c1ebbaa9b01aeef37f2741da395061b6ecb91bcddca6dfd666530d3617c",
+    "data\\processed\\m9b2\\measurements\\rows-2024-sacrifice.jsonl": "3796f2b31121a242bb9f1da1a19ca3e30039d071bc138cbe03c30dffd6da881b"
+  },
+  "baseSeed": "20261025",
+  "browserPerformance": {
+    "chromium": {
+      "legacy": {
+        "compactJsonBytes": 56071,
+        "inputBytes": 64656,
+        "maximumWasmMemoryBytes": 2555904,
+        "samples": [
+          {
+            "initializationMs": 95.79999999701977,
+            "inputParsingMs": 39.19999999925494,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.8000000007450581,
+            "serializationMs": 30.699999999254942,
+            "simulationMs": 129.39999999850988,
+            "wasmCallMs": 219.10000000149012,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 316.1000000014901
+          },
+          {
+            "initializationMs": 95.79999999701977,
+            "inputParsingMs": 8.5,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 13.199999999254942,
+            "simulationMs": 47.69999999925494,
+            "wasmCallMs": 75.10000000149012,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 75.69999999925494
+          },
+          {
+            "initializationMs": 95.79999999701977,
+            "inputParsingMs": 6.700000002980232,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.6000000014901161,
+            "serializationMs": 6.899999998509884,
+            "simulationMs": 35.19999999925494,
+            "wasmCallMs": 50.80000000074506,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 51.5
+          },
+          {
+            "initializationMs": 95.79999999701977,
+            "inputParsingMs": 8.400000002235174,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.6999999992549419,
+            "serializationMs": 2.800000000745058,
+            "simulationMs": 33.69999999925494,
+            "wasmCallMs": 46.69999999925494,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 47.399999998509884
+          },
+          {
+            "initializationMs": 95.79999999701977,
+            "inputParsingMs": 2,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.6000000014901161,
+            "serializationMs": 3.600000001490116,
+            "simulationMs": 34.899999998509884,
+            "wasmCallMs": 41.5,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 42.100000001490116
+          },
+          {
+            "initializationMs": 95.79999999701977,
+            "inputParsingMs": 3.300000000745058,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.6999999992549419,
+            "serializationMs": 4.600000001490116,
+            "simulationMs": 34.19999999925494,
+            "wasmCallMs": 45.19999999925494,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 45.899999998509884
+          }
+        ],
+        "warmSimulationMedianMs": 34.899999998509884,
+        "warmWasmCallMedianMs": 46.69999999925494
+      },
+      "runner": {
+        "compactJsonBytes": 56127,
+        "inputBytes": 99859,
+        "maximumWasmMemoryBytes": 2621440,
+        "samples": [
+          {
+            "initializationMs": 14.400000002235174,
+            "inputParsingMs": 29.399999998509884,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.6000000014901161,
+            "serializationMs": 28.599999997764826,
+            "simulationMs": 122.70000000298023,
+            "wasmCallMs": 194.80000000074506,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 210.19999999925494
+          },
+          {
+            "initializationMs": 14.400000002235174,
+            "inputParsingMs": 11.899999998509884,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.3999999985098839,
+            "serializationMs": 10.299999997019768,
+            "simulationMs": 38.70000000298023,
+            "wasmCallMs": 64,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 64.60000000149012
+          },
+          {
+            "initializationMs": 14.400000002235174,
+            "inputParsingMs": 5.199999999254942,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 5.800000000745058,
+            "simulationMs": 35.19999999925494,
+            "wasmCallMs": 48.69999999925494,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 49.19999999925494
+          },
+          {
+            "initializationMs": 14.400000002235174,
+            "inputParsingMs": 2.5,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 1.9000000022351742,
+            "simulationMs": 29.300000000745058,
+            "wasmCallMs": 34.600000001490116,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 35.19999999925494
+          },
+          {
+            "initializationMs": 14.400000002235174,
+            "inputParsingMs": 3.099999997764826,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1.1000000014901161,
+            "serializationMs": 7.599999997764826,
+            "simulationMs": 67.90000000223517,
+            "wasmCallMs": 82.5,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 83.70000000298023
+          },
+          {
+            "initializationMs": 14.400000002235174,
+            "inputParsingMs": 10.800000000745058,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1.1000000014901161,
+            "serializationMs": 8.800000000745058,
+            "simulationMs": 90,
+            "wasmCallMs": 112.29999999701977,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 113.60000000149012
+          }
+        ],
+        "warmSimulationMedianMs": 38.70000000298023,
+        "warmWasmCallMedianMs": 64
+      },
+      "sacrifice": {
+        "compactJsonBytes": 63725,
+        "inputBytes": 106855,
+        "maximumWasmMemoryBytes": 2686976,
+        "samples": [
+          {
+            "initializationMs": 22.100000001490116,
+            "inputParsingMs": 204.30000000074506,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1.699999999254942,
+            "serializationMs": 83,
+            "simulationMs": 312.30000000074506,
+            "wasmCallMs": 637.8000000007451,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 662.5999999977648
+          },
+          {
+            "initializationMs": 22.100000001490116,
+            "inputParsingMs": 24.699999999254942,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 0.7999999970197678,
+            "serializationMs": 25.799999997019768,
+            "simulationMs": 82.70000000298023,
+            "wasmCallMs": 139.89999999850988,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 141.10000000149012
+          },
+          {
+            "initializationMs": 22.100000001490116,
+            "inputParsingMs": 9.099999997764826,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 10.800000000745058,
+            "serializationMs": 38.19999999925494,
+            "simulationMs": 137.30000000074506,
+            "wasmCallMs": 190.5,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 201.60000000149012
+          },
+          {
+            "initializationMs": 22.100000001490116,
+            "inputParsingMs": 7.099999997764826,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1.199999999254942,
+            "serializationMs": 7.400000002235174,
+            "simulationMs": 67,
+            "wasmCallMs": 86.69999999925494,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 88
+          },
+          {
+            "initializationMs": 22.100000001490116,
+            "inputParsingMs": 6.5,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 3.5,
+            "serializationMs": 11.699999999254942,
+            "simulationMs": 100.5,
+            "wasmCallMs": 124.80000000074506,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 128.40000000223517
+          },
+          {
+            "initializationMs": 22.100000001490116,
+            "inputParsingMs": 5,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 2,
+            "serializationMs": 12.299999997019768,
+            "simulationMs": 57.900000002235174,
+            "wasmCallMs": 77.5,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 79.69999999925494
+          }
+        ],
+        "warmSimulationMedianMs": 82.70000000298023,
+        "warmWasmCallMedianMs": 124.80000000074506
+      }
+    },
+    "edge": {
+      "legacy": {
+        "compactJsonBytes": 56071,
+        "inputBytes": 64656,
+        "maximumWasmMemoryBytes": 2555904,
+        "samples": [
+          {
+            "initializationMs": 107.89999999850988,
+            "inputParsingMs": 7.400000002235174,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.3999999985098839,
+            "serializationMs": 7.800000000745058,
+            "simulationMs": 39.399999998509884,
+            "wasmCallMs": 59.19999999925494,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 167.59999999776483
+          },
+          {
+            "initializationMs": 107.89999999850988,
+            "inputParsingMs": 1.4000000022351742,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.3999999985098839,
+            "serializationMs": 1.5,
+            "simulationMs": 23.699999999254942,
+            "wasmCallMs": 28.199999999254942,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 28.599999997764826
+          },
+          {
+            "initializationMs": 107.89999999850988,
+            "inputParsingMs": 0.7000000029802322,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 1.800000000745058,
+            "simulationMs": 24.699999999254942,
+            "wasmCallMs": 28.199999999254942,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 28.699999999254942
+          },
+          {
+            "initializationMs": 107.89999999850988,
+            "inputParsingMs": 0.8000000007450581,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 1.699999999254942,
+            "simulationMs": 25.699999999254942,
+            "wasmCallMs": 29,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 29.5
+          },
+          {
+            "initializationMs": 107.89999999850988,
+            "inputParsingMs": 0.6999999992549419,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.6000000014901161,
+            "serializationMs": 1.699999999254942,
+            "simulationMs": 23.699999999254942,
+            "wasmCallMs": 26.699999999254942,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 27.400000002235174
+          },
+          {
+            "initializationMs": 107.89999999850988,
+            "inputParsingMs": 0.8000000007450581,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 2.600000001490116,
+            "simulationMs": 21.899999998509884,
+            "wasmCallMs": 26,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 26.600000001490116
+          }
+        ],
+        "warmSimulationMedianMs": 23.699999999254942,
+        "warmWasmCallMedianMs": 28.199999999254942
+      },
+      "runner": {
+        "compactJsonBytes": 56127,
+        "inputBytes": 99859,
+        "maximumWasmMemoryBytes": 2621440,
+        "samples": [
+          {
+            "initializationMs": 11.5,
+            "inputParsingMs": 9.800000000745058,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.30000000074505806,
+            "serializationMs": 5.699999999254942,
+            "simulationMs": 34.5,
+            "wasmCallMs": 53.79999999701977,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 65.80000000074506
+          },
+          {
+            "initializationMs": 11.5,
+            "inputParsingMs": 1.2999999970197678,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.30000000074505806,
+            "serializationMs": 1.699999999254942,
+            "simulationMs": 25.900000002235174,
+            "wasmCallMs": 30.599999997764826,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 31
+          },
+          {
+            "initializationMs": 11.5,
+            "inputParsingMs": 1.1000000014901161,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.4000000022351742,
+            "serializationMs": 1.800000000745058,
+            "simulationMs": 26.699999999254942,
+            "wasmCallMs": 30.599999997764826,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 31
+          },
+          {
+            "initializationMs": 11.5,
+            "inputParsingMs": 0.8000000007450581,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.30000000074505806,
+            "serializationMs": 1.4000000022351742,
+            "simulationMs": 21.5,
+            "wasmCallMs": 24.600000001490116,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 24.900000002235174
+          },
+          {
+            "initializationMs": 11.5,
+            "inputParsingMs": 1.3999999985098839,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.6000000014901161,
+            "serializationMs": 1.800000000745058,
+            "simulationMs": 28.100000001490116,
+            "wasmCallMs": 32.30000000074506,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 33
+          },
+          {
+            "initializationMs": 11.5,
+            "inputParsingMs": 1,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 1.699999999254942,
+            "simulationMs": 24.300000000745058,
+            "wasmCallMs": 27.899999998509884,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 28.5
+          }
+        ],
+        "warmSimulationMedianMs": 25.900000002235174,
+        "warmWasmCallMedianMs": 30.599999997764826
+      },
+      "sacrifice": {
+        "compactJsonBytes": 63725,
+        "inputBytes": 106855,
+        "maximumWasmMemoryBytes": 2686976,
+        "samples": [
+          {
+            "initializationMs": 36.399999998509884,
+            "inputParsingMs": 30.600000001490116,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1.5,
+            "serializationMs": 18.299999997019768,
+            "simulationMs": 109.80000000074506,
+            "wasmCallMs": 172.80000000074506,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 210.89999999850988
+          },
+          {
+            "initializationMs": 36.399999998509884,
+            "inputParsingMs": 4.100000001490116,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 0.4000000022351742,
+            "serializationMs": 4.899999998509884,
+            "simulationMs": 45.399999998509884,
+            "wasmCallMs": 56.599999997764826,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 57.100000001490116
+          },
+          {
+            "initializationMs": 36.399999998509884,
+            "inputParsingMs": 1.4000000022351742,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 6.599999997764826,
+            "serializationMs": 14.800000000745058,
+            "simulationMs": 102.19999999925494,
+            "wasmCallMs": 122.80000000074506,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 129.5
+          },
+          {
+            "initializationMs": 36.399999998509884,
+            "inputParsingMs": 1.5,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 0.30000000074505806,
+            "serializationMs": 1.7000000029802322,
+            "simulationMs": 29.299999997019768,
+            "wasmCallMs": 33.5,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 33.900000002235174
+          },
+          {
+            "initializationMs": 36.399999998509884,
+            "inputParsingMs": 0.8000000007450581,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 0.3999999985098839,
+            "serializationMs": 3.5,
+            "simulationMs": 30,
+            "wasmCallMs": 35.100000001490116,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 35.5
+          },
+          {
+            "initializationMs": 36.399999998509884,
+            "inputParsingMs": 3.600000001490116,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 0.6000000014901161,
+            "serializationMs": 3.900000002235174,
+            "simulationMs": 27.299999997019768,
+            "wasmCallMs": 36.30000000074506,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 37.100000001490116
+          }
+        ],
+        "warmSimulationMedianMs": 30,
+        "warmWasmCallMedianMs": 36.30000000074506
+      }
+    },
+    "firefox": {
+      "legacy": {
+        "compactJsonBytes": 56071,
+        "inputBytes": 64656,
+        "maximumWasmMemoryBytes": 2555904,
+        "samples": [
+          {
+            "initializationMs": 169,
+            "inputParsingMs": 42,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 36,
+            "simulationMs": 308,
+            "wasmCallMs": 400,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 571
+          },
+          {
+            "initializationMs": 169,
+            "inputParsingMs": 8,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0,
+            "serializationMs": 16,
+            "simulationMs": 197,
+            "wasmCallMs": 229,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 229
+          },
+          {
+            "initializationMs": 169,
+            "inputParsingMs": 8,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 2,
+            "serializationMs": 16,
+            "simulationMs": 178,
+            "wasmCallMs": 210,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 213
+          },
+          {
+            "initializationMs": 169,
+            "inputParsingMs": 7,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 2,
+            "serializationMs": 12,
+            "simulationMs": 201,
+            "wasmCallMs": 227,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 229
+          },
+          {
+            "initializationMs": 169,
+            "inputParsingMs": 5,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 11,
+            "simulationMs": 196,
+            "wasmCallMs": 218,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 220
+          },
+          {
+            "initializationMs": 169,
+            "inputParsingMs": 7,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 11,
+            "simulationMs": 179,
+            "wasmCallMs": 205,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 206
+          }
+        ],
+        "warmSimulationMedianMs": 196,
+        "warmWasmCallMedianMs": 218
+      },
+      "runner": {
+        "compactJsonBytes": 56127,
+        "inputBytes": 99859,
+        "maximumWasmMemoryBytes": 2621440,
+        "samples": [
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 39,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 2,
+            "serializationMs": 37,
+            "simulationMs": 253,
+            "wasmCallMs": 345,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 408
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 12,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 2,
+            "serializationMs": 16,
+            "simulationMs": 172,
+            "wasmCallMs": 210,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 212
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 6,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 11,
+            "simulationMs": 182,
+            "wasmCallMs": 205,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 207
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 7,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 13,
+            "simulationMs": 166,
+            "wasmCallMs": 193,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 195
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 7,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 11,
+            "simulationMs": 179,
+            "wasmCallMs": 203,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 204
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 6,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 12,
+            "simulationMs": 179,
+            "wasmCallMs": 203,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 204
+          }
+        ],
+        "warmSimulationMedianMs": 179,
+        "warmWasmCallMedianMs": 203
+      },
+      "sacrifice": {
+        "compactJsonBytes": 63725,
+        "inputBytes": 106855,
+        "maximumWasmMemoryBytes": 2686976,
+        "samples": [
+          {
+            "initializationMs": 30,
+            "inputParsingMs": 40,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 2,
+            "serializationMs": 41,
+            "simulationMs": 275,
+            "wasmCallMs": 371,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 405
+          },
+          {
+            "initializationMs": 30,
+            "inputParsingMs": 14,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1,
+            "serializationMs": 15,
+            "simulationMs": 174,
+            "wasmCallMs": 210,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 212
+          },
+          {
+            "initializationMs": 30,
+            "inputParsingMs": 7,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1,
+            "serializationMs": 13,
+            "simulationMs": 183,
+            "wasmCallMs": 211,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 213
+          },
+          {
+            "initializationMs": 30,
+            "inputParsingMs": 8,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 2,
+            "serializationMs": 13,
+            "simulationMs": 170,
+            "wasmCallMs": 197,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 200
+          },
+          {
+            "initializationMs": 30,
+            "inputParsingMs": 8,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 2,
+            "serializationMs": 13,
+            "simulationMs": 177,
+            "wasmCallMs": 205,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 207
+          },
+          {
+            "initializationMs": 30,
+            "inputParsingMs": 10,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1,
+            "serializationMs": 14,
+            "simulationMs": 202,
+            "wasmCallMs": 235,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 236
+          }
+        ],
+        "warmSimulationMedianMs": 177,
+        "warmWasmCallMedianMs": 210
+      }
+    },
+    "mobile-chromium": {
+      "legacy": {
+        "compactJsonBytes": 56071,
+        "inputBytes": 64656,
+        "maximumWasmMemoryBytes": 2555904,
+        "samples": [
+          {
+            "initializationMs": 33.30000000074506,
+            "inputParsingMs": 28.5,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 29.099999997764826,
+            "simulationMs": 118.60000000149012,
+            "wasmCallMs": 189.09999999776483,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 223.89999999850988
+          },
+          {
+            "initializationMs": 33.30000000074506,
+            "inputParsingMs": 6.099999997764826,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.8000000007450581,
+            "serializationMs": 11,
+            "simulationMs": 37.5,
+            "wasmCallMs": 59.399999998509884,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 60.30000000074506
+          },
+          {
+            "initializationMs": 33.30000000074506,
+            "inputParsingMs": 13.899999998509884,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 7.600000001490116,
+            "simulationMs": 38.30000000074506,
+            "wasmCallMs": 62,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 62.69999999925494
+          },
+          {
+            "initializationMs": 33.30000000074506,
+            "inputParsingMs": 4.099999997764826,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5999999977648258,
+            "serializationMs": 2,
+            "simulationMs": 27.200000002980232,
+            "wasmCallMs": 34.900000002235174,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 35.5
+          },
+          {
+            "initializationMs": 33.30000000074506,
+            "inputParsingMs": 2.400000002235174,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 2.399999998509884,
+            "simulationMs": 33.19999999925494,
+            "wasmCallMs": 39.30000000074506,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 40
+          },
+          {
+            "initializationMs": 33.30000000074506,
+            "inputParsingMs": 1.7000000029802322,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.5999999977648258,
+            "serializationMs": 4.400000002235174,
+            "simulationMs": 26.599999997764826,
+            "wasmCallMs": 35.600000001490116,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 36.19999999925494
+          }
+        ],
+        "warmSimulationMedianMs": 33.19999999925494,
+        "warmWasmCallMedianMs": 39.30000000074506
+      },
+      "runner": {
+        "compactJsonBytes": 56127,
+        "inputBytes": 99859,
+        "maximumWasmMemoryBytes": 2621440,
+        "samples": [
+          {
+            "initializationMs": 11.199999999254942,
+            "inputParsingMs": 28.899999998509884,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.3999999985098839,
+            "serializationMs": 31.599999997764826,
+            "simulationMs": 125.90000000223517,
+            "wasmCallMs": 200.10000000149012,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 212.30000000074506
+          },
+          {
+            "initializationMs": 11.199999999254942,
+            "inputParsingMs": 10.399999998509884,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 13.399999998509884,
+            "simulationMs": 37.20000000298023,
+            "wasmCallMs": 64.29999999701977,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 64.79999999701977
+          },
+          {
+            "initializationMs": 11.199999999254942,
+            "inputParsingMs": 3.399999998509884,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 5.199999999254942,
+            "simulationMs": 33.600000001490116,
+            "wasmCallMs": 44.100000001490116,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 44.69999999925494
+          },
+          {
+            "initializationMs": 11.199999999254942,
+            "inputParsingMs": 2.2000000029802322,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.6999999992549419,
+            "serializationMs": 1.9000000022351742,
+            "simulationMs": 26.099999997764826,
+            "wasmCallMs": 31.199999999254942,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 31.899999998509884
+          },
+          {
+            "initializationMs": 11.199999999254942,
+            "inputParsingMs": 1.3999999985098839,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 5.100000001490116,
+            "simulationMs": 33.69999999925494,
+            "wasmCallMs": 43.30000000074506,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 43.80000000074506
+          },
+          {
+            "initializationMs": 11.199999999254942,
+            "inputParsingMs": 2.199999999254942,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.5,
+            "serializationMs": 4.699999999254942,
+            "simulationMs": 26.699999999254942,
+            "wasmCallMs": 34.5,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 35.099999997764826
+          }
+        ],
+        "warmSimulationMedianMs": 33.600000001490116,
+        "warmWasmCallMedianMs": 43.30000000074506
+      },
+      "sacrifice": {
+        "compactJsonBytes": 63725,
+        "inputBytes": 106855,
+        "maximumWasmMemoryBytes": 2686976,
+        "samples": [
+          {
+            "initializationMs": 22.699999999254942,
+            "inputParsingMs": 71,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 2,
+            "serializationMs": 74.5,
+            "simulationMs": 283.19999999925494,
+            "wasmCallMs": 469.19999999925494,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 495.20000000298023
+          },
+          {
+            "initializationMs": 22.699999999254942,
+            "inputParsingMs": 32.19999999925494,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1.3999999985098839,
+            "serializationMs": 30.399999998509884,
+            "simulationMs": 88.80000000074506,
+            "wasmCallMs": 157.10000000149012,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 158.80000000074506
+          },
+          {
+            "initializationMs": 22.699999999254942,
+            "inputParsingMs": 11,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1.1000000014901161,
+            "serializationMs": 4.599999997764826,
+            "simulationMs": 35.80000000074506,
+            "wasmCallMs": 53.899999998509884,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 55
+          },
+          {
+            "initializationMs": 22.699999999254942,
+            "inputParsingMs": 4.899999998509884,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 0.8999999985098839,
+            "serializationMs": 7.300000000745058,
+            "simulationMs": 81.19999999925494,
+            "wasmCallMs": 96.59999999776483,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 97.69999999925494
+          },
+          {
+            "initializationMs": 22.699999999254942,
+            "inputParsingMs": 5.600000001490116,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1.3999999985098839,
+            "serializationMs": 20.699999999254942,
+            "simulationMs": 100.5,
+            "wasmCallMs": 136,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 137.39999999850988
+          },
+          {
+            "initializationMs": 22.699999999254942,
+            "inputParsingMs": 3.699999999254942,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 0.8000000007450581,
+            "serializationMs": 6.900000002235174,
+            "simulationMs": 53.399999998509884,
+            "wasmCallMs": 66,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 67.10000000149012
+          }
+        ],
+        "warmSimulationMedianMs": 81.19999999925494,
+        "warmWasmCallMedianMs": 96.59999999776483
+      }
+    },
+    "mobile-webkit": {
+      "legacy": {
+        "compactJsonBytes": 56071,
+        "inputBytes": 64656,
+        "maximumWasmMemoryBytes": 2555904,
+        "samples": [
+          {
+            "initializationMs": 87.00000000000003,
+            "inputParsingMs": 24,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 48,
+            "simulationMs": 170,
+            "wasmCallMs": 257,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 346
+          },
+          {
+            "initializationMs": 87.00000000000003,
+            "inputParsingMs": 20,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 23.999999999999886,
+            "simulationMs": 54.000000000000114,
+            "wasmCallMs": 107,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 108
+          },
+          {
+            "initializationMs": 87.00000000000003,
+            "inputParsingMs": 13,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 7,
+            "simulationMs": 58,
+            "wasmCallMs": 87,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 88
+          },
+          {
+            "initializationMs": 87.00000000000003,
+            "inputParsingMs": 5,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 3,
+            "simulationMs": 38,
+            "wasmCallMs": 51.99999999999977,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 52.99999999999977
+          },
+          {
+            "initializationMs": 87.00000000000003,
+            "inputParsingMs": 12,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 6,
+            "simulationMs": 37.99999999999977,
+            "wasmCallMs": 63,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 64
+          },
+          {
+            "initializationMs": 87.00000000000003,
+            "inputParsingMs": 6,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0,
+            "serializationMs": 9,
+            "simulationMs": 30,
+            "wasmCallMs": 45,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 46
+          }
+        ],
+        "warmSimulationMedianMs": 38,
+        "warmWasmCallMedianMs": 63
+      },
+      "runner": {
+        "compactJsonBytes": 56127,
+        "inputBytes": 99859,
+        "maximumWasmMemoryBytes": 2621440,
+        "samples": [
+          {
+            "initializationMs": 111.00000000000003,
+            "inputParsingMs": 39,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 46.00000000000006,
+            "simulationMs": 170,
+            "wasmCallMs": 277,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 390
+          },
+          {
+            "initializationMs": 111.00000000000003,
+            "inputParsingMs": 32,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 3,
+            "serializationMs": 42.999999999999886,
+            "simulationMs": 154.0000000000001,
+            "wasmCallMs": 247,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 250
+          },
+          {
+            "initializationMs": 111.00000000000003,
+            "inputParsingMs": 18,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 2,
+            "serializationMs": 22,
+            "simulationMs": 127,
+            "wasmCallMs": 186,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 189
+          },
+          {
+            "initializationMs": 111.00000000000003,
+            "inputParsingMs": 7.000000000000227,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 3,
+            "serializationMs": 9,
+            "simulationMs": 151.99999999999977,
+            "wasmCallMs": 179.99999999999977,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 182.99999999999977
+          },
+          {
+            "initializationMs": 111.00000000000003,
+            "inputParsingMs": 26,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 4,
+            "serializationMs": 10,
+            "simulationMs": 91,
+            "wasmCallMs": 140,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 145
+          },
+          {
+            "initializationMs": 111.00000000000003,
+            "inputParsingMs": 14,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 2.9999999999995453,
+            "serializationMs": 18.999999999999545,
+            "simulationMs": 86.00000000000045,
+            "wasmCallMs": 129,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 131.99999999999955
+          }
+        ],
+        "warmSimulationMedianMs": 127,
+        "warmWasmCallMedianMs": 179.99999999999977
+      },
+      "sacrifice": {
+        "compactJsonBytes": 63725,
+        "inputBytes": 106855,
+        "maximumWasmMemoryBytes": 2686976,
+        "samples": [
+          {
+            "initializationMs": 141.00000000000003,
+            "inputParsingMs": 114.00000000000006,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 7,
+            "serializationMs": 198,
+            "simulationMs": 526,
+            "wasmCallMs": 870,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 1020
+          },
+          {
+            "initializationMs": 141.00000000000003,
+            "inputParsingMs": 42,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 2,
+            "serializationMs": 44,
+            "simulationMs": 158,
+            "wasmCallMs": 248,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 250
+          },
+          {
+            "initializationMs": 141.00000000000003,
+            "inputParsingMs": 21,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 4.999999999999545,
+            "serializationMs": 22,
+            "simulationMs": 132,
+            "wasmCallMs": 186.00000000000045,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 191
+          },
+          {
+            "initializationMs": 141.00000000000003,
+            "inputParsingMs": 21,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 5,
+            "serializationMs": 9.999999999999545,
+            "simulationMs": 176.00000000000045,
+            "wasmCallMs": 212,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 217
+          },
+          {
+            "initializationMs": 141.00000000000003,
+            "inputParsingMs": 35,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 3,
+            "serializationMs": 12,
+            "simulationMs": 130,
+            "wasmCallMs": 181,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 185
+          },
+          {
+            "initializationMs": 141.00000000000003,
+            "inputParsingMs": 13,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 5,
+            "serializationMs": 25,
+            "simulationMs": 108,
+            "wasmCallMs": 148,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 153
+          }
+        ],
+        "warmSimulationMedianMs": 132,
+        "warmWasmCallMedianMs": 186.00000000000045
+      }
+    },
+    "webkit": {
+      "legacy": {
+        "compactJsonBytes": 56071,
+        "inputBytes": 64656,
+        "maximumWasmMemoryBytes": 2555904,
+        "samples": [
+          {
+            "initializationMs": 98,
+            "inputParsingMs": 26,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 50,
+            "simulationMs": 160,
+            "wasmCallMs": 249,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 351
+          },
+          {
+            "initializationMs": 98,
+            "inputParsingMs": 20,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 22.000000000000114,
+            "simulationMs": 62,
+            "wasmCallMs": 106.00000000000011,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 107.00000000000011
+          },
+          {
+            "initializationMs": 98,
+            "inputParsingMs": 8,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 8,
+            "simulationMs": 39,
+            "wasmCallMs": 61,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 62
+          },
+          {
+            "initializationMs": 98,
+            "inputParsingMs": 5,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 5,
+            "simulationMs": 36,
+            "wasmCallMs": 47,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 48
+          },
+          {
+            "initializationMs": 98,
+            "inputParsingMs": 9.000000000000227,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 1,
+            "serializationMs": 5,
+            "simulationMs": 29.999999999999773,
+            "wasmCallMs": 45.99999999999977,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 46.99999999999977
+          },
+          {
+            "initializationMs": 98,
+            "inputParsingMs": 10,
+            "resultJsonBytes": 56071,
+            "resultProcessingMs": 0.9999999999997726,
+            "serializationMs": 12,
+            "simulationMs": 49,
+            "wasmCallMs": 73.00000000000023,
+            "wasmMemoryAfterBytes": 2555904,
+            "wasmMemoryBeforeBytes": 2555904,
+            "workerTotalMs": 74
+          }
+        ],
+        "warmSimulationMedianMs": 39,
+        "warmWasmCallMedianMs": 61
+      },
+      "runner": {
+        "compactJsonBytes": 56127,
+        "inputBytes": 99859,
+        "maximumWasmMemoryBytes": 2621440,
+        "samples": [
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 35,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 52,
+            "simulationMs": 164,
+            "wasmCallMs": 267.00000000000006,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 330
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 14,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 21,
+            "simulationMs": 62,
+            "wasmCallMs": 108,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 109
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 10,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 21,
+            "simulationMs": 101,
+            "wasmCallMs": 138,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 139
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 26,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 1,
+            "serializationMs": 6,
+            "simulationMs": 87,
+            "wasmCallMs": 128,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 129
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 24,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 4,
+            "serializationMs": 12,
+            "simulationMs": 99,
+            "wasmCallMs": 149.99999999999977,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 153.99999999999977
+          },
+          {
+            "initializationMs": 61,
+            "inputParsingMs": 12,
+            "resultJsonBytes": 56127,
+            "resultProcessingMs": 0.9999999999997726,
+            "serializationMs": 27.000000000000227,
+            "simulationMs": 87.99999999999977,
+            "wasmCallMs": 140.00000000000023,
+            "wasmMemoryAfterBytes": 2621440,
+            "wasmMemoryBeforeBytes": 2621440,
+            "workerTotalMs": 141
+          }
+        ],
+        "warmSimulationMedianMs": 87.99999999999977,
+        "warmWasmCallMedianMs": 138
+      },
+      "sacrifice": {
+        "compactJsonBytes": 63725,
+        "inputBytes": 106855,
+        "maximumWasmMemoryBytes": 2686976,
+        "samples": [
+          {
+            "initializationMs": 139,
+            "inputParsingMs": 114,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 5,
+            "serializationMs": 162.0000000000001,
+            "simulationMs": 444,
+            "wasmCallMs": 766,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 1114112,
+            "workerTotalMs": 929
+          },
+          {
+            "initializationMs": 139,
+            "inputParsingMs": 22,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 3,
+            "serializationMs": 34,
+            "simulationMs": 125,
+            "wasmCallMs": 190.99999999999977,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 193.99999999999977
+          },
+          {
+            "initializationMs": 139,
+            "inputParsingMs": 26,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 2,
+            "serializationMs": 18,
+            "simulationMs": 96,
+            "wasmCallMs": 144,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 146
+          },
+          {
+            "initializationMs": 139,
+            "inputParsingMs": 19.999999999999773,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 22,
+            "serializationMs": 14,
+            "simulationMs": 118,
+            "wasmCallMs": 170.99999999999977,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 192.99999999999977
+          },
+          {
+            "initializationMs": 139,
+            "inputParsingMs": 27,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 4,
+            "serializationMs": 18,
+            "simulationMs": 81,
+            "wasmCallMs": 129,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 133
+          },
+          {
+            "initializationMs": 139,
+            "inputParsingMs": 11,
+            "resultJsonBytes": 63725,
+            "resultProcessingMs": 1,
+            "serializationMs": 10,
+            "simulationMs": 62,
+            "wasmCallMs": 84,
+            "wasmMemoryAfterBytes": 2686976,
+            "wasmMemoryBeforeBytes": 2686976,
+            "workerTotalMs": 85
+          }
+        ],
+        "warmSimulationMedianMs": 96,
+        "warmWasmCallMedianMs": 144
+      }
+    }
+  },
+  "browserProtocol": "isolated dedicated timing run; fresh Worker first call then five subsequent calls; compact dashboard output",
+  "comparisons": {
+    "2022": {
+      "historical": {
+        "atBats": 33.63477366255144,
+        "extraInnings": 0.08888888888888889,
+        "groundedIntoDoublePlays": 0.6981481481481482,
+        "hits": 8.16358024691358,
+        "lob": 6.710082304526749,
+        "plateAppearances": 37.45925925925926,
+        "runSD": 3.1096729501946436,
+        "runs": 4.283333333333333,
+        "runsBattedIn": 4.092181069958848,
+        "sacrificeFlies": 0.2518518518518518,
+        "sacrificeHits": 0.08024691358024691,
+        "shutouts": 0.07016460905349794,
+        "tenPlus": 0.06728395061728396
+      },
+      "legacy": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.03046552941785553,
+            "mean": 35.12561728395062,
+            "n": 10,
+            "sd": 0.04915329749147302
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.0025370038057270215,
+            "mean": 0.10209876543209877,
+            "n": 10,
+            "sd": 0.004093219621741183
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.008074755935815968,
+            "mean": 0.8835802469135803,
+            "n": 10,
+            "sd": 0.013027867503644312
+          },
+          "hits": {
+            "mc95HalfWidth": 0.013425242084380782,
+            "mean": 8.664835390946502,
+            "n": 10,
+            "sd": 0.021660379145811082
+          },
+          "lob": {
+            "mc95HalfWidth": 0.021339746338123425,
+            "mean": 7.473477366255144,
+            "n": 10,
+            "sd": 0.03442969546872841
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.03516946507590883,
+            "mean": 38.76800411522634,
+            "n": 10,
+            "sd": 0.0567426600661319
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.007035544829849194,
+            "mean": 9.036502057613168,
+            "n": 10,
+            "sd": 0.011351197062523088
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.023373024108894,
+            "mean": 2.9680528318705823,
+            "n": 10,
+            "sd": 0.03771019999496553
+          },
+          "runs": {
+            "mc95HalfWidth": 0.01329356769159353,
+            "mean": 4.274835390946502,
+            "n": 10,
+            "sd": 0.021447934762786915
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.013921754091627119,
+            "mean": 4.204609053497943,
+            "n": 10,
+            "sd": 0.02246145507872968
+          },
+          "sacrificeFlies": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "sacrificeHits": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "shutouts": {
+            "mc95HalfWidth": 0.0018462091749343918,
+            "mean": 0.06722222222222222,
+            "n": 10,
+            "sd": 0.0029786867499453687
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.0016229970378415183,
+            "mean": 0.05724279835390946,
+            "n": 10,
+            "sd": 0.002618554732288616
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81173, 20403, 4213, 5146, 457, 1508, 1011, 1525, 58143, 26086,
+              6778, 9466, 1592, 3762, 2231, 3521, 44547, 26896, 9453, 11752,
+              2846, 5536, 2708, 4083
+            ],
+            [
+              37491, 9437, 1966, 2408, 211, 712, 484, 701, 26699, 12137, 3171,
+              4334, 678, 1720, 1029, 1628, 20595, 12592, 4340, 5375, 1311, 2522,
+              1222, 1874
+            ],
+            [
+              0, 2071, 0, 518, 0, 151, 0, 145, 0, 2734, 0, 1010, 0, 564, 0, 508,
+              0, 0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 154637,
+            "contactPerPA": 0.4618290745320097,
+            "eligible": 33077,
+            "eligiblePerContact": 0.21390094220658704,
+            "gdp": 7701,
+            "gdpPerEligible": 0.23282038878979353,
+            "gdpPerPA": 0.02299931906963409,
+            "pa": 334836,
+            "stateEligiblePerPA": 0.2132894909746861
+          },
+          "inningPA": {
+            "3": 27622,
+            "4": 22955,
+            "5": 13862,
+            "6": 7135,
+            "7": 3408,
+            "8": 1605,
+            "9": 713,
+            "10": 271,
+            "11": 117,
+            "12": 45,
+            "13": 13,
+            "14": 7,
+            "15": 3,
+            "16": 1,
+            "17": 2,
+            "18": 1
+          },
+          "paPerPlayedHalf": 4.306018518518519,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [0, 0, 74947]
+        }
+      },
+      "runner": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.04877057290963974,
+            "mean": 34.99602880658436,
+            "n": 10,
+            "sd": 0.07868678223763619
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.003248776563529323,
+            "mean": 0.10069958847736625,
+            "n": 10,
+            "sd": 0.005241598749860906
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.010042794096958775,
+            "mean": 0.8709876543209877,
+            "n": 10,
+            "sd": 0.01620311398902225
+          },
+          "hits": {
+            "mc95HalfWidth": 0.018416622005873903,
+            "mean": 8.63409465020576,
+            "n": 10,
+            "sd": 0.029713506298438986
+          },
+          "lob": {
+            "mc95HalfWidth": 0.022329218931153524,
+            "mean": 7.354547325102881,
+            "n": 10,
+            "sd": 0.03602611744642635
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.05137858850574827,
+            "mean": 38.61932098765432,
+            "n": 10,
+            "sd": 0.0828945727768937
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.010736967944986178,
+            "mean": 9.035390946502059,
+            "n": 10,
+            "sd": 0.017323098913456014
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.026295660806902283,
+            "mean": 2.953118946133431,
+            "n": 10,
+            "sd": 0.04242560241277159
+          },
+          "runs": {
+            "mc95HalfWidth": 0.0179108197853102,
+            "mean": 4.244135802469136,
+            "n": 10,
+            "sd": 0.02889744147060625
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.01768015013977173,
+            "mean": 4.1562139917695475,
+            "n": 10,
+            "sd": 0.02852527745684847
+          },
+          "sacrificeFlies": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "sacrificeHits": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "shutouts": {
+            "mc95HalfWidth": 0.0025086372948193787,
+            "mean": 0.0702880658436214,
+            "n": 10,
+            "sd": 0.004047452895343142
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.002497808282445758,
+            "mean": 0.05563786008230453,
+            "n": 10,
+            "sd": 0.0040299812913070256
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81116, 20165, 4471, 5055, 473, 1467, 984, 1407, 58165, 25775,
+              7087, 8986, 1702, 3534, 2233, 3359, 44775, 26472, 9626, 11056,
+              3048, 5445, 2832, 3940
+            ],
+            [
+              37428, 9418, 2068, 2314, 225, 707, 430, 676, 26806, 11971, 3226,
+              4172, 783, 1652, 1023, 1557, 20796, 12154, 4365, 5067, 1444, 2511,
+              1313, 1802
+            ],
+            [
+              0, 2158, 0, 492, 0, 157, 0, 137, 0, 2773, 0, 963, 0, 537, 0, 505,
+              0, 0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 153908,
+            "contactPerPA": 0.4619461961203339,
+            "eligible": 32467,
+            "eligiblePerContact": 0.21095069781947656,
+            "gdp": 7722,
+            "gdpPerEligible": 0.23784150060060985,
+            "gdpPerPA": 0.023177148208288187,
+            "pa": 333173,
+            "stateEligiblePerPA": 0.20934469479819792
+          },
+          "inningPA": {
+            "3": 27975,
+            "4": 22972,
+            "5": 13759,
+            "6": 7148,
+            "7": 3339,
+            "8": 1495,
+            "9": 646,
+            "10": 262,
+            "11": 91,
+            "12": 57,
+            "13": 5,
+            "14": 8,
+            "15": 1,
+            "16": 1,
+            "17": 1
+          },
+          "paPerPlayedHalf": 4.28463220164609,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [976, 1461, 72909]
+        }
+      },
+      "sacrifice": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.03147799602953392,
+            "mean": 34.66882716049383,
+            "n": 10,
+            "sd": 0.05078681817911431
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.001996873314510271,
+            "mean": 0.10277777777777777,
+            "n": 10,
+            "sd": 0.003221769322786845
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.008285830637849158,
+            "mean": 0.8068930041152264,
+            "n": 10,
+            "sd": 0.013368416898984239
+          },
+          "hits": {
+            "mc95HalfWidth": 0.01609543984359786,
+            "mean": 8.546748971193416,
+            "n": 10,
+            "sd": 0.025968494820404874
+          },
+          "lob": {
+            "mc95HalfWidth": 0.015381366168515298,
+            "mean": 7.215020576131687,
+            "n": 10,
+            "sd": 0.024816403376308995
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.0386547625440463,
+            "mean": 38.55685185185185,
+            "n": 10,
+            "sd": 0.06236586329191381
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.008153021335827649,
+            "mean": 9.038189300411522,
+            "n": 10,
+            "sd": 0.013154141445491803
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.02107717368641665,
+            "mean": 2.9502445284368837,
+            "n": 10,
+            "sd": 0.03400605892247153
+          },
+          "runs": {
+            "mc95HalfWidth": 0.01871575074994429,
+            "mean": 4.316584362139918,
+            "n": 10,
+            "sd": 0.030196122698892054
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.019128864219990056,
+            "mean": 4.235432098765432,
+            "n": 10,
+            "sd": 0.030862642850647343
+          },
+          "sacrificeFlies": {
+            "mc95HalfWidth": 0.004906629459646809,
+            "mean": 0.23106995884773662,
+            "n": 10,
+            "sd": 0.007916390166818955
+          },
+          "sacrificeHits": {
+            "mc95HalfWidth": 0.002262273831396806,
+            "mean": 0.06666666666666667,
+            "n": 10,
+            "sd": 0.0036499683664334933
+          },
+          "shutouts": {
+            "mc95HalfWidth": 0.0008527613989909807,
+            "mean": 0.06366255144032922,
+            "n": 10,
+            "sd": 0.0013758511844301595
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.002425757677104297,
+            "mean": 0.05746913580246914,
+            "n": 10,
+            "sd": 0.003913734342494316
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81159, 19994, 4386, 4857, 448, 1413, 983, 1308, 58320, 25414,
+              7332, 8824, 1758, 3475, 2254, 3130, 45435, 26657, 9888, 11106,
+              2945, 5241, 2680, 3617
+            ],
+            [
+              37808, 9402, 2097, 2254, 209, 681, 441, 623, 27322, 11859, 3362,
+              4160, 801, 1622, 1065, 1473, 21065, 12326, 4564, 5168, 1450, 2420,
+              1256, 1612
+            ],
+            [
+              0, 2129, 0, 445, 0, 91, 0, 86, 0, 2721, 0, 973, 0, 354, 0, 319, 0,
+              0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 155040,
+            "contactPerPA": 0.4661118860936072,
+            "eligible": 32074,
+            "eligiblePerContact": 0.20687564499484004,
+            "gdp": 7118,
+            "gdpPerEligible": 0.2219243000561202,
+            "gdpPerPA": 0.021399538217326472,
+            "pa": 332624,
+            "stateEligiblePerPA": 0.20568269277021503
+          },
+          "inningPA": {
+            "3": 28167,
+            "4": 22977,
+            "5": 13725,
+            "6": 6989,
+            "7": 3332,
+            "8": 1487,
+            "9": 651,
+            "10": 275,
+            "11": 91,
+            "12": 47,
+            "13": 8,
+            "14": 9,
+            "15": 1,
+            "17": 1
+          },
+          "paPerPlayedHalf": 4.277572016460906,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [1013, 1456, 73770]
+        }
+      }
+    },
+    "2023": {
+      "historical": {
+        "atBats": 33.830864197530865,
+        "extraInnings": 0.08271604938271605,
+        "groundedIntoDoublePlays": 0.7131687242798354,
+        "hits": 8.403086419753086,
+        "lob": 6.782716049382716,
+        "plateAppearances": 37.88148148148148,
+        "runSD": 3.2187839923658994,
+        "runs": 4.6156378600823045,
+        "runsBattedIn": 4.4263374485596705,
+        "sacrificeFlies": 0.25308641975308643,
+        "sacrificeHits": 0.0882716049382716,
+        "shutouts": 0.06358024691358025,
+        "tenPlus": 0.08127572016460906
+      },
+      "legacy": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.03550443515522415,
+            "mean": 35.32106995884774,
+            "n": 10,
+            "sd": 0.057283103126664375
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.0028363290576072127,
+            "mean": 0.09736625514403292,
+            "n": 10,
+            "sd": 0.004576153069264143
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.007776663606288326,
+            "mean": 0.8798148148148148,
+            "n": 10,
+            "sd": 0.012546923261637775
+          },
+          "hits": {
+            "mc95HalfWidth": 0.03142725895082481,
+            "mean": 8.906049382716049,
+            "n": 10,
+            "sd": 0.050704958622714305
+          },
+          "lob": {
+            "mc95HalfWidth": 0.02031198462602049,
+            "mean": 7.5687037037037035,
+            "n": 10,
+            "sd": 0.032771497559463354
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.04148586469627667,
+            "mean": 39.178086419753086,
+            "n": 10,
+            "sd": 0.06693358323561417
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.00598071713745215,
+            "mean": 9.021625514403292,
+            "n": 10,
+            "sd": 0.009649330712015874
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.02625254439408658,
+            "mean": 3.1230306111649626,
+            "n": 10,
+            "sd": 0.042356038091836024
+          },
+          "runs": {
+            "mc95HalfWidth": 0.016848439581214923,
+            "mean": 4.632201646090535,
+            "n": 10,
+            "sd": 0.02718338984508808
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.01593724886571333,
+            "mean": 4.564362139917695,
+            "n": 10,
+            "sd": 0.025713268394178118
+          },
+          "sacrificeFlies": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "sacrificeHits": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "shutouts": {
+            "mc95HalfWidth": 0.0019596016462536973,
+            "mean": 0.05697530864197531,
+            "n": 10,
+            "sd": 0.0031616349534577793
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.0016809754789238707,
+            "mean": 0.07432098765432099,
+            "n": 10,
+            "sd": 0.002712097553210102
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81684, 20603, 4392, 5349, 484, 1524, 991, 1573, 58555, 26253,
+              6817, 9691, 1710, 3828, 2356, 3714, 44915, 27067, 9525, 12075,
+              2867, 5672, 2763, 4312
+            ],
+            [
+              36878, 9398, 1960, 2479, 225, 677, 441, 688, 26293, 11721, 3092,
+              4281, 779, 1660, 1047, 1661, 20038, 12026, 4221, 5401, 1282, 2639,
+              1224, 1873
+            ],
+            [
+              0, 2115, 0, 538, 0, 138, 0, 139, 0, 2684, 0, 998, 0, 545, 0, 511,
+              0, 0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 151984,
+            "contactPerPA": 0.44870099196976854,
+            "eligible": 32565,
+            "eligiblePerContact": 0.21426597536582798,
+            "gdp": 7668,
+            "gdpPerEligible": 0.23546752648549055,
+            "gdpPerPA": 0.022638167217760984,
+            "pa": 338720,
+            "stateEligiblePerPA": 0.2141444260746339
+          },
+          "inningPA": {
+            "3": 26774,
+            "4": 22656,
+            "5": 14260,
+            "6": 7415,
+            "7": 3606,
+            "8": 1679,
+            "9": 790,
+            "10": 339,
+            "11": 149,
+            "12": 53,
+            "13": 22,
+            "14": 11,
+            "15": 4,
+            "17": 1,
+            "18": 1
+          },
+          "paPerPlayedHalf": 4.3559670781893,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [0, 0, 76788]
+        }
+      },
+      "runner": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.038117557076513806,
+            "mean": 35.16880658436214,
+            "n": 10,
+            "sd": 0.06149913224655752
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.001686610139341559,
+            "mean": 0.09532921810699589,
+            "n": 10,
+            "sd": 0.0027211885535986173
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.00952685248432527,
+            "mean": 0.8609259259259259,
+            "n": 10,
+            "sd": 0.01537069019535787
+          },
+          "hits": {
+            "mc95HalfWidth": 0.02659186576454233,
+            "mean": 8.868765432098765,
+            "n": 10,
+            "sd": 0.0429035015558207
+          },
+          "lob": {
+            "mc95HalfWidth": 0.021355745855047095,
+            "mean": 7.462119341563786,
+            "n": 10,
+            "sd": 0.034455509200841276
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.037277512135466845,
+            "mean": 39.01135802469136,
+            "n": 10,
+            "sd": 0.06014379788400125
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.007809962469969927,
+            "mean": 9.014259259259259,
+            "n": 10,
+            "sd": 0.012600647880377224
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.011100026739781063,
+            "mean": 3.101897029450018,
+            "n": 10,
+            "sd": 0.01790886050330679
+          },
+          "runs": {
+            "mc95HalfWidth": 0.024173829575134347,
+            "mean": 4.593168724279836,
+            "n": 10,
+            "sd": 0.03900222511539032
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.024989858613938702,
+            "mean": 4.5028395061728395,
+            "n": 10,
+            "sd": 0.04031881205389015
+          },
+          "sacrificeFlies": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "sacrificeHits": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "shutouts": {
+            "mc95HalfWidth": 0.001560554888747635,
+            "mean": 0.05703703703703704,
+            "n": 10,
+            "sd": 0.002517810133751631
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.002545111314797933,
+            "mean": 0.0731275720164609,
+            "n": 10,
+            "sd": 0.004106300333381264
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81712, 20721, 4500, 5240, 546, 1469, 1077, 1527, 58211, 26297,
+              7203, 9566, 1853, 3712, 2441, 3524, 44720, 26778, 9733, 11376,
+              3126, 5624, 2935, 4209
+            ],
+            [
+              36418, 9375, 2020, 2388, 261, 630, 455, 684, 26220, 11772, 3158,
+              4285, 843, 1623, 1036, 1527, 20047, 11950, 4341, 5176, 1410, 2538,
+              1342, 1885
+            ],
+            [
+              0, 2123, 0, 507, 0, 149, 0, 130, 0, 2579, 0, 962, 0, 549, 0, 500,
+              0, 0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 151384,
+            "contactPerPA": 0.4477491866311742,
+            "eligible": 32284,
+            "eligiblePerContact": 0.21325899698779263,
+            "gdp": 7499,
+            "gdpPerEligible": 0.23228224507495973,
+            "gdpPerPA": 0.02217982845312038,
+            "pa": 338100,
+            "stateEligiblePerPA": 0.2131203785862171
+          },
+          "inningPA": {
+            "3": 26624,
+            "4": 22904,
+            "5": 14279,
+            "6": 7487,
+            "7": 3563,
+            "8": 1657,
+            "9": 711,
+            "10": 323,
+            "11": 127,
+            "12": 54,
+            "13": 20,
+            "14": 7,
+            "15": 2,
+            "18": 2
+          },
+          "paPerPlayedHalf": 4.347993827160494,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [1013, 1545, 75363]
+        }
+      },
+      "sacrifice": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.039159733082386905,
+            "mean": 34.818971193415635,
+            "n": 10,
+            "sd": 0.0631805862778514
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.001819339986535289,
+            "mean": 0.0948971193415638,
+            "n": 10,
+            "sd": 0.0029353358141181556
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.008121985909441942,
+            "mean": 0.8016255144032922,
+            "n": 10,
+            "sd": 0.013104068672260516
+          },
+          "hits": {
+            "mc95HalfWidth": 0.0291138006937838,
+            "mean": 8.765288065843622,
+            "n": 10,
+            "sd": 0.04697240894721795
+          },
+          "lob": {
+            "mc95HalfWidth": 0.016366155666846016,
+            "mean": 7.328683127572017,
+            "n": 10,
+            "sd": 0.026405269616380247
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.038926665775014774,
+            "mean": 38.921831275720166,
+            "n": 10,
+            "sd": 0.06280455385978075
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.006508446676637704,
+            "mean": 9.016255144032922,
+            "n": 10,
+            "sd": 0.010500773228534972
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.0173259043392943,
+            "mean": 3.0870804860551577,
+            "n": 10,
+            "sd": 0.027953734813451408
+          },
+          "runs": {
+            "mc95HalfWidth": 0.029780396206374547,
+            "mean": 4.627572016460905,
+            "n": 10,
+            "sd": 0.04804789879305173
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.029785966379464738,
+            "mean": 4.54358024691358,
+            "n": 10,
+            "sd": 0.04805688574913662
+          },
+          "sacrificeFlies": {
+            "mc95HalfWidth": 0.004119133846736309,
+            "mean": 0.2347530864197531,
+            "n": 10,
+            "sd": 0.006645839256519221
+          },
+          "sacrificeHits": {
+            "mc95HalfWidth": 0.002397394031410885,
+            "mean": 0.06736625514403292,
+            "n": 10,
+            "sd": 0.003867972238852883
+          },
+          "shutouts": {
+            "mc95HalfWidth": 0.0019397659850675503,
+            "mean": 0.055,
+            "n": 10,
+            "sd": 0.003129631959455931
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.0021931581058263305,
+            "mean": 0.07279835390946501,
+            "n": 10,
+            "sd": 0.0035384565730978593
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81700, 20473, 4439, 5084, 521, 1414, 1064, 1472, 58412, 26033,
+              7393, 9287, 1877, 3649, 2449, 3323, 45233, 26841, 9881, 11367,
+              3110, 5404, 2777, 3959
+            ],
+            [
+              36930, 9371, 1956, 2319, 252, 623, 477, 660, 26694, 11808, 3360,
+              4205, 873, 1636, 1042, 1467, 20463, 12205, 4455, 5183, 1389, 2448,
+              1285, 1794
+            ],
+            [
+              0, 2064, 0, 458, 0, 97, 0, 100, 0, 2597, 0, 939, 0, 396, 0, 345,
+              0, 0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 152895,
+            "contactPerPA": 0.45347637040947675,
+            "eligible": 32089,
+            "eligiblePerContact": 0.2098760587331175,
+            "gdp": 6996,
+            "gdpPerEligible": 0.21801863566954408,
+            "gdpPerPA": 0.02074966929843814,
+            "pa": 337162,
+            "stateEligiblePerPA": 0.20979529128430843
+          },
+          "inningPA": {
+            "3": 26973,
+            "4": 22919,
+            "5": 14063,
+            "6": 7357,
+            "7": 3565,
+            "8": 1664,
+            "9": 701,
+            "10": 305,
+            "11": 127,
+            "12": 59,
+            "13": 11,
+            "14": 10,
+            "15": 4,
+            "18": 2
+          },
+          "paPerPlayedHalf": 4.335931069958848,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [1037, 1484, 75927]
+        }
+      }
+    },
+    "2024": {
+      "historical": {
+        "atBats": 33.694318649650064,
+        "extraInnings": 0.08892548373816385,
+        "groundedIntoDoublePlays": 0.6642651296829971,
+        "hits": 8.197406340057636,
+        "lob": 6.661383285302594,
+        "plateAppearances": 37.55640181144504,
+        "runSD": 3.0865380983710775,
+        "runs": 4.393371757925072,
+        "runsBattedIn": 4.194936187731577,
+        "sacrificeFlies": 0.2595718402634829,
+        "sacrificeHits": 0.09304240428159737,
+        "shutouts": 0.06607657472210786,
+        "tenPlus": 0.06607657472210786
+      },
+      "legacy": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.044670505307825834,
+            "mean": 35.14944444444444,
+            "n": 10,
+            "sd": 0.07207170459355645
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.00259799335858488,
+            "mean": 0.09977366255144032,
+            "n": 10,
+            "sd": 0.004191620591387135
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.006530469829214636,
+            "mean": 0.8767695473251028,
+            "n": 10,
+            "sd": 0.010536305536392376
+          },
+          "hits": {
+            "mc95HalfWidth": 0.03131503408457663,
+            "mean": 8.668456790123457,
+            "n": 10,
+            "sd": 0.05052389424136124
+          },
+          "lob": {
+            "mc95HalfWidth": 0.024490371281982313,
+            "mean": 7.500041152263375,
+            "n": 10,
+            "sd": 0.03951293571134791
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.048096565697239205,
+            "mean": 38.85117283950617,
+            "n": 10,
+            "sd": 0.07759933430367365
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.006810425682124467,
+            "mean": 9.03954732510288,
+            "n": 10,
+            "sd": 0.01098798826062204
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.023775482660321357,
+            "mean": 2.9801112021544194,
+            "n": 10,
+            "sd": 0.038359529426762705
+          },
+          "runs": {
+            "mc95HalfWidth": 0.019134002863395352,
+            "mean": 4.319629629629629,
+            "n": 10,
+            "sd": 0.03087093357373109
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.01914903774828233,
+            "mean": 4.252283950617284,
+            "n": 10,
+            "sd": 0.030895190961792968
+          },
+          "sacrificeFlies": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "sacrificeHits": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "shutouts": {
+            "mc95HalfWidth": 0.002071454933176741,
+            "mean": 0.06576131687242798,
+            "n": 10,
+            "sd": 0.003342099826137955
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.0026197096310390227,
+            "mean": 0.05983539094650206,
+            "n": 10,
+            "sd": 0.004226657776715638
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81259, 20415, 4225, 5226, 505, 1518, 932, 1522, 58417, 26134,
+              6553, 9626, 1569, 3721, 2164, 3572, 44908, 26989, 9121, 11861,
+              2707, 5685, 2667, 4118
+            ],
+            [
+              37469, 9262, 1873, 2415, 252, 688, 429, 657, 26551, 11918, 2980,
+              4353, 734, 1658, 1006, 1608, 20680, 12318, 4185, 5403, 1225, 2610,
+              1177, 1865
+            ],
+            [
+              0, 2121, 0, 510, 0, 157, 0, 137, 0, 2647, 0, 1007, 0, 548, 0, 504,
+              0, 0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 153316,
+            "contactPerPA": 0.4570948141699512,
+            "eligible": 32559,
+            "eligiblePerContact": 0.21236531086122779,
+            "gdp": 7631,
+            "gdpPerEligible": 0.23437452010196874,
+            "gdpPerPA": 0.022750988330838905,
+            "pa": 335414,
+            "stateEligiblePerPA": 0.21386704192430847
+          },
+          "inningPA": {
+            "3": 27552,
+            "4": 22738,
+            "5": 13951,
+            "6": 7343,
+            "7": 3426,
+            "8": 1578,
+            "9": 704,
+            "10": 265,
+            "11": 108,
+            "12": 55,
+            "13": 21,
+            "14": 11,
+            "15": 5,
+            "16": 2,
+            "19": 1
+          },
+          "paPerPlayedHalf": 4.3134516460905346,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [0, 0, 74323]
+        }
+      },
+      "runner": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.042799646483418,
+            "mean": 34.995288065843624,
+            "n": 10,
+            "sd": 0.06905324792735555
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.0030677315760752584,
+            "mean": 0.09962962962962962,
+            "n": 10,
+            "sd": 0.004949499505314247
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.007211917211462551,
+            "mean": 0.8697736625514403,
+            "n": 10,
+            "sd": 0.011635757492240745
+          },
+          "hits": {
+            "mc95HalfWidth": 0.03277850359727184,
+            "mean": 8.638004115226337,
+            "n": 10,
+            "sd": 0.052885066152755913
+          },
+          "lob": {
+            "mc95HalfWidth": 0.021821465434866245,
+            "mean": 7.375925925925926,
+            "n": 10,
+            "sd": 0.03520690441674184
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.04566506332741857,
+            "mean": 38.67917695473251,
+            "n": 10,
+            "sd": 0.0736763314339133
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.00914706022964025,
+            "mean": 9.03485596707819,
+            "n": 10,
+            "sd": 0.014757930724696942
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.02416045657209078,
+            "mean": 2.972765716487552,
+            "n": 10,
+            "sd": 0.03898064901907703
+          },
+          "runs": {
+            "mc95HalfWidth": 0.029234835374275462,
+            "mean": 4.2855967078189305,
+            "n": 10,
+            "sd": 0.04716768714427122
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.02985397742931758,
+            "mean": 4.196440329218107,
+            "n": 10,
+            "sd": 0.048166615250970414
+          },
+          "sacrificeFlies": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "sacrificeHits": { "mc95HalfWidth": 0, "mean": 0, "n": 10, "sd": 0 },
+          "shutouts": {
+            "mc95HalfWidth": 0.002140954411038253,
+            "mean": 0.06761316872427983,
+            "n": 10,
+            "sd": 0.0034542307680944986
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.0020899114638535136,
+            "mean": 0.058251028806584365,
+            "n": 10,
+            "sd": 0.003371877721364164
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81308, 20241, 4347, 5154, 502, 1541, 992, 1389, 58453, 25864,
+              6730, 9262, 1796, 3542, 2226, 3310, 45065, 26624, 9296, 11174,
+              3090, 5489, 2841, 3867
+            ],
+            [
+              37135, 9253, 1962, 2326, 254, 717, 441, 612, 26856, 11747, 3106,
+              4214, 799, 1579, 1032, 1470, 20529, 12131, 4205, 5188, 1419, 2518,
+              1265, 1766
+            ],
+            [
+              0, 2092, 0, 535, 0, 162, 0, 120, 0, 2676, 0, 989, 0, 515, 0, 472,
+              0, 0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 152524,
+            "contactPerPA": 0.4565179001685109,
+            "eligible": 31918,
+            "eligiblePerContact": 0.20926542708032833,
+            "gdp": 7561,
+            "gdpPerEligible": 0.23688827620778244,
+            "gdpPerPA": 0.022630745608390228,
+            "pa": 334103,
+            "stateEligiblePerPA": 0.21042313298593548
+          },
+          "inningPA": {
+            "3": 27760,
+            "4": 22939,
+            "5": 13876,
+            "6": 7124,
+            "7": 3430,
+            "8": 1532,
+            "9": 637,
+            "10": 272,
+            "11": 118,
+            "12": 40,
+            "13": 17,
+            "14": 6,
+            "15": 7,
+            "18": 2
+          },
+          "paPerPlayedHalf": 4.296592078189301,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [989, 1450, 72548]
+        }
+      },
+      "sacrifice": {
+        "metrics": {
+          "atBats": {
+            "mc95HalfWidth": 0.03552066078949526,
+            "mean": 34.64849794238683,
+            "n": 10,
+            "sd": 0.05730928167808153
+          },
+          "extraInnings": {
+            "mc95HalfWidth": 0.0021671717554094016,
+            "mean": 0.10146090534979424,
+            "n": 10,
+            "sd": 0.0034965300142240016
+          },
+          "groundedIntoDoublePlays": {
+            "mc95HalfWidth": 0.009324348190171482,
+            "mean": 0.8070987654320988,
+            "n": 10,
+            "sd": 0.015043968355821806
+          },
+          "hits": {
+            "mc95HalfWidth": 0.02466541558812996,
+            "mean": 8.539115226337449,
+            "n": 10,
+            "sd": 0.03979535341485321
+          },
+          "lob": {
+            "mc95HalfWidth": 0.019532854025935065,
+            "mean": 7.228888888888889,
+            "n": 10,
+            "sd": 0.03151444281915533
+          },
+          "plateAppearances": {
+            "mc95HalfWidth": 0.03288226420055549,
+            "mean": 38.59211934156379,
+            "n": 10,
+            "sd": 0.05305247423325055
+          },
+          "playedUserHalves": {
+            "mc95HalfWidth": 0.007226023597147851,
+            "mean": 9.03432098765432,
+            "n": 10,
+            "sd": 0.011658516833219492
+          },
+          "runSD": {
+            "mc95HalfWidth": 0.02007089544718879,
+            "mean": 2.973425052519472,
+            "n": 10,
+            "sd": 0.03238252259807161
+          },
+          "runs": {
+            "mc95HalfWidth": 0.02103687973512439,
+            "mean": 4.345699588477366,
+            "n": 10,
+            "sd": 0.03394104838062895
+          },
+          "runsBattedIn": {
+            "mc95HalfWidth": 0.02107479386968239,
+            "mean": 4.26514403292181,
+            "n": 10,
+            "sd": 0.034002219309566394
+          },
+          "sacrificeFlies": {
+            "mc95HalfWidth": 0.005058401581811533,
+            "mean": 0.23355967078189302,
+            "n": 10,
+            "sd": 0.008161260366491329
+          },
+          "sacrificeHits": {
+            "mc95HalfWidth": 0.0036016397793454465,
+            "mean": 0.06769547325102881,
+            "n": 10,
+            "sd": 0.0058109107215295296
+          },
+          "shutouts": {
+            "mc95HalfWidth": 0.002341719984214908,
+            "mean": 0.062469135802469135,
+            "n": 10,
+            "sd": 0.0037781473430880883
+          },
+          "tenPlus": {
+            "mc95HalfWidth": 0.0020076588870828623,
+            "mean": 0.05975308641975309,
+            "n": 10,
+            "sd": 0.0032391708407452278
+          }
+        },
+        "trace": {
+          "cells": [
+            [
+              81180, 20052, 4249, 5084, 534, 1465, 994, 1397, 58630, 25644,
+              6849, 9055, 1879, 3493, 2238, 3067, 45535, 26771, 9536, 11135,
+              3026, 5241, 2642, 3664
+            ],
+            [
+              37455, 9257, 1965, 2299, 250, 670, 448, 619, 27091, 11743, 3183,
+              4197, 858, 1589, 1024, 1383, 20918, 12368, 4362, 5195, 1401, 2426,
+              1179, 1675
+            ],
+            [
+              0, 2014, 0, 465, 0, 98, 0, 94, 0, 2701, 0, 978, 0, 370, 0, 339, 0,
+              0, 0, 0, 0, 0, 0, 0
+            ]
+          ],
+          "gdpFactors": {
+            "contact": 153555,
+            "contactPerPA": 0.46062814974802013,
+            "eligible": 31757,
+            "eligiblePerContact": 0.20681189150467258,
+            "gdp": 7059,
+            "gdpPerEligible": 0.2222817016720723,
+            "gdpPerPA": 0.021175305975521957,
+            "pa": 333360,
+            "stateEligiblePerPA": 0.20775437964962803
+          },
+          "inningPA": {
+            "3": 27856,
+            "4": 23129,
+            "5": 13726,
+            "6": 7122,
+            "7": 3341,
+            "8": 1491,
+            "9": 641,
+            "10": 270,
+            "11": 123,
+            "12": 42,
+            "13": 8,
+            "14": 5,
+            "15": 3,
+            "18": 3
+          },
+          "paPerPlayedHalf": 4.287037037037037,
+          "runnerMetricOrder": [
+            "tagOuts",
+            "extraBatterBases",
+            "existingRunnerAdvanceBases"
+          ],
+          "runnerMetrics": [994, 1461, 72859]
+        }
+      }
+    }
+  },
+  "confidence": "95% Monte Carlo half widths across league-level replications; not source/model uncertainty",
+  "developmentYears": [2024],
+  "engineVersion": "0.4.0",
+  "gameInputVersion": "1.5.0",
+  "holdoutUsed": false,
+  "nativePerformance": {
+    "legacy": {
+      "batchSeconds": 1.3350853,
+      "detail": "summary",
+      "engineVersion": "0.4.0",
+      "gamesPerSeason": 162,
+      "meanSeasonSeconds": 0.013350853000000001,
+      "repeats": 100,
+      "resultJsonBytes": 912183,
+      "singleGameSeconds": 0.0002694,
+      "singleSeasonSeconds": 0.0232276,
+      "userPa": 639530
+    },
+    "runner": {
+      "batchSeconds": 1.2950436,
+      "detail": "summary",
+      "engineVersion": "0.4.0",
+      "gamesPerSeason": 162,
+      "meanSeasonSeconds": 0.012950436000000001,
+      "repeats": 100,
+      "resultJsonBytes": 951187,
+      "singleGameSeconds": 0.0001926,
+      "singleSeasonSeconds": 0.0154912,
+      "userPa": 636085
+    },
+    "sacrifice": {
+      "batchSeconds": 1.2826538,
+      "detail": "summary",
+      "engineVersion": "0.4.0",
+      "gamesPerSeason": 162,
+      "meanSeasonSeconds": 0.012826538,
+      "repeats": 100,
+      "resultJsonBytes": 959486,
+      "singleGameSeconds": 0.0002279,
+      "singleSeasonSeconds": 0.0194497,
+      "userPa": 634404
+    }
+  },
+  "pairedDifferences": {
+    "2022": {
+      "sacrifice-minus-legacy": {
+        "atBats": {
+          "mc95HalfWidth": 0.03658981154666156,
+          "mean": -0.45679012345679126,
+          "n": 10,
+          "sd": 0.05903425696111168
+        },
+        "extraInnings": {
+          "mc95HalfWidth": 0.0037477251855262137,
+          "mean": 0.0006790123456790129,
+          "n": 10,
+          "sd": 0.00604660593399997
+        },
+        "groundedIntoDoublePlays": {
+          "mc95HalfWidth": 0.010814289841029652,
+          "mean": -0.07668724279835389,
+          "n": 10,
+          "sd": 0.017447850599425472
+        },
+        "hits": {
+          "mc95HalfWidth": 0.018473682590315094,
+          "mean": -0.11808641975308624,
+          "n": 10,
+          "sd": 0.029805568243058644
+        },
+        "lob": {
+          "mc95HalfWidth": 0.01708999491473293,
+          "mean": -0.2584567901234567,
+          "n": 10,
+          "sd": 0.027573116903699565
+        },
+        "plateAppearances": {
+          "mc95HalfWidth": 0.03796794971082633,
+          "mean": -0.21115226337448476,
+          "n": 10,
+          "sd": 0.06125775468007275
+        },
+        "playedUserHalves": {
+          "mc95HalfWidth": 0.011378717345285115,
+          "mean": 0.0016872427983539496,
+          "n": 10,
+          "sd": 0.018358501868553864
+        },
+        "runSD": {
+          "mc95HalfWidth": 0.02839981091976664,
+          "mean": -0.017808303433698703,
+          "n": 10,
+          "sd": 0.04582045286968574
+        },
+        "runs": {
+          "mc95HalfWidth": 0.018893084915673704,
+          "mean": 0.041748971193415585,
+          "n": 10,
+          "sd": 0.03048223487780569
+        },
+        "runsBattedIn": {
+          "mc95HalfWidth": 0.02000551450109346,
+          "mean": 0.03082304526748958,
+          "n": 10,
+          "sd": 0.03227703652397062
+        },
+        "sacrificeFlies": {
+          "mc95HalfWidth": 0.004906629459646809,
+          "mean": 0.23106995884773662,
+          "n": 10,
+          "sd": 0.007916390166818955
+        },
+        "sacrificeHits": {
+          "mc95HalfWidth": 0.002262273831396806,
+          "mean": 0.06666666666666667,
+          "n": 10,
+          "sd": 0.0036499683664334933
+        },
+        "shutouts": {
+          "mc95HalfWidth": 0.002333099391592819,
+          "mean": -0.0035596707818930013,
+          "n": 10,
+          "sd": 0.003764238818870617
+        },
+        "tenPlus": {
+          "mc95HalfWidth": 0.0024564065878183985,
+          "mean": 0.0002263374485596721,
+          "n": 10,
+          "sd": 0.003963183508647224
+        }
+      },
+      "sacrifice-minus-runner": {
+        "atBats": {
+          "mc95HalfWidth": 0.049808019357731256,
+          "mean": -0.327201646090537,
+          "n": 10,
+          "sd": 0.08036060556744273
+        },
+        "extraInnings": {
+          "mc95HalfWidth": 0.003917658288104546,
+          "mean": 0.002078189300411523,
+          "n": 10,
+          "sd": 0.0063207771860441355
+        },
+        "groundedIntoDoublePlays": {
+          "mc95HalfWidth": 0.005109163536292802,
+          "mean": -0.06409465020576131,
+          "n": 10,
+          "sd": 0.008243160057635512
+        },
+        "hits": {
+          "mc95HalfWidth": 0.01533173454087653,
+          "mean": -0.08734567901234573,
+          "n": 10,
+          "sd": 0.024736327362370285
+        },
+        "lob": {
+          "mc95HalfWidth": 0.019163094243156757,
+          "mean": -0.13952674897119327,
+          "n": 10,
+          "sd": 0.030917869808589744
+        },
+        "plateAppearances": {
+          "mc95HalfWidth": 0.054407196050875524,
+          "mean": -0.06246913580246982,
+          "n": 10,
+          "sd": 0.08778094929800252
+        },
+        "playedUserHalves": {
+          "mc95HalfWidth": 0.01245008534450179,
+          "mean": 0.0027983539094648792,
+          "n": 10,
+          "sd": 0.020087054465361097
+        },
+        "runSD": {
+          "mc95HalfWidth": 0.015538465873318976,
+          "mean": -0.0028744176965472155,
+          "n": 10,
+          "sd": 0.025069869134941504
+        },
+        "runs": {
+          "mc95HalfWidth": 0.012302497593090154,
+          "mean": 0.07244855967078197,
+          "n": 10,
+          "sd": 0.01984893535862462
+        },
+        "runsBattedIn": {
+          "mc95HalfWidth": 0.011227501089515672,
+          "mean": 0.07921810699588469,
+          "n": 10,
+          "sd": 0.01811452850759773
+        },
+        "sacrificeFlies": {
+          "mc95HalfWidth": 0.004906629459646809,
+          "mean": 0.23106995884773662,
+          "n": 10,
+          "sd": 0.007916390166818955
+        },
+        "sacrificeHits": {
+          "mc95HalfWidth": 0.002262273831396806,
+          "mean": 0.06666666666666667,
+          "n": 10,
+          "sd": 0.0036499683664334933
+        },
+        "shutouts": {
+          "mc95HalfWidth": 0.0024337531287749116,
+          "mean": -0.006625514403292179,
+          "n": 10,
+          "sd": 0.003926634259943776
+        },
+        "tenPlus": {
+          "mc95HalfWidth": 0.0008742132608028153,
+          "mean": 0.0018312757201646094,
+          "n": 10,
+          "sd": 0.0014104617677855593
+        }
+      }
+    },
+    "2023": {
+      "sacrifice-minus-legacy": {
+        "atBats": {
+          "mc95HalfWidth": 0.04419577751650519,
+          "mean": -0.5020987654320969,
+          "n": 10,
+          "sd": 0.07130577546643689
+        },
+        "extraInnings": {
+          "mc95HalfWidth": 0.00382643787642873,
+          "mean": -0.0024691358024691345,
+          "n": 10,
+          "sd": 0.0061736015380881165
+        },
+        "groundedIntoDoublePlays": {
+          "mc95HalfWidth": 0.010460922042367864,
+          "mean": -0.07818930041152264,
+          "n": 10,
+          "sd": 0.016877724530276975
+        },
+        "hits": {
+          "mc95HalfWidth": 0.03086550863119844,
+          "mean": -0.1407613168724275,
+          "n": 10,
+          "sd": 0.04979862674192507
+        },
+        "lob": {
+          "mc95HalfWidth": 0.027951199992256398,
+          "mean": -0.2400205761316873,
+          "n": 10,
+          "sd": 0.04509666087265867
+        },
+        "plateAppearances": {
+          "mc95HalfWidth": 0.058735219969848776,
+          "mean": -0.256255144032923,
+          "n": 10,
+          "sd": 0.0947638132529227
+        },
+        "playedUserHalves": {
+          "mc95HalfWidth": 0.010128166565513243,
+          "mean": -0.005370370370370381,
+          "n": 10,
+          "sd": 0.0163408545247892
+        },
+        "runSD": {
+          "mc95HalfWidth": 0.027997382199763228,
+          "mean": -0.035950125109804755,
+          "n": 10,
+          "sd": 0.04517117156811587
+        },
+        "runs": {
+          "mc95HalfWidth": 0.03664509865675964,
+          "mean": -0.00462962962962985,
+          "n": 10,
+          "sd": 0.05912345756986597
+        },
+        "runsBattedIn": {
+          "mc95HalfWidth": 0.036889466942158215,
+          "mean": -0.020781893004115214,
+          "n": 10,
+          "sd": 0.05951772306464636
+        },
+        "sacrificeFlies": {
+          "mc95HalfWidth": 0.004119133846736309,
+          "mean": 0.2347530864197531,
+          "n": 10,
+          "sd": 0.006645839256519221
+        },
+        "sacrificeHits": {
+          "mc95HalfWidth": 0.002397394031410885,
+          "mean": 0.06736625514403292,
+          "n": 10,
+          "sd": 0.003867972238852883
+        },
+        "shutouts": {
+          "mc95HalfWidth": 0.002512236592625523,
+          "mean": -0.0019753086419753074,
+          "n": 10,
+          "sd": 0.004053260027508786
+        },
+        "tenPlus": {
+          "mc95HalfWidth": 0.002573356673229852,
+          "mean": -0.001522633744855971,
+          "n": 10,
+          "sd": 0.004151871591530603
+        }
+      },
+      "sacrifice-minus-runner": {
+        "atBats": {
+          "mc95HalfWidth": 0.02014307071024568,
+          "mean": -0.3498353909465017,
+          "n": 10,
+          "sd": 0.03249897067051119
+        },
+        "extraInnings": {
+          "mc95HalfWidth": 0.002532476525538983,
+          "mean": -0.00043209876543209846,
+          "n": 10,
+          "sd": 0.004085915276333042
+        },
+        "groundedIntoDoublePlays": {
+          "mc95HalfWidth": 0.009357344288969357,
+          "mean": -0.059300411522633746,
+          "n": 10,
+          "sd": 0.015097204491587739
+        },
+        "hits": {
+          "mc95HalfWidth": 0.012087624957834352,
+          "mean": -0.10347736625514355,
+          "n": 10,
+          "sd": 0.019502258351353736
+        },
+        "lob": {
+          "mc95HalfWidth": 0.012283062866624735,
+          "mean": -0.1334362139917693,
+          "n": 10,
+          "sd": 0.0198175792354955
+        },
+        "plateAppearances": {
+          "mc95HalfWidth": 0.024281512623320973,
+          "mean": -0.08952674897119337,
+          "n": 10,
+          "sd": 0.039175961695828786
+        },
+        "playedUserHalves": {
+          "mc95HalfWidth": 0.007748167756235305,
+          "mean": 0.0019958847736626594,
+          "n": 10,
+          "sd": 0.012500947858561155
+        },
+        "runSD": {
+          "mc95HalfWidth": 0.014029303685669934,
+          "mean": -0.014816543394860205,
+          "n": 10,
+          "sd": 0.022634976343322417
+        },
+        "runs": {
+          "mc95HalfWidth": 0.01239751621758094,
+          "mean": 0.034403292181069835,
+          "n": 10,
+          "sd": 0.020002239069607856
+        },
+        "runsBattedIn": {
+          "mc95HalfWidth": 0.012016783667549588,
+          "mean": 0.040740740740740744,
+          "n": 10,
+          "sd": 0.01938796251988179
+        },
+        "sacrificeFlies": {
+          "mc95HalfWidth": 0.004119133846736309,
+          "mean": 0.2347530864197531,
+          "n": 10,
+          "sd": 0.006645839256519221
+        },
+        "sacrificeHits": {
+          "mc95HalfWidth": 0.002397394031410885,
+          "mean": 0.06736625514403292,
+          "n": 10,
+          "sd": 0.003867972238852883
+        },
+        "shutouts": {
+          "mc95HalfWidth": 0.0021571419815489723,
+          "mean": -0.002037037037037036,
+          "n": 10,
+          "sd": 0.0034803479071753396
+        },
+        "tenPlus": {
+          "mc95HalfWidth": 0.0010673494966504053,
+          "mean": -0.0003292181069958877,
+          "n": 10,
+          "sd": 0.00172206911675997
+        }
+      }
+    },
+    "2024": {
+      "sacrifice-minus-legacy": {
+        "atBats": {
+          "mc95HalfWidth": 0.04053621209204672,
+          "mean": -0.5009465020576123,
+          "n": 10,
+          "sd": 0.06540140710537075
+        },
+        "extraInnings": {
+          "mc95HalfWidth": 0.002871158363287405,
+          "mean": 0.0016872427983539065,
+          "n": 10,
+          "sd": 0.0046323469137904945
+        },
+        "groundedIntoDoublePlays": {
+          "mc95HalfWidth": 0.00982783318355196,
+          "mean": -0.06967078189300409,
+          "n": 10,
+          "sd": 0.01585629455316727
+        },
+        "hits": {
+          "mc95HalfWidth": 0.019451452641431714,
+          "mean": -0.12934156378600825,
+          "n": 10,
+          "sd": 0.03138310925807282
+        },
+        "lob": {
+          "mc95HalfWidth": 0.03346881290094773,
+          "mean": -0.2711522633744855,
+          "n": 10,
+          "sd": 0.0539988159943991
+        },
+        "plateAppearances": {
+          "mc95HalfWidth": 0.053012259070994924,
+          "mean": -0.2590534979423872,
+          "n": 10,
+          "sd": 0.08553034825268663
+        },
+        "playedUserHalves": {
+          "mc95HalfWidth": 0.009315418914249963,
+          "mean": -0.005226337448559626,
+          "n": 10,
+          "sd": 0.015029561799817674
+        },
+        "runSD": {
+          "mc95HalfWidth": 0.0287449014941504,
+          "mean": -0.006686149634947114,
+          "n": 10,
+          "sd": 0.04637722440749617
+        },
+        "runs": {
+          "mc95HalfWidth": 0.014555073753382566,
+          "mean": 0.026069958847736708,
+          "n": 10,
+          "sd": 0.023483257434910622
+        },
+        "runsBattedIn": {
+          "mc95HalfWidth": 0.01500529360160044,
+          "mean": 0.012860082304526888,
+          "n": 10,
+          "sd": 0.024209645275820712
+        },
+        "sacrificeFlies": {
+          "mc95HalfWidth": 0.005058401581811533,
+          "mean": 0.23355967078189302,
+          "n": 10,
+          "sd": 0.008161260366491329
+        },
+        "sacrificeHits": {
+          "mc95HalfWidth": 0.0036016397793454465,
+          "mean": 0.06769547325102881,
+          "n": 10,
+          "sd": 0.0058109107215295296
+        },
+        "shutouts": {
+          "mc95HalfWidth": 0.0028262441866661286,
+          "mean": -0.003292181069958848,
+          "n": 10,
+          "sd": 0.004559882068201556
+        },
+        "tenPlus": {
+          "mc95HalfWidth": 0.0031630953037412005,
+          "mean": -8.230452674896915e-5,
+          "n": 10,
+          "sd": 0.005103360008165466
+        }
+      },
+      "sacrifice-minus-runner": {
+        "atBats": {
+          "mc95HalfWidth": 0.028271980429715585,
+          "mean": -0.3467901234567897,
+          "n": 10,
+          "sd": 0.04561421026612613
+        },
+        "extraInnings": {
+          "mc95HalfWidth": 0.0035579473508742525,
+          "mean": 0.0018312757201646088,
+          "n": 10,
+          "sd": 0.005740417052920875
+        },
+        "groundedIntoDoublePlays": {
+          "mc95HalfWidth": 0.005308294767873091,
+          "mean": -0.06267489711934154,
+          "n": 10,
+          "sd": 0.008564439774507026
+        },
+        "hits": {
+          "mc95HalfWidth": 0.014050577144342534,
+          "mean": -0.09888888888888907,
+          "n": 10,
+          "sd": 0.022669299089809605
+        },
+        "lob": {
+          "mc95HalfWidth": 0.013992579185268013,
+          "mean": -0.147037037037037,
+          "n": 10,
+          "sd": 0.022575724778423522
+        },
+        "plateAppearances": {
+          "mc95HalfWidth": 0.02598010400708865,
+          "mean": -0.08705761316872511,
+          "n": 10,
+          "sd": 0.04191648087268747
+        },
+        "playedUserHalves": {
+          "mc95HalfWidth": 0.007278452501158776,
+          "mean": -0.0005349794238684424,
+          "n": 10,
+          "sd": 0.011743105992352584
+        },
+        "runSD": {
+          "mc95HalfWidth": 0.016176924722266076,
+          "mean": 0.0006593360319202101,
+          "n": 10,
+          "sd": 0.02609996309155489
+        },
+        "runs": {
+          "mc95HalfWidth": 0.01647305264873289,
+          "mean": 0.060102880658436234,
+          "n": 10,
+          "sd": 0.026577737951972227
+        },
+        "runsBattedIn": {
+          "mc95HalfWidth": 0.017035555864478386,
+          "mean": 0.06870370370370393,
+          "n": 10,
+          "sd": 0.027485284560607358
+        },
+        "sacrificeFlies": {
+          "mc95HalfWidth": 0.005058401581811533,
+          "mean": 0.23355967078189302,
+          "n": 10,
+          "sd": 0.008161260366491329
+        },
+        "sacrificeHits": {
+          "mc95HalfWidth": 0.0036016397793454465,
+          "mean": 0.06769547325102881,
+          "n": 10,
+          "sd": 0.0058109107215295296
+        },
+        "shutouts": {
+          "mc95HalfWidth": 0.0012481080384819157,
+          "mean": -0.005144032921810697,
+          "n": 10,
+          "sd": 0.002013706207942826
+        },
+        "tenPlus": {
+          "mc95HalfWidth": 0.002417548912270606,
+          "mean": 0.0015020576131687259,
+          "n": 10,
+          "sd": 0.003900490264100869
+        }
+      }
+    }
+  },
+  "preparationVersion": "lahman-sacrifice-contact-adapter-v1",
+  "repetitionsPerClub": 10,
+  "reproducibility": {
+    "legacy": "two seasons repeat byte-identically; summary/events agree; base seed 20261102",
+    "runner": "two seasons repeat byte-identically; summary/events agree; base seed 20261102",
+    "sacrifice": "two seasons repeat byte-identically; summary/events agree; base seed 20261102"
+  },
+  "runnerSha256": "c9231da71878a3314daf137ca150391df049f2a3f1b09d9207fc65d0829e3ad9",
+  "schemaVersion": "1.0.0",
+  "seasonInputResultVersion": "1.3.0",
+  "seedDerivation": "splitmix64-index-v1; repeat*30+clubIndex",
+  "sizes": {
+    "legacy": {
+      "inputBytes": 64656,
+      "inputGzipBytes": 7203,
+      "modelBytes": 44315,
+      "modelGzipBytes": 3532
+    },
+    "runner": {
+      "inputBytes": 99859,
+      "inputGzipBytes": 8849,
+      "modelBytes": 79516,
+      "modelGzipBytes": 5129
+    },
+    "sacrifice": {
+      "inputBytes": 106855,
+      "inputGzipBytes": 9185,
+      "modelBytes": 86120,
+      "modelGzipBytes": 5482
+    }
+  },
+  "sourceAudit": {
+    "audits": [
+      {
+        "buntContactCategories": {
+          "SH": 311,
+          "error": 4,
+          "force-choice": 20,
+          "hit": 346,
+          "ordinary-out-or-other": 279
+        },
+        "classifications": {
+          "legacy:ground-double-play": 3112,
+          "legacy:observed-error": 1025,
+          "legacy:observed-fieldersChoice": 2736,
+          "legacy:observed-safe-transition": 73604,
+          "proxy:compound-or-other-dp": 357,
+          "proxy:contact-out-or-timing": 22517,
+          "proxy:error-or-appeal-out": 5,
+          "proxy:unproven-running-out": 7,
+          "proxy:unresolved-destination": 87,
+          "proxy:unresolved-run-out-order": 88,
+          "sacrifice-proxy:ambiguous-advance": 23,
+          "sacrifice-proxy:unproven-batter-retirement": 4,
+          "sacrifice-proxy:unproven-bunt-run-out-order": 12,
+          "sacrifice-proxy:unproven-timing": 5,
+          "sacrifice-proxy:unsupported-outs": 2,
+          "supported:SF": 1059,
+          "supported:SH": 276,
+          "supported:extra-batter-advance": 666,
+          "supported:force-choice": 1199,
+          "supported:hit-running-out": 353,
+          "supported:timing-third-out": 90
+        },
+        "counts": {
+          "SF": 1070,
+          "SH": 311,
+          "airCatchRunnerAdvances": 2168,
+          "buntContactPA": 960,
+          "creditedSFOnThirdEligibleAirCatch": 1069,
+          "creditedSHInEligibleBuntContact": 311,
+          "pa": 163997,
+          "sacrificeRunnerOuts": 20,
+          "sacrificeSourceOuts": 1372,
+          "sacrificeSourceRBI": 1090,
+          "sacrificeSourceRuns": 1102
+        },
+        "directVersusOrdinaryBatterOutHoldingRunners": {
+          "atBatsDelta": -1335,
+          "outsDelta": 6,
+          "plateAppearancesDelta": 0,
+          "rbiDelta": 1065,
+          "runsDelta": 1065,
+          "sacrificeFliesDelta": 1059,
+          "sacrificeHitsDelta": 276
+        },
+        "opportunities": {
+          "air-catch-third-occupied-fewer-than-two-outs": 1885,
+          "bunt-contact-runner-on-fewer-than-two-outs": 554,
+          "observed-air-catch-PA": 38931,
+          "runner-on-fewer-than-two-outs": 40582,
+          "third-occupied-fewer-than-two-outs": 7738
+        },
+        "states": {
+          "0:0": {
+            "legacy:observed-error": 300,
+            "legacy:observed-safe-transition": 26366,
+            "proxy:contact-out-or-timing": 4,
+            "supported:extra-batter-advance": 64,
+            "supported:hit-running-out": 63
+          },
+          "0:1": {
+            "legacy:ground-double-play": 927,
+            "legacy:observed-error": 28,
+            "legacy:observed-fieldersChoice": 707,
+            "legacy:observed-safe-transition": 4079,
+            "proxy:compound-or-other-dp": 56,
+            "proxy:unresolved-run-out-order": 3,
+            "sacrifice-proxy:ambiguous-advance": 9,
+            "sacrifice-proxy:unproven-batter-retirement": 2,
+            "supported:SH": 129,
+            "supported:extra-batter-advance": 46,
+            "supported:hit-running-out": 23
+          },
+          "0:2": {
+            "legacy:observed-error": 22,
+            "legacy:observed-fieldersChoice": 25,
+            "legacy:observed-safe-transition": 1626,
+            "proxy:compound-or-other-dp": 9,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-run-out-order": 7,
+            "sacrifice-proxy:ambiguous-advance": 2,
+            "supported:SH": 50,
+            "supported:extra-batter-advance": 16,
+            "supported:hit-running-out": 9
+          },
+          "0:3": {
+            "legacy:ground-double-play": 230,
+            "legacy:observed-error": 8,
+            "legacy:observed-fieldersChoice": 186,
+            "legacy:observed-safe-transition": 998,
+            "proxy:compound-or-other-dp": 24,
+            "proxy:unresolved-run-out-order": 9,
+            "sacrifice-proxy:ambiguous-advance": 6,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "sacrifice-proxy:unsupported-outs": 1,
+            "supported:SH": 73,
+            "supported:extra-batter-advance": 19,
+            "supported:hit-running-out": 5
+          },
+          "0:4": {
+            "legacy:observed-fieldersChoice": 1,
+            "legacy:observed-safe-transition": 176,
+            "proxy:unresolved-run-out-order": 1,
+            "supported:SF": 49,
+            "supported:extra-batter-advance": 1
+          },
+          "0:5": {
+            "legacy:ground-double-play": 60,
+            "legacy:observed-error": 2,
+            "legacy:observed-fieldersChoice": 77,
+            "legacy:observed-safe-transition": 260,
+            "proxy:compound-or-other-dp": 10,
+            "proxy:unresolved-run-out-order": 3,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-timing": 2,
+            "supported:SF": 117,
+            "supported:SH": 2,
+            "supported:extra-batter-advance": 2
+          },
+          "0:6": {
+            "legacy:observed-error": 4,
+            "legacy:observed-fieldersChoice": 17,
+            "legacy:observed-safe-transition": 252,
+            "proxy:compound-or-other-dp": 2,
+            "proxy:unresolved-run-out-order": 3,
+            "sacrifice-proxy:unproven-timing": 1,
+            "sacrifice-proxy:unsupported-outs": 1,
+            "supported:SF": 66,
+            "supported:extra-batter-advance": 4
+          },
+          "0:7": {
+            "legacy:ground-double-play": 35,
+            "legacy:observed-error": 1,
+            "legacy:observed-fieldersChoice": 63,
+            "legacy:observed-safe-transition": 209,
+            "proxy:compound-or-other-dp": 6,
+            "proxy:unresolved-run-out-order": 2,
+            "sacrifice-proxy:unproven-timing": 2,
+            "supported:SF": 77,
+            "supported:extra-batter-advance": 4
+          },
+          "1:0": {
+            "legacy:observed-error": 201,
+            "legacy:observed-safe-transition": 19079,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:error-or-appeal-out": 1,
+            "supported:extra-batter-advance": 63,
+            "supported:hit-running-out": 34
+          },
+          "1:1": {
+            "legacy:ground-double-play": 1107,
+            "legacy:observed-error": 31,
+            "legacy:observed-fieldersChoice": 831,
+            "legacy:observed-safe-transition": 5239,
+            "proxy:compound-or-other-dp": 110,
+            "proxy:contact-out-or-timing": 3,
+            "proxy:unproven-running-out": 2,
+            "proxy:unresolved-run-out-order": 6,
+            "supported:SH": 11,
+            "supported:extra-batter-advance": 47,
+            "supported:hit-running-out": 47
+          },
+          "1:2": {
+            "legacy:observed-error": 46,
+            "legacy:observed-fieldersChoice": 44,
+            "legacy:observed-safe-transition": 2514,
+            "proxy:compound-or-other-dp": 23,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-run-out-order": 12,
+            "supported:extra-batter-advance": 44,
+            "supported:hit-running-out": 9
+          },
+          "1:3": {
+            "legacy:ground-double-play": 405,
+            "legacy:observed-error": 16,
+            "legacy:observed-fieldersChoice": 323,
+            "legacy:observed-safe-transition": 1707,
+            "proxy:compound-or-other-dp": 47,
+            "proxy:unresolved-run-out-order": 15,
+            "supported:SH": 2,
+            "supported:extra-batter-advance": 23,
+            "supported:hit-running-out": 11
+          },
+          "1:4": {
+            "legacy:observed-error": 10,
+            "legacy:observed-fieldersChoice": 69,
+            "legacy:observed-safe-transition": 540,
+            "proxy:compound-or-other-dp": 7,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:unresolved-run-out-order": 3,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 2,
+            "supported:SF": 173,
+            "supported:SH": 3,
+            "supported:extra-batter-advance": 1
+          },
+          "1:5": {
+            "legacy:ground-double-play": 194,
+            "legacy:observed-error": 4,
+            "legacy:observed-fieldersChoice": 147,
+            "legacy:observed-safe-transition": 580,
+            "proxy:compound-or-other-dp": 19,
+            "proxy:unresolved-run-out-order": 6,
+            "sacrifice-proxy:ambiguous-advance": 2,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 10,
+            "supported:SF": 227,
+            "supported:SH": 6,
+            "supported:extra-batter-advance": 9
+          },
+          "1:6": {
+            "legacy:observed-error": 4,
+            "legacy:observed-fieldersChoice": 82,
+            "legacy:observed-safe-transition": 533,
+            "proxy:compound-or-other-dp": 29,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:unresolved-run-out-order": 7,
+            "supported:SF": 167,
+            "supported:extra-batter-advance": 14
+          },
+          "1:7": {
+            "legacy:ground-double-play": 154,
+            "legacy:observed-error": 5,
+            "legacy:observed-fieldersChoice": 141,
+            "legacy:observed-safe-transition": 386,
+            "proxy:compound-or-other-dp": 15,
+            "proxy:unresolved-run-out-order": 11,
+            "sacrifice-proxy:ambiguous-advance": 3,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "supported:SF": 183,
+            "supported:extra-batter-advance": 12
+          },
+          "2:0": {
+            "legacy:observed-error": 174,
+            "legacy:observed-safe-transition": 4260,
+            "proxy:contact-out-or-timing": 10588,
+            "proxy:error-or-appeal-out": 2,
+            "supported:extra-batter-advance": 45,
+            "supported:hit-running-out": 42
+          },
+          "2:1": {
+            "legacy:observed-error": 57,
+            "legacy:observed-fieldersChoice": 13,
+            "legacy:observed-safe-transition": 2036,
+            "proxy:contact-out-or-timing": 4483,
+            "proxy:error-or-appeal-out": 1,
+            "proxy:unresolved-destination": 1,
+            "supported:extra-batter-advance": 65,
+            "supported:force-choice": 723,
+            "supported:hit-running-out": 46,
+            "supported:timing-third-out": 5
+          },
+          "2:2": {
+            "legacy:observed-error": 39,
+            "legacy:observed-fieldersChoice": 2,
+            "legacy:observed-safe-transition": 814,
+            "proxy:contact-out-or-timing": 2533,
+            "proxy:error-or-appeal-out": 1,
+            "supported:extra-batter-advance": 80,
+            "supported:hit-running-out": 34,
+            "supported:timing-third-out": 19
+          },
+          "2:3": {
+            "legacy:observed-error": 37,
+            "legacy:observed-fieldersChoice": 5,
+            "legacy:observed-safe-transition": 705,
+            "proxy:contact-out-or-timing": 1882,
+            "proxy:unproven-running-out": 2,
+            "proxy:unresolved-destination": 60,
+            "supported:extra-batter-advance": 60,
+            "supported:force-choice": 263,
+            "supported:hit-running-out": 28,
+            "supported:timing-third-out": 25
+          },
+          "2:4": {
+            "legacy:observed-error": 9,
+            "legacy:observed-safe-transition": 396,
+            "proxy:contact-out-or-timing": 941,
+            "supported:extra-batter-advance": 3,
+            "supported:timing-third-out": 2
+          },
+          "2:5": {
+            "legacy:observed-error": 14,
+            "legacy:observed-fieldersChoice": 2,
+            "legacy:observed-safe-transition": 394,
+            "proxy:contact-out-or-timing": 861,
+            "supported:extra-batter-advance": 12,
+            "supported:force-choice": 136,
+            "supported:hit-running-out": 2,
+            "supported:timing-third-out": 12
+          },
+          "2:6": {
+            "legacy:observed-error": 4,
+            "legacy:observed-safe-transition": 195,
+            "proxy:contact-out-or-timing": 616,
+            "proxy:unproven-running-out": 1,
+            "supported:extra-batter-advance": 20,
+            "supported:timing-third-out": 9
+          },
+          "2:7": {
+            "legacy:observed-error": 9,
+            "legacy:observed-fieldersChoice": 1,
+            "legacy:observed-safe-transition": 260,
+            "proxy:contact-out-or-timing": 603,
+            "proxy:unresolved-destination": 26,
+            "supported:extra-batter-advance": 12,
+            "supported:force-choice": 77,
+            "supported:timing-third-out": 18
+          }
+        },
+        "window": "regular/full PA innings 1-8",
+        "year": 2022
+      },
+      {
+        "buntContactCategories": {
+          "SH": 335,
+          "error": 8,
+          "force-choice": 9,
+          "hit": 317,
+          "ordinary-out-or-other": 268
+        },
+        "classifications": {
+          "legacy:ground-double-play": 3138,
+          "legacy:observed-error": 943,
+          "legacy:observed-fieldersChoice": 2584,
+          "legacy:observed-safe-transition": 73417,
+          "proxy:compound-or-other-dp": 346,
+          "proxy:contact-out-or-timing": 22294,
+          "proxy:error-or-appeal-out": 6,
+          "proxy:unproven-running-out": 7,
+          "proxy:unresolved-destination": 96,
+          "proxy:unresolved-run-out-order": 85,
+          "sacrifice-proxy:ambiguous-advance": 23,
+          "sacrifice-proxy:unproven-batter-retirement": 7,
+          "sacrifice-proxy:unproven-bunt-run-out-order": 16,
+          "sacrifice-proxy:unproven-running-out": 4,
+          "sacrifice-proxy:unproven-timing": 6,
+          "supported:SF": 1075,
+          "supported:SH": 303,
+          "supported:extra-batter-advance": 668,
+          "supported:force-choice": 1122,
+          "supported:hit-running-out": 334,
+          "supported:timing-third-out": 114
+        },
+        "counts": {
+          "SF": 1099,
+          "SH": 335,
+          "airCatchRunnerAdvances": 2307,
+          "buntContactPA": 937,
+          "creditedSFOnThirdEligibleAirCatch": 1093,
+          "creditedSHInEligibleBuntContact": 335,
+          "pa": 165934,
+          "sacrificeRunnerOuts": 22,
+          "sacrificeSourceOuts": 1424,
+          "sacrificeSourceRBI": 1122,
+          "sacrificeSourceRuns": 1127
+        },
+        "directVersusOrdinaryBatterOutHoldingRunners": {
+          "atBatsDelta": -1378,
+          "outsDelta": 1,
+          "plateAppearancesDelta": 0,
+          "rbiDelta": 1082,
+          "runsDelta": 1082,
+          "sacrificeFliesDelta": 1075,
+          "sacrificeHitsDelta": 303
+        },
+        "opportunities": {
+          "air-catch-third-occupied-fewer-than-two-outs": 1933,
+          "bunt-contact-runner-on-fewer-than-two-outs": 580,
+          "observed-air-catch-PA": 38714,
+          "runner-on-fewer-than-two-outs": 41909,
+          "third-occupied-fewer-than-two-outs": 8309
+        },
+        "states": {
+          "0:0": {
+            "legacy:observed-error": 287,
+            "legacy:observed-safe-transition": 26075,
+            "proxy:contact-out-or-timing": 2,
+            "proxy:error-or-appeal-out": 1,
+            "supported:extra-batter-advance": 78,
+            "supported:hit-running-out": 59
+          },
+          "0:1": {
+            "legacy:ground-double-play": 927,
+            "legacy:observed-error": 26,
+            "legacy:observed-fieldersChoice": 673,
+            "legacy:observed-safe-transition": 4208,
+            "proxy:compound-or-other-dp": 68,
+            "proxy:unresolved-run-out-order": 2,
+            "sacrifice-proxy:ambiguous-advance": 3,
+            "supported:SH": 122,
+            "supported:extra-batter-advance": 53,
+            "supported:hit-running-out": 18
+          },
+          "0:2": {
+            "legacy:observed-error": 17,
+            "legacy:observed-fieldersChoice": 33,
+            "legacy:observed-safe-transition": 1676,
+            "proxy:compound-or-other-dp": 7,
+            "proxy:unresolved-run-out-order": 8,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "supported:SH": 58,
+            "supported:extra-batter-advance": 23,
+            "supported:hit-running-out": 5
+          },
+          "0:3": {
+            "legacy:ground-double-play": 204,
+            "legacy:observed-error": 8,
+            "legacy:observed-fieldersChoice": 180,
+            "legacy:observed-safe-transition": 1018,
+            "proxy:compound-or-other-dp": 20,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-run-out-order": 6,
+            "sacrifice-proxy:ambiguous-advance": 6,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "supported:SH": 84,
+            "supported:extra-batter-advance": 8,
+            "supported:hit-running-out": 3
+          },
+          "0:4": {
+            "legacy:observed-error": 1,
+            "legacy:observed-fieldersChoice": 3,
+            "legacy:observed-safe-transition": 192,
+            "proxy:compound-or-other-dp": 1,
+            "proxy:unresolved-run-out-order": 2,
+            "supported:SF": 50
+          },
+          "0:5": {
+            "legacy:ground-double-play": 48,
+            "legacy:observed-error": 2,
+            "legacy:observed-fieldersChoice": 77,
+            "legacy:observed-safe-transition": 277,
+            "proxy:compound-or-other-dp": 8,
+            "proxy:unresolved-run-out-order": 3,
+            "sacrifice-proxy:ambiguous-advance": 3,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "sacrifice-proxy:unproven-running-out": 2,
+            "sacrifice-proxy:unproven-timing": 1,
+            "supported:SF": 113,
+            "supported:SH": 5,
+            "supported:extra-batter-advance": 2
+          },
+          "0:6": {
+            "legacy:observed-error": 5,
+            "legacy:observed-fieldersChoice": 22,
+            "legacy:observed-safe-transition": 293,
+            "proxy:compound-or-other-dp": 4,
+            "proxy:unresolved-run-out-order": 1,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-timing": 2,
+            "supported:SF": 62,
+            "supported:extra-batter-advance": 6
+          },
+          "0:7": {
+            "legacy:ground-double-play": 59,
+            "legacy:observed-fieldersChoice": 85,
+            "legacy:observed-safe-transition": 216,
+            "proxy:compound-or-other-dp": 4,
+            "proxy:unresolved-run-out-order": 3,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-timing": 3,
+            "supported:SF": 74,
+            "supported:extra-batter-advance": 1
+          },
+          "1:0": {
+            "legacy:observed-error": 189,
+            "legacy:observed-safe-transition": 18698,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:error-or-appeal-out": 2,
+            "proxy:unproven-running-out": 1,
+            "supported:extra-batter-advance": 43,
+            "supported:hit-running-out": 42
+          },
+          "1:1": {
+            "legacy:ground-double-play": 1150,
+            "legacy:observed-error": 33,
+            "legacy:observed-fieldersChoice": 716,
+            "legacy:observed-safe-transition": 5101,
+            "proxy:compound-or-other-dp": 94,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-run-out-order": 6,
+            "sacrifice-proxy:ambiguous-advance": 2,
+            "supported:SH": 23,
+            "supported:extra-batter-advance": 69,
+            "supported:hit-running-out": 37
+          },
+          "1:2": {
+            "legacy:observed-error": 29,
+            "legacy:observed-fieldersChoice": 42,
+            "legacy:observed-safe-transition": 2710,
+            "proxy:compound-or-other-dp": 33,
+            "proxy:unresolved-run-out-order": 11,
+            "supported:SH": 1,
+            "supported:extra-batter-advance": 61,
+            "supported:hit-running-out": 10
+          },
+          "1:3": {
+            "legacy:ground-double-play": 435,
+            "legacy:observed-error": 12,
+            "legacy:observed-fieldersChoice": 313,
+            "legacy:observed-safe-transition": 1750,
+            "proxy:compound-or-other-dp": 43,
+            "proxy:unresolved-run-out-order": 14,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "supported:SH": 3,
+            "supported:extra-batter-advance": 31,
+            "supported:hit-running-out": 10
+          },
+          "1:4": {
+            "legacy:observed-error": 8,
+            "legacy:observed-fieldersChoice": 63,
+            "legacy:observed-safe-transition": 623,
+            "proxy:compound-or-other-dp": 21,
+            "proxy:unresolved-run-out-order": 3,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "supported:SF": 186,
+            "supported:SH": 2
+          },
+          "1:5": {
+            "legacy:ground-double-play": 179,
+            "legacy:observed-error": 3,
+            "legacy:observed-fieldersChoice": 154,
+            "legacy:observed-safe-transition": 571,
+            "proxy:compound-or-other-dp": 17,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-run-out-order": 12,
+            "sacrifice-proxy:ambiguous-advance": 3,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 11,
+            "sacrifice-proxy:unproven-running-out": 1,
+            "supported:SF": 223,
+            "supported:SH": 4,
+            "supported:extra-batter-advance": 8
+          },
+          "1:6": {
+            "legacy:observed-error": 6,
+            "legacy:observed-fieldersChoice": 80,
+            "legacy:observed-safe-transition": 558,
+            "proxy:compound-or-other-dp": 13,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:unresolved-run-out-order": 9,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "supported:SF": 190,
+            "supported:SH": 1,
+            "supported:extra-batter-advance": 23
+          },
+          "1:7": {
+            "legacy:ground-double-play": 136,
+            "legacy:observed-error": 2,
+            "legacy:observed-fieldersChoice": 121,
+            "legacy:observed-safe-transition": 426,
+            "proxy:compound-or-other-dp": 13,
+            "proxy:unresolved-run-out-order": 5,
+            "sacrifice-proxy:ambiguous-advance": 2,
+            "sacrifice-proxy:unproven-batter-retirement": 4,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "sacrifice-proxy:unproven-running-out": 1,
+            "supported:SF": 177,
+            "supported:extra-batter-advance": 14
+          },
+          "2:0": {
+            "legacy:observed-error": 160,
+            "legacy:observed-safe-transition": 4089,
+            "proxy:contact-out-or-timing": 10476,
+            "supported:extra-batter-advance": 33,
+            "supported:hit-running-out": 43
+          },
+          "2:1": {
+            "legacy:observed-error": 49,
+            "legacy:observed-fieldersChoice": 12,
+            "legacy:observed-safe-transition": 1928,
+            "proxy:contact-out-or-timing": 4215,
+            "supported:extra-batter-advance": 52,
+            "supported:force-choice": 679,
+            "supported:hit-running-out": 52,
+            "supported:timing-third-out": 5
+          },
+          "2:2": {
+            "legacy:observed-error": 41,
+            "legacy:observed-safe-transition": 865,
+            "proxy:contact-out-or-timing": 2538,
+            "proxy:error-or-appeal-out": 2,
+            "proxy:unproven-running-out": 2,
+            "supported:extra-batter-advance": 70,
+            "supported:hit-running-out": 34,
+            "supported:timing-third-out": 33
+          },
+          "2:3": {
+            "legacy:observed-error": 22,
+            "legacy:observed-fieldersChoice": 6,
+            "legacy:observed-safe-transition": 794,
+            "proxy:contact-out-or-timing": 1821,
+            "proxy:error-or-appeal-out": 1,
+            "proxy:unresolved-destination": 63,
+            "supported:extra-batter-advance": 49,
+            "supported:force-choice": 233,
+            "supported:hit-running-out": 19,
+            "supported:timing-third-out": 34
+          },
+          "2:4": {
+            "legacy:observed-error": 14,
+            "legacy:observed-safe-transition": 390,
+            "proxy:contact-out-or-timing": 985,
+            "supported:extra-batter-advance": 7,
+            "supported:timing-third-out": 3
+          },
+          "2:5": {
+            "legacy:observed-error": 9,
+            "legacy:observed-fieldersChoice": 2,
+            "legacy:observed-safe-transition": 432,
+            "proxy:contact-out-or-timing": 876,
+            "supported:extra-batter-advance": 9,
+            "supported:force-choice": 105,
+            "supported:hit-running-out": 1,
+            "supported:timing-third-out": 11
+          },
+          "2:6": {
+            "legacy:observed-error": 11,
+            "legacy:observed-safe-transition": 233,
+            "proxy:contact-out-or-timing": 705,
+            "supported:extra-batter-advance": 11,
+            "supported:timing-third-out": 12
+          },
+          "2:7": {
+            "legacy:observed-error": 9,
+            "legacy:observed-fieldersChoice": 2,
+            "legacy:observed-safe-transition": 294,
+            "proxy:contact-out-or-timing": 673,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-destination": 33,
+            "supported:extra-batter-advance": 17,
+            "supported:force-choice": 105,
+            "supported:hit-running-out": 1,
+            "supported:timing-third-out": 16
+          }
+        },
+        "window": "regular/full PA innings 1-8",
+        "year": 2023
+      },
+      {
+        "buntContactCategories": {
+          "SH": 353,
+          "error": 6,
+          "force-choice": 25,
+          "hit": 336,
+          "ordinary-out-or-other": 299
+        },
+        "classifications": {
+          "legacy:ground-double-play": 2914,
+          "legacy:observed-error": 1014,
+          "legacy:observed-fieldersChoice": 2582,
+          "legacy:observed-safe-transition": 73387,
+          "proxy:compound-or-other-dp": 300,
+          "proxy:contact-out-or-timing": 22684,
+          "proxy:error-or-appeal-out": 6,
+          "proxy:out-or-identity-reconciliation": 1,
+          "proxy:unproven-running-out": 3,
+          "proxy:unresolved-destination": 80,
+          "proxy:unresolved-run-out-order": 76,
+          "sacrifice-proxy:ambiguous-advance": 24,
+          "sacrifice-proxy:no-credited-fly-run": 1,
+          "sacrifice-proxy:unproven-batter-retirement": 6,
+          "sacrifice-proxy:unproven-bunt-run-out-order": 18,
+          "sacrifice-proxy:unproven-running-out": 2,
+          "sacrifice-proxy:unproven-timing": 4,
+          "supported:SF": 1071,
+          "supported:SH": 323,
+          "supported:extra-batter-advance": 668,
+          "supported:force-choice": 1057,
+          "supported:hit-running-out": 329,
+          "supported:timing-third-out": 94
+        },
+        "counts": {
+          "SF": 1096,
+          "SH": 353,
+          "airCatchRunnerAdvances": 2204,
+          "buntContactPA": 1019,
+          "creditedSFOnThirdEligibleAirCatch": 1091,
+          "creditedSHInEligibleBuntContact": 353,
+          "pa": 164326,
+          "sacrificeRunnerOuts": 12,
+          "sacrificeSourceOuts": 1437,
+          "sacrificeSourceRBI": 1120,
+          "sacrificeSourceRuns": 1130
+        },
+        "directVersusOrdinaryBatterOutHoldingRunners": {
+          "atBatsDelta": -1394,
+          "outsDelta": -2,
+          "plateAppearancesDelta": 0,
+          "rbiDelta": 1074,
+          "runsDelta": 1074,
+          "sacrificeFliesDelta": 1071,
+          "sacrificeHitsDelta": 323
+        },
+        "opportunities": {
+          "air-catch-third-occupied-fewer-than-two-outs": 1856,
+          "bunt-contact-runner-on-fewer-than-two-outs": 631,
+          "observed-air-catch-PA": 39859,
+          "runner-on-fewer-than-two-outs": 40600,
+          "third-occupied-fewer-than-two-outs": 7881
+        },
+        "states": {
+          "0:0": {
+            "legacy:observed-error": 304,
+            "legacy:observed-safe-transition": 26266,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:error-or-appeal-out": 1,
+            "supported:extra-batter-advance": 76,
+            "supported:hit-running-out": 52
+          },
+          "0:1": {
+            "legacy:ground-double-play": 921,
+            "legacy:observed-error": 29,
+            "legacy:observed-fieldersChoice": 642,
+            "legacy:observed-safe-transition": 4219,
+            "proxy:compound-or-other-dp": 65,
+            "proxy:unresolved-run-out-order": 4,
+            "sacrifice-proxy:ambiguous-advance": 3,
+            "supported:SH": 126,
+            "supported:extra-batter-advance": 38,
+            "supported:hit-running-out": 39
+          },
+          "0:2": {
+            "legacy:observed-error": 18,
+            "legacy:observed-fieldersChoice": 33,
+            "legacy:observed-safe-transition": 1608,
+            "proxy:compound-or-other-dp": 15,
+            "proxy:unresolved-run-out-order": 5,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "supported:SH": 73,
+            "supported:extra-batter-advance": 17,
+            "supported:hit-running-out": 6
+          },
+          "0:3": {
+            "legacy:ground-double-play": 198,
+            "legacy:observed-error": 6,
+            "legacy:observed-fieldersChoice": 200,
+            "legacy:observed-safe-transition": 949,
+            "proxy:compound-or-other-dp": 14,
+            "proxy:unresolved-run-out-order": 2,
+            "sacrifice-proxy:ambiguous-advance": 2,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "supported:SH": 94,
+            "supported:extra-batter-advance": 20,
+            "supported:hit-running-out": 6
+          },
+          "0:4": {
+            "legacy:observed-error": 3,
+            "legacy:observed-fieldersChoice": 3,
+            "legacy:observed-safe-transition": 182,
+            "proxy:compound-or-other-dp": 3,
+            "proxy:contact-out-or-timing": 1,
+            "proxy:unresolved-run-out-order": 1,
+            "supported:SF": 44
+          },
+          "0:5": {
+            "legacy:ground-double-play": 42,
+            "legacy:observed-fieldersChoice": 77,
+            "legacy:observed-safe-transition": 269,
+            "proxy:compound-or-other-dp": 8,
+            "proxy:unresolved-run-out-order": 4,
+            "sacrifice-proxy:ambiguous-advance": 3,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 3,
+            "supported:SF": 85,
+            "supported:extra-batter-advance": 5
+          },
+          "0:6": {
+            "legacy:observed-error": 5,
+            "legacy:observed-fieldersChoice": 9,
+            "legacy:observed-safe-transition": 272,
+            "proxy:compound-or-other-dp": 4,
+            "proxy:unresolved-run-out-order": 1,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "supported:SF": 75,
+            "supported:extra-batter-advance": 10
+          },
+          "0:7": {
+            "legacy:ground-double-play": 56,
+            "legacy:observed-error": 2,
+            "legacy:observed-fieldersChoice": 64,
+            "legacy:observed-safe-transition": 175,
+            "proxy:compound-or-other-dp": 5,
+            "proxy:unresolved-run-out-order": 5,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "sacrifice-proxy:unproven-timing": 4,
+            "supported:SF": 91,
+            "supported:extra-batter-advance": 3
+          },
+          "1:0": {
+            "legacy:observed-error": 236,
+            "legacy:observed-safe-transition": 18938,
+            "proxy:unproven-running-out": 1,
+            "supported:extra-batter-advance": 52,
+            "supported:hit-running-out": 49
+          },
+          "1:1": {
+            "legacy:ground-double-play": 1015,
+            "legacy:observed-error": 30,
+            "legacy:observed-fieldersChoice": 753,
+            "legacy:observed-safe-transition": 5121,
+            "proxy:compound-or-other-dp": 74,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-run-out-order": 6,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "supported:SH": 20,
+            "supported:extra-batter-advance": 46,
+            "supported:hit-running-out": 38
+          },
+          "1:2": {
+            "legacy:observed-error": 27,
+            "legacy:observed-fieldersChoice": 51,
+            "legacy:observed-safe-transition": 2617,
+            "proxy:compound-or-other-dp": 16,
+            "proxy:unresolved-run-out-order": 16,
+            "supported:SF": 1,
+            "supported:extra-batter-advance": 47,
+            "supported:hit-running-out": 6
+          },
+          "1:3": {
+            "legacy:ground-double-play": 399,
+            "legacy:observed-error": 14,
+            "legacy:observed-fieldersChoice": 295,
+            "legacy:observed-safe-transition": 1728,
+            "proxy:compound-or-other-dp": 39,
+            "proxy:unresolved-run-out-order": 11,
+            "supported:SH": 5,
+            "supported:extra-batter-advance": 30,
+            "supported:hit-running-out": 8
+          },
+          "1:4": {
+            "legacy:observed-error": 11,
+            "legacy:observed-fieldersChoice": 78,
+            "legacy:observed-safe-transition": 596,
+            "proxy:compound-or-other-dp": 8,
+            "proxy:unresolved-run-out-order": 4,
+            "sacrifice-proxy:ambiguous-advance": 1,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "supported:SF": 184,
+            "supported:SH": 1,
+            "supported:extra-batter-advance": 2
+          },
+          "1:5": {
+            "legacy:ground-double-play": 157,
+            "legacy:observed-error": 6,
+            "legacy:observed-fieldersChoice": 150,
+            "legacy:observed-safe-transition": 540,
+            "proxy:compound-or-other-dp": 16,
+            "proxy:unresolved-run-out-order": 5,
+            "sacrifice-proxy:ambiguous-advance": 4,
+            "sacrifice-proxy:unproven-batter-retirement": 1,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 12,
+            "sacrifice-proxy:unproven-running-out": 1,
+            "supported:SF": 236,
+            "supported:SH": 4,
+            "supported:extra-batter-advance": 12
+          },
+          "1:6": {
+            "legacy:observed-error": 6,
+            "legacy:observed-fieldersChoice": 80,
+            "legacy:observed-safe-transition": 546,
+            "proxy:compound-or-other-dp": 19,
+            "proxy:unproven-running-out": 1,
+            "proxy:unresolved-run-out-order": 6,
+            "sacrifice-proxy:ambiguous-advance": 4,
+            "sacrifice-proxy:unproven-bunt-run-out-order": 1,
+            "supported:SF": 158,
+            "supported:extra-batter-advance": 16
+          },
+          "1:7": {
+            "legacy:ground-double-play": 126,
+            "legacy:observed-fieldersChoice": 116,
+            "legacy:observed-safe-transition": 376,
+            "proxy:compound-or-other-dp": 14,
+            "proxy:unresolved-run-out-order": 6,
+            "sacrifice-proxy:ambiguous-advance": 3,
+            "sacrifice-proxy:no-credited-fly-run": 1,
+            "sacrifice-proxy:unproven-batter-retirement": 2,
+            "sacrifice-proxy:unproven-running-out": 1,
+            "supported:SF": 197,
+            "supported:extra-batter-advance": 8
+          },
+          "2:0": {
+            "legacy:observed-error": 161,
+            "legacy:observed-safe-transition": 4096,
+            "proxy:contact-out-or-timing": 10844,
+            "supported:extra-batter-advance": 35,
+            "supported:hit-running-out": 37
+          },
+          "2:1": {
+            "legacy:observed-error": 51,
+            "legacy:observed-fieldersChoice": 15,
+            "legacy:observed-safe-transition": 2044,
+            "proxy:contact-out-or-timing": 4319,
+            "proxy:error-or-appeal-out": 3,
+            "supported:extra-batter-advance": 61,
+            "supported:force-choice": 648,
+            "supported:hit-running-out": 44,
+            "supported:timing-third-out": 3
+          },
+          "2:2": {
+            "legacy:observed-error": 42,
+            "legacy:observed-safe-transition": 874,
+            "proxy:contact-out-or-timing": 2494,
+            "proxy:error-or-appeal-out": 1,
+            "supported:extra-batter-advance": 75,
+            "supported:hit-running-out": 24,
+            "supported:timing-third-out": 22
+          },
+          "2:3": {
+            "legacy:observed-error": 19,
+            "legacy:observed-fieldersChoice": 8,
+            "legacy:observed-safe-transition": 712,
+            "proxy:contact-out-or-timing": 1812,
+            "proxy:out-or-identity-reconciliation": 1,
+            "proxy:unresolved-destination": 64,
+            "supported:extra-batter-advance": 68,
+            "supported:force-choice": 220,
+            "supported:hit-running-out": 19,
+            "supported:timing-third-out": 30
+          },
+          "2:4": {
+            "legacy:observed-error": 9,
+            "legacy:observed-safe-transition": 374,
+            "proxy:contact-out-or-timing": 1041,
+            "proxy:error-or-appeal-out": 1,
+            "supported:extra-batter-advance": 7,
+            "supported:timing-third-out": 1
+          },
+          "2:5": {
+            "legacy:observed-error": 10,
+            "legacy:observed-fieldersChoice": 1,
+            "legacy:observed-safe-transition": 391,
+            "proxy:contact-out-or-timing": 818,
+            "supported:extra-batter-advance": 13,
+            "supported:force-choice": 109,
+            "supported:hit-running-out": 1,
+            "supported:timing-third-out": 8
+          },
+          "2:6": {
+            "legacy:observed-error": 11,
+            "legacy:observed-safe-transition": 250,
+            "proxy:contact-out-or-timing": 699,
+            "supported:extra-batter-advance": 14,
+            "supported:timing-third-out": 14
+          },
+          "2:7": {
+            "legacy:observed-error": 14,
+            "legacy:observed-fieldersChoice": 7,
+            "legacy:observed-safe-transition": 244,
+            "proxy:contact-out-or-timing": 655,
+            "proxy:unresolved-destination": 16,
+            "supported:extra-batter-advance": 13,
+            "supported:force-choice": 80,
+            "supported:timing-third-out": 16
+          }
+        },
+        "window": "regular/full PA innings 1-8",
+        "year": 2024
+      }
+    ],
+    "developmentArchive": {
+      "observedDate": "2026-10-28",
+      "path": "2024plays.zip",
+      "role": "development-only; never holdout",
+      "schemaVersion": "1.0.0",
+      "sha256": "a3e8c08876ddf70e1ffb0b20486c2873cf4aae19e0acc8002096e9056107615b",
+      "sizeBytes": 7446849,
+      "source": "Retrosheet official 2024 development plays",
+      "url": "https://www.retrosheet.org/downloads/plays/2024plays.zip"
+    },
+    "developmentYears": [2024],
+    "minimumCellObservations": 50,
+    "modelId": "sacrifice-transitions:ba21c4d09e08e1da407d13c8662f6eec71df472102b9e4a671857b777de83f3c",
+    "source": {
+      "lockSha256": "1f725399cff54a7c924f4d71cd1dedbdc393f025b4a6ef3b3dded2ea3fe7a017",
+      "source": "Retrosheet official modern calibration snapshot"
+    },
+    "trainingYears": [2022, 2023]
+  },
+  "sourceStateProbabilityChecks": {
+    "expectedCounts": {
+      "GDP": 6250.003927,
+      "SF": 2133.999887,
+      "SH": 579.008056
+    },
+    "window": "2022-2023 selected training contact states; not simulated seasons"
+  },
+  "traceRepetitionsPerClub": 2,
+  "trainingYears": [2022, 2023]
+}

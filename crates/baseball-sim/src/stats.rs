@@ -10,6 +10,10 @@ fn is_zero(value: &u32) -> bool {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct StatLine {
     #[serde(default, skip_serializing_if = "is_zero")]
+    pub sacrifice_flies: u32,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub sacrifice_hits: u32,
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub reached_on_error: u32,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub fielders_choices: u32,
@@ -62,6 +66,8 @@ impl StatLine {
     }
 
     pub(crate) fn add(&mut self, other: &Self) {
+        self.sacrifice_flies += other.sacrifice_flies;
+        self.sacrifice_hits += other.sacrifice_hits;
         self.grounded_into_double_plays += other.grounded_into_double_plays;
         self.reached_on_error += other.reached_on_error;
         self.fielders_choices += other.fielders_choices;

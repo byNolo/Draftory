@@ -99,6 +99,8 @@ pub struct InningScore {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlayRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sacrifice: Option<crate::Sacrifice>,
     pub event_index: u32,
     pub inning: u16,
     pub half: Half,
@@ -308,7 +310,11 @@ impl Game {
                 .and_then(|t| t.runner_play)
                 .is_some_and(|p| p.runs_before_outs)
         {
-            play.outs_on_play = 0;
+            play.outs_on_play = u8::from(
+                transition
+                    .as_ref()
+                    .is_some_and(|t| t.sacrifice == Some(crate::Sacrifice::Fly)),
+            );
         }
         let mut credited_event = event;
         if walk_off && event != PlateAppearance::HomeRun {
@@ -323,6 +329,14 @@ impl Game {
             }
         }
         self.stats[team][batter_index].record(credited_event);
+        let sacrifice = transition.as_ref().and_then(|t| t.sacrifice);
+        if let Some(kind) = sacrifice {
+            self.stats[team][batter_index].at_bats -= 1;
+            match kind {
+                crate::Sacrifice::Fly => self.stats[team][batter_index].sacrifice_flies += 1,
+                crate::Sacrifice::Bunt => self.stats[team][batter_index].sacrifice_hits += 1,
+            }
+        }
         let rbi = if let Some(t) = &transition {
             play.scorers
                 .iter()
@@ -333,7 +347,7 @@ impl Game {
             runs
         };
         self.stats[team][batter_index].runs_batted_in += rbi;
-        if play.outs_on_play == 2 {
+        if play.outs_on_play == 2 && sacrifice.is_none() {
             self.stats[team][batter_index].grounded_into_double_plays += 1;
         }
         if let Some(t) = &transition {
@@ -395,6 +409,7 @@ impl Game {
             self.abort(LimitReached::MaxPlateAppearances);
         }
         let record = PlayRecord {
+            sacrifice,
             event_index: self.state.plate_appearances,
             inning,
             half,
@@ -465,7 +480,9 @@ impl Game {
             GameStatus::Final => {}
         }
         Ok(GameResult {
-            schema_version: if self.input.schema_version == crate::RUNNER_INPUT_VERSION {
+            schema_version: if self.input.schema_version == crate::SACRIFICE_INPUT_VERSION {
+                "1.3.0"
+            } else if self.input.schema_version == crate::RUNNER_INPUT_VERSION {
                 "1.2.0"
             } else if self.input.config.defense.is_some() {
                 "1.1.0"

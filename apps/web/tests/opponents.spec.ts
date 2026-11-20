@@ -4,6 +4,36 @@ import { parseOpponents, withOpponents } from '../src/mlb/opponents';
 import { parsePilot } from '../src/mlb/season-input';
 import { nativeResult } from './helpers';
 import { assembleRunnerSeason } from '../src/mlb/runner-transitions';
+import { validateSacrificeSeason } from '../src/mlb/sacrifice-transitions';
+
+test('sacrifice diagnostic input rejects legacy weights, mismatches and tampering', async () => {
+  const input = JSON.parse(
+    readFileSync('data/fixtures/sacrifice-season-2024-v1.json', 'utf8'),
+  );
+  expect(await validateSacrificeSeason(input)).toEqual(input);
+  await expect(validateSacrificeSeason(fixture)).rejects.toThrow();
+  for (const mutate of [
+    (bad: typeof input) => {
+      bad.config.contextualModel.id = 'altered';
+    },
+    (bad: typeof input) => {
+      bad.profiles[0].weights.single++;
+    },
+    (bad: typeof input) => {
+      bad.profiles[0].modelVersion = 'lahman-contact-adapter-v1';
+    },
+    (bad: typeof input) => {
+      bad.pitchingEnvironment.contextId = 'wrong';
+    },
+    (bad: typeof input) => {
+      bad.config.defense = {};
+    },
+  ]) {
+    const bad = structuredClone(input);
+    mutate(bad);
+    await expect(validateSacrificeSeason(bad)).rejects.toThrow();
+  }
+});
 
 const publication = JSON.parse(
   readFileSync('data/publications/opponents-2024-v1.json', 'utf8'),

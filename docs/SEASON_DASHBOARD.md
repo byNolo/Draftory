@@ -1,5 +1,9 @@
 # Season dashboard and representative opponents (M8C.5)
 
+M9B.2's opt-in [sacrifice mode](SACRIFICE_ACCOUNTING.md) uses result 1.3.0 and
+batting projection 1.1.0, with direct SH/SF counters in season/game details and
+SF-aware OBP. Legacy/default dashboard output remains unchanged.
+
 M9B.1's opt-in [runner-transition mode](RUNNER_TRANSITIONS.md) reuses this compact
 projection under result version 1.2.0. It requires an explicit new input/model;
 default gameplay, publications and the legacy diagnostic paths below are unchanged.

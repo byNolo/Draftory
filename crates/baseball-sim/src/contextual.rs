@@ -7,6 +7,17 @@ pub const CONTEXT_INPUT_SCHEMA_VERSION: &str = "1.2.0";
 pub const RUNNER_INPUT_VERSION: &str = "1.4.0";
 pub const RUNNER_RULES_VERSION: &str = "runner-outs-nine-inning-v1";
 pub const RUNNER_MODEL_VERSION: &str = "retrosheet-runner-transitions-v1";
+pub const SACRIFICE_INPUT_VERSION: &str = "1.5.0";
+pub const SACRIFICE_RULES_VERSION: &str = "sacrifice-nine-inning-v1";
+pub const SACRIFICE_MODEL_VERSION: &str = "retrosheet-sacrifice-transitions-v1";
+pub const SACRIFICE_PREPARATION_VERSION: &str = "lahman-sacrifice-contact-adapter-v1";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Sacrifice {
+    Fly,
+    Bunt,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -15,6 +26,7 @@ pub enum RunnerOutKind {
     Tag,
     Force,
     BatterBeforeFirst,
+    Catch,
 }
 
 /// A bounded joint outcome, never independent retirement coins. Timing is explicit.
@@ -23,6 +35,7 @@ pub enum RunnerOutKind {
 pub struct RunnerPlay {
     pub out_kinds: [RunnerOutKind; 4],
     /// Attempted base, 1..4 (home); zero for a runner not retired.
+    /// A typed sacrifice catch uses 1 as the retired batter-slot marker, not a catch location.
     pub out_bases: [u8; 4],
     pub runs_before_outs: bool,
 }
@@ -55,6 +68,12 @@ impl ContextEvent {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RunnerTransition {
+    #[serde(
+        default,
+        deserialize_with = "crate::contract::present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub sacrifice: Option<Sacrifice>,
     pub weight: u32,
     /// Batter, runner at first, second, third. 0=out, 1..3=base, 4=run, 5=absent.
     pub destinations: [u8; 4],
@@ -111,8 +130,12 @@ impl ContextualModel {
     }
     pub fn validate(&self) -> Result<(), EngineError> {
         let invalid = || EngineError::InvalidInput("Invalid contextual transition model".into());
-        if !["retrosheet-contact-transitions-v1", RUNNER_MODEL_VERSION]
-            .contains(&self.model_version.as_str())
+        if ![
+            "retrosheet-contact-transitions-v1",
+            RUNNER_MODEL_VERSION,
+            SACRIFICE_MODEL_VERSION,
+        ]
+        .contains(&self.model_version.as_str())
             || !crate::contract::valid_id(&self.id)
             || !crate::contract::valid_id(&self.source_id)
             || self.cells.len() != 72
@@ -135,7 +158,14 @@ impl ContextualModel {
                 return Err(invalid());
             }
             for (index, choice) in cell.choices.iter().enumerate() {
-                if self.model_version != RUNNER_MODEL_VERSION && choice.runner_play.is_some() {
+                if (self.model_version == "retrosheet-contact-transitions-v1"
+                    && choice.runner_play.is_some())
+                    || (self.model_version != SACRIFICE_MODEL_VERSION
+                        && (choice.sacrifice.is_some()
+                            || choice
+                                .runner_play
+                                .is_some_and(|p| p.out_kinds.contains(&RunnerOutKind::Catch))))
+                {
                     return Err(invalid());
                 }
                 validate_transition(cell.event, cell.outs, cell.base_mask, choice).map_err(
@@ -160,6 +190,9 @@ fn validate_transition(
     let invalid = || EngineError::InvalidInput("Illegal runner transition".into());
     if outs > 2 || mask > 7 || t.weight == 0 {
         return Err(invalid());
+    }
+    if let Some(sacrifice) = t.sacrifice {
+        return validate_sacrifice(event, outs, mask, t, sacrifice);
     }
     if let Some(play) = t.runner_play {
         return validate_runner_play(event, outs, mask, t, play);
@@ -263,7 +296,7 @@ fn validate_runner_play(
         if d > 4 || (d == 0) != (kind != NoOut) || (t.rbi[i] && d != 4) {
             return Err(invalid());
         }
-        if kind == BatterBeforeFirst && i != 0 {
+        if kind == RunnerOutKind::Catch || (kind == BatterBeforeFirst && i != 0) {
             return Err(invalid());
         }
         if kind == Force && (i == 0 || mask & ((1 << i) - 1) != (1 << i) - 1) {
@@ -344,6 +377,101 @@ fn validate_runner_play(
         if t.destinations[..=retired_origin].contains(&4) {
             return Err(invalid());
         }
+    }
+    Ok(())
+}
+
+/// Credited sacrifices are bounded source outcomes, not automatic advancing outs.
+fn validate_sacrifice(
+    event: ContextEvent,
+    outs: u8,
+    mask: u8,
+    t: &RunnerTransition,
+    sacrifice: Sacrifice,
+) -> Result<(), EngineError> {
+    use RunnerOutKind::{BatterBeforeFirst, Catch, None as NoOut, Tag};
+    let invalid = || EngineError::InvalidInput("Illegal sacrifice transition".into());
+    let p = t.runner_play.ok_or_else(invalid)?;
+    let safe_bunt = sacrifice == Sacrifice::Bunt && t.destinations[0] == 1;
+    if event != ContextEvent::OtherContact
+        || outs >= 2
+        || mask == 0
+        || t.reach.is_some()
+        || (!safe_bunt && t.destinations[0] != 0)
+        || t.rbi[0]
+        || p.out_kinds[0]
+            != if safe_bunt {
+                NoOut
+            } else if sacrifice == Sacrifice::Fly {
+                Catch
+            } else {
+                BatterBeforeFirst
+            }
+        || p.out_bases[0] != u8::from(!safe_bunt)
+    {
+        return Err(invalid());
+    }
+    let mut last = u8::from(safe_bunt);
+    let mut occupied = if safe_bunt { 1 << 1 } else { 0_u8 };
+    let mut retired = u8::from(!safe_bunt);
+    let mut advanced = false;
+    let mut tag_origin = None;
+    for i in 1..4 {
+        let d = t.destinations[i];
+        let kind = p.out_kinds[i];
+        if mask & (1 << (i - 1)) == 0 {
+            if d != 5 || t.rbi[i] || kind != NoOut || p.out_bases[i] != 0 {
+                return Err(invalid());
+            }
+            continue;
+        }
+        if d == 0 {
+            if sacrifice != Sacrifice::Fly
+                || kind != Tag
+                || p.out_bases[i] <= i as u8
+                || p.out_bases[i] > 4
+                || t.rbi[i]
+                || tag_origin.is_some()
+            {
+                return Err(invalid());
+            }
+            tag_origin = Some(i);
+            retired += 1;
+            continue;
+        }
+        if d < i as u8
+            || d > 4
+            || d < last
+            || kind != NoOut
+            || p.out_bases[i] != 0
+            || (t.rbi[i] && d != 4)
+            || (d < 4 && occupied & (1 << d) != 0)
+        {
+            return Err(invalid());
+        }
+        last = d;
+        occupied |= 1 << d;
+        advanced |= d > i as u8;
+    }
+    if outs + retired > 3 || !advanced {
+        return Err(invalid());
+    }
+    if sacrifice == Sacrifice::Fly
+        && (!t.destinations.contains(&4)
+            || t.destinations.iter().zip(t.rbi).any(|(&d, r)| d == 4 && !r))
+    {
+        return Err(invalid());
+    }
+    if sacrifice == Sacrifice::Bunt && !safe_bunt && t.destinations.contains(&4) {
+        return Err(invalid());
+    }
+    // One catch precedes the runs; only a source-proven later tag third out is supported.
+    if let Some(i) = tag_origin {
+        if outs + retired != 3 || !p.runs_before_outs || t.destinations[..=i].contains(&4) {
+            return Err(invalid());
+        }
+    } else if p.runs_before_outs {
+        return Err(invalid());
     }
     Ok(())
 }

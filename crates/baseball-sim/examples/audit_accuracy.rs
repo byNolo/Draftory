@@ -88,7 +88,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             }
                             if play.supplied_event == PlateAppearance::OtherContact {
                                 cells[1][outs * 8 + mask] += 1;
-                                cells[2][outs * 8 + mask] += u64::from(play.outs_on_play == 2);
+                                cells[2][outs * 8 + mask] +=
+                                    u64::from(play.outs_on_play == 2 && play.sacrifice.is_none());
                                 let model = result
                                     .input
                                     .config
@@ -109,7 +110,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                         .choices
                                         .iter()
                                         .filter(|c| {
-                                            c.destinations[0] == 0 && c.destinations[1] == 0
+                                            c.destinations[0] == 0
+                                                && c.destinations[1] == 0
+                                                && c.sacrifice.is_none()
                                         })
                                         .map(|c| f64::from(c.weight) / 1_000_000.0)
                                         .sum::<f64>();

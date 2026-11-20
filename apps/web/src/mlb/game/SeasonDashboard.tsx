@@ -291,7 +291,15 @@ export default function SeasonDashboard({
                 </caption>
                 <thead>
                   <tr>
-                    {['Team', 'H', 'HR', 'BB', 'SO', 'LOB'].map((s) => (
+                    {[
+                      'Team',
+                      'H',
+                      'HR',
+                      'BB',
+                      'SO',
+                      'LOB',
+                      ...(game.sacrificeHits ? ['SH', 'SF'] : []),
+                    ].map((s) => (
                       <th key={s} scope="col">
                         {s}
                       </th>
@@ -312,6 +320,9 @@ export default function SeasonDashboard({
                         game.walks,
                         game.strikeouts,
                         game.leftOnBase,
+                        ...(game.sacrificeHits && game.sacrificeFlies
+                          ? [game.sacrificeHits, game.sacrificeFlies]
+                          : []),
                       ].map((values, i) => (
                         <td key={i}>{values[side]}</td>
                       ))}

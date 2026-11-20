@@ -73,6 +73,8 @@ pub enum AdvancementPolicy {
     RetrosheetContextualV1,
     #[serde(rename = "retrosheet-runner-outs-v1")]
     RetrosheetRunnerOutsV1,
+    #[serde(rename = "retrosheet-sacrifice-v1")]
+    RetrosheetSacrificeV1,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -255,6 +257,7 @@ impl GameInput {
             crate::CONTEXT_INPUT_SCHEMA_VERSION,
             crate::DEFENSE_INPUT_VERSION,
             crate::RUNNER_INPUT_VERSION,
+            crate::SACRIFICE_INPUT_VERSION,
         ]
         .contains(&self.schema_version.as_str())
         {
@@ -262,14 +265,19 @@ impl GameInput {
         }
         let defensive = self.schema_version == crate::DEFENSE_INPUT_VERSION;
         let runner = self.schema_version == crate::RUNNER_INPUT_VERSION;
-        let contextual =
-            runner || defensive || self.schema_version == crate::CONTEXT_INPUT_SCHEMA_VERSION;
+        let sacrifice = self.schema_version == crate::SACRIFICE_INPUT_VERSION;
+        let contextual = sacrifice
+            || runner
+            || defensive
+            || self.schema_version == crate::CONTEXT_INPUT_SCHEMA_VERSION;
         if !defensive && self.config.defense.is_some() {
             return Err(invalid("Legacy input cannot enable defense"));
         }
         if contextual {
             if self.rules_version
-                != if defensive {
+                != if sacrifice {
+                    crate::SACRIFICE_RULES_VERSION
+                } else if defensive {
                     crate::DEFENSE_RULES_VERSION
                 } else if runner {
                     crate::RUNNER_RULES_VERSION
@@ -277,7 +285,9 @@ impl GameInput {
                     crate::CONTEXT_RULES_VERSION
                 }
                 || self.config.advancement_policy
-                    != if runner {
+                    != if sacrifice {
+                        AdvancementPolicy::RetrosheetSacrificeV1
+                    } else if runner {
                         AdvancementPolicy::RetrosheetRunnerOutsV1
                     } else {
                         AdvancementPolicy::RetrosheetContextualV1
@@ -299,7 +309,9 @@ impl GameInput {
                 .expect("checked model")
                 .model_version;
             if version
-                != if runner {
+                != if sacrifice {
+                    crate::SACRIFICE_MODEL_VERSION
+                } else if runner {
                     crate::RUNNER_MODEL_VERSION
                 } else {
                     "retrosheet-contact-transitions-v1"
@@ -360,6 +372,16 @@ impl GameInput {
         }
         let mut profile_ids = BTreeSet::new();
         for profile in &self.profiles {
+            if sacrifice != (profile.model_version == crate::SACRIFICE_PREPARATION_VERSION)
+                || (sacrifice
+                    && profile.provenance.as_ref().is_none_or(|p| {
+                        p.transformation_version != crate::SACRIFICE_PREPARATION_VERSION
+                    }))
+            {
+                return Err(invalid(
+                    "Sacrifice rules require full-PA sacrifice preparation; older rules reject it",
+                ));
+            }
             if contextual {
                 if profile.weights.other_contact.is_none() || profile.weights.batted_ball_out != 0 {
                     return Err(invalid(

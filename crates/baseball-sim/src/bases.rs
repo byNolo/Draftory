@@ -54,7 +54,9 @@ pub fn resolve_bases(
     }
     match policy {
         AdvancementPolicy::ConservativeOutsV1 => {}
-        AdvancementPolicy::RetrosheetContextualV1 | AdvancementPolicy::RetrosheetRunnerOutsV1 => {
+        AdvancementPolicy::RetrosheetContextualV1
+        | AdvancementPolicy::RetrosheetRunnerOutsV1
+        | AdvancementPolicy::RetrosheetSacrificeV1 => {
             return Err(EngineError::InvalidInput(
                 "Contextual advancement requires a transition model".into(),
             ));

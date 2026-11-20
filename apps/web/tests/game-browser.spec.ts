@@ -204,7 +204,7 @@ async function setup(page: Page) {
   await page.getByLabel('Draft seed', { exact: true }).fill('20261027');
   await page.getByRole('button', { name: 'Start your draft' }).click();
 }
-async function finish(page: Page) {
+async function finish(page: Page, expectedSeed?: string) {
   for (let i = 0; i < 9; i++) {
     const id = fixture.draft.history[i].playerId;
     await page
@@ -227,8 +227,25 @@ async function finish(page: Page) {
   ).toBeVisible();
   await expect(page.getByLabel('Your lineup')).toContainText('9 / 9');
   await page.getByText('Season seed and model notes', { exact: true }).click();
+  if (expectedSeed)
+    await expect(page.getByLabel('Season seed', { exact: true })).toHaveValue(
+      expectedSeed,
+    );
   await page.getByLabel('Season seed', { exact: true }).fill('20261025');
 }
+test('redrafting the challenge restores the offers, budget and season seed', async ({
+  page,
+}) => {
+  await setup(page);
+  await finish(page);
+  await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
+  await expect(page.getByText(/90-win challenge/)).toBeVisible();
+  await page.getByRole('button', { name: 'Redraft this challenge' }).click();
+  await expect(page.getByTestId('game-budget')).toHaveText(
+    String(engine.config.budget),
+  );
+  await finish(page, '20261025');
+});
 const runs = (page: Page) =>
   page.evaluate(() => (window as unknown as { gameRuns: Run[] }).gameRuns);
 

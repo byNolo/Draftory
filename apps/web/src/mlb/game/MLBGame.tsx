@@ -106,7 +106,7 @@ export default function MLBGame() {
     title.current?.querySelector<HTMLElement>('[data-screen-title]')?.focus();
   }, [draft?.history.length, result]);
 
-  async function start(chosenSeed = seed) {
+  async function start(chosenSeed = seed, chosenSeasonSeed = randomSeed()) {
     const token = ++revision.current;
     setPhase('Opening the clubhouse…');
     setError('');
@@ -122,7 +122,7 @@ export default function MLBGame() {
       setDefenseEnabled(false);
       setStats({});
       setSeed(chosenSeed);
-      setSeasonSeed(randomSeed());
+      setSeasonSeed(chosenSeasonSeed);
     } catch (e) {
       if (token === revision.current) setError(String(e));
     } finally {
@@ -329,9 +329,9 @@ export default function MLBGame() {
           <section className="welcome">
             <p className="eyebrow">Nine picks. One season. Your team.</p>
             <h1>
-              Build a lineup.
+              Draft a lineup.
               <br />
-              <em>Make it count.</em>
+              <em>Win 90 games.</em>
             </h1>
             <p className="intro">
               Draft real hitters from the 2024 season. Stretch {PLAYTEST_BUDGET}{' '}
@@ -480,7 +480,7 @@ export default function MLBGame() {
                       </h3>
                       <p>
                         {result
-                          ? 'Keep your lineup and simulate a fresh season, or start over with new offers.'
+                          ? 'Play another season with this lineup, or redraft the same challenge to try different picks.'
                           : 'Your nine hitters will face nine representative 2024 opponents across a synthetic 162-game schedule.'}
                       </p>
                       <DefensePanel
@@ -545,6 +545,14 @@ export default function MLBGame() {
                 </section>
                 <Roster engine={engine} draft={draft} />
               </div>
+              {result && (
+                <button
+                  disabled={busy}
+                  onClick={() => void start(draft.seed, result.summary.seed)}
+                >
+                  Redraft this challenge
+                </button>
+              )}
               <button
                 className="secondary new-draft"
                 disabled={busy}

@@ -52,6 +52,10 @@ export default function SeasonResults({
   order: BattingOrder;
 }) {
   const { summary: s, batting: b } = result;
+  const clincher = result.dashboard?.games.find((game) => game.wins === 90);
+  const clinchOpponent = result.opponents?.find(
+    (team) => team.id === clincher?.opponentId,
+  );
   if (!b || !['1.0.0', '1.1.0'].includes(b.schemaVersion))
     throw new Error('Missing batting projection.');
   const rows = order.map((id) => {
@@ -71,15 +75,22 @@ export default function SeasonResults({
         <a href="#season-schedule">Game results</a>
       </nav>
       <div className="scoreboard" id="season-overview">
-        <p className="eyebrow">Your season · {s.games} games</p>
+        <p className="eyebrow">
+          90-win challenge · {s.wins >= 90 ? 'Goal reached' : 'Season complete'}
+        </p>
         <h2 tabIndex={-1} data-screen-title>
           {s.wins}
           <span>–</span>
           {s.losses}
         </h2>
         <p>
-          {((100 * s.wins) / s.games).toFixed(1)}% wins · simulated 2024
-          environment
+          {clincher
+            ? `Win 90 came in game ${clincher.gameNumber}${clinchOpponent ? ' against ' + clinchOpponent.name : ''}.`
+            : s.wins >= 90
+              ? 'Your lineup reached the target.'
+              : `${90 - s.wins} more ${s.wins === 89 ? 'win' : 'wins'} needed.`}{' '}
+          {((100 * s.wins) / s.games).toFixed(1)}% wins · simulated{' '}
+          {engine.catalog.year} environment
         </p>
         <div className="score-metrics">
           <div>

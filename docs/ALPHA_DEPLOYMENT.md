@@ -63,7 +63,7 @@ verified M7C HTTP excerpts for draft cards. This is not a full 526-player CI imp
 
 For the complete dataset, first follow the existing
 [official-source export instructions](PLAYER_DATA_API.md#reproducible-export-and-local-import).
-Only the selected 2024 publication is needed; keep raw Lahman/Retrosheet data offline.
+Generate both the 2024 and 2025 publications for the two-season build. Keep raw source files offline.
 
 ```powershell
 npm run prepare:alpha
@@ -139,10 +139,14 @@ from the repository root; replace placeholders with reviewed values.
    npx wrangler d1 migrations list DB --remote --config target/alpha/wrangler.hosted.json
    npx wrangler d1 migrations apply DB --remote --config target/alpha/wrangler.hosted.json
    npx wrangler d1 execute DB --remote --config target/alpha/wrangler.hosted.json --file data/processed/d1-2024/import.sql
+   npx wrangler d1 execute DB --remote --config target/alpha/wrangler.hosted.json --file data/processed/d1-2025/import.sql
    npx wrangler d1 execute DB --remote --config target/alpha/wrangler.hosted.json --command "SELECT dataset_id, player_count FROM mlb_publications"
    ```
 
-   Expected publication: `dataset:1fba260824fe05abec3c5950cd184caa0d314b41f1253bc782f97b678bb28add`,
+   The 2025 publication must report 537 players and match the 2025 dataset ID in
+   the prepared release manifest. See [the edition build instructions](MLB_GAME.md#playable-2025-edition).
+
+   Expected 2024 publication: `dataset:1fba260824fe05abec3c5950cd184caa0d314b41f1253bc782f97b678bb28add`,
    526 players. Source SQL SHA-256 is
    `4dab2562d2b4344cd7499bb6ea54f899b4ba3fe95f1f859c3772d6d7f695828d`.
    Import parents precede children; the completion marker is last. A partial

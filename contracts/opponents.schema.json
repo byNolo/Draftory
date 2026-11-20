@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://draftory.example/contracts/opponents.schema.json",
-  "title": "Draftory 2024 representative opponent publication v1.0.0",
+  "title": "Draftory representative opponent publication v1.0.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,10 +26,10 @@
   ],
   "properties": {
     "contextId": {
-      "const": "context:37967c8929f1d6369202a1d3f9635f81381fe4ce15ce0e9dab71ac24b3c19174"
+      "type": "string"
     },
     "datasetId": {
-      "const": "dataset:1fba260824fe05abec3c5950cd184caa0d314b41f1253bc782f97b678bb28add"
+      "type": "string"
     },
     "engineVersion": {
       "const": "0.4.0"
@@ -63,13 +63,13 @@
       "const": "source:fa2fe5339e68fda5862649f14cdacfb92c1e7e0693be6ecb35b5a61ce6a7ac9d"
     },
     "sourceSqlSha256": {
-      "const": "4dab2562d2b4344cd7499bb6ea54f899b4ba3fe95f1f859c3772d6d7f695828d"
+      "type": "string"
     },
     "transitionModelId": {
       "const": "transitions:d2206ab52b6a0bb9a7dec86168fb868dd19acd33720df47ad14945b494ba18cb"
     },
     "year": {
-      "const": 2024
+      "type": "integer"
     },
     "id": {
       "type": "string",
@@ -111,7 +111,7 @@
             "minLength": 1
           },
           "year": {
-            "const": 2024
+            "enum": [2024, 2025]
           },
           "lineup": {
             "type": "array",
@@ -153,5 +153,57 @@
         "$ref": "https://draftory.example/contracts/player-data-api.schema.json#/$defs/preparedProfile"
       }
     }
-  }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "contextId": {
+          "const": "context:37967c8929f1d6369202a1d3f9635f81381fe4ce15ce0e9dab71ac24b3c19174"
+        },
+        "datasetId": {
+          "const": "dataset:1fba260824fe05abec3c5950cd184caa0d314b41f1253bc782f97b678bb28add"
+        },
+        "sourceSqlSha256": {
+          "const": "4dab2562d2b4344cd7499bb6ea54f899b4ba3fe95f1f859c3772d6d7f695828d"
+        },
+        "year": {
+          "const": 2024
+        },
+        "opponents": {
+          "items": {
+            "properties": {
+              "year": {
+                "const": 2024
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "contextId": {
+          "const": "context:d518eb03b78388c4c3f8d4d20bfb37d7bdcf556e11c99fe474c2fdd558af4f0e"
+        },
+        "datasetId": {
+          "const": "dataset:b1fd0a22eea16957fc00acc6eba497d5b51ae0b1298d7a61b053c003d14be6be"
+        },
+        "sourceSqlSha256": {
+          "const": "cb031cf9472372d385d21f6605f7c4ff3d7d6fb8b1c6ae66455f7061da7a101f"
+        },
+        "year": {
+          "const": 2025
+        },
+        "opponents": {
+          "items": {
+            "properties": {
+              "year": {
+                "const": 2025
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

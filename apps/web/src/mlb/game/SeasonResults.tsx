@@ -62,7 +62,7 @@ export default function SeasonResults({
     const pick = draft.history.find((p) => p.playerId === id)!;
     const player = engine.player(pick.playerId);
     const box = b.batters.find(
-      (p) => p.batterId === `draft:2024:${player.id}`,
+      (p) => p.batterId === `draft:${engine.catalog.year}:${player.id}`,
     )!;
     return { position: pick.position, pick, player, stats: box.stats };
   });
@@ -211,6 +211,7 @@ export default function SeasonResults({
       {result.dashboard && (
         <SeasonDashboard
           key={s.seed}
+          year={engine.catalog.year}
           dashboard={result.dashboard}
           opponents={result.opponents ?? []}
         />
@@ -226,12 +227,14 @@ export default function SeasonResults({
         </p>
         <p>
           This experimental model uses standardized pitching, neutral opponent
-          defense, optional error avoidance for your fielders, and a synthetic
-          Draftory schedule. Opponent lineups are representative PA-ranked
-          orders using full-season profiles, not authentic starting lineups. A
-          historical identity may appear on both teams. Known biases include
-          excess hits and double plays and compressed scoring variance. Results
-          are not predictions of real baseball.
+          defense,{' '}
+          {engine.catalog.year === 2024 &&
+            'optional error avoidance for your fielders, '}
+          and a synthetic Draftory schedule. Opponent lineups are representative
+          PA-ranked orders using full-season profiles, not authentic starting
+          lineups. A historical identity may appear on both teams. Known biases
+          include excess hits and double plays and compressed scoring variance.
+          Results are not predictions of real baseball.
         </p>
       </details>
     </section>

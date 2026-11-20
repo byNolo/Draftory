@@ -54,7 +54,8 @@ export function OfferCards({
   return (
     <>
       <p className="muted">
-        2024 historical batting · Prices are fictional draft credits
+        {engine.catalog.year} historical batting · Prices are fictional draft
+        credits
       </p>
       <div className="offers">
         {draft.offers.map((id) => {

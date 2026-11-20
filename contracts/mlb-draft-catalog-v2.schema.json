@@ -33,7 +33,7 @@
       "pattern": "^dataset:[a-f0-9]{64}$"
     },
     "year": {
-      "const": 2024
+      "enum": [2024, 2025]
     },
     "sourceId": {
       "type": "string",

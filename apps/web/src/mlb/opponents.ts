@@ -61,13 +61,16 @@ export async function parseOpponents(
   const snapshot = structuredClone(payload);
   const { id, ...body } = snapshot as Record<string, unknown>;
   check(
-    id === OPPONENT_ID && id === 'opponents:' + (await hash(body)),
+    (id === OPPONENT_ID ||
+      id ===
+        'opponents:75ce3d2b6216f155c1f7dcb88abca99fbb68dfa19bbc4446bea0d800907a6b26') &&
+      id === 'opponents:' + (await hash(body)),
     'Opponent publication digest/version differs from this build',
   );
   const p = snapshot as OpponentPublication;
   check(
     p.schemaVersion === '1.0.0' &&
-      p.year === 2024 &&
+      [2024, 2025].includes(p.year) &&
       p.engineVersion === '0.4.0' &&
       p.selectionVersion === 'team-pa-ranked-nine-full-season-profiles-v1' &&
       p.scheduleVersion === 'round-robin-season-v1' &&

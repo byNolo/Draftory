@@ -44,7 +44,9 @@ def write(path: Path, value) -> None:
     path.write_bytes(canonical_bytes(value) + b"\n")
 
 
-def load_publication(directory: Path, migrations: Path) -> tuple[list[dict], dict]:
+def load_publication(
+    directory: Path, migrations: Path, year: int = 2024
+) -> tuple[list[dict], dict]:
     manifest = json.loads((directory / "manifest.json").read_text("utf-8"))
     sql = (directory / "import.sql").read_bytes()
     if manifest.get("schemaVersion") != "1.0.0" or sha(sql) != manifest.get("sqlSha256"):
@@ -60,8 +62,8 @@ def load_publication(directory: Path, migrations: Path) -> tuple[list[dict], dic
         if publications != [(manifest["datasetId"],)]:
             raise DataError("Expected one complete published dataset")
         metadata = json.loads(db.execute("SELECT metadata_json FROM mlb_datasets").fetchone()[0])
-        if metadata != manifest["metadata"] or metadata["year"] != 2024:
-            raise DataError("Research requires the unchanged 2024 publication")
+        if metadata != manifest["metadata"] or metadata["year"] != year:
+            raise DataError("Research requires the matching season publication")
         players = []
         for pid, name, payload in db.execute(
             "SELECT m.player_id,p.display_name,v.payload_json FROM mlb_dataset_profiles m "

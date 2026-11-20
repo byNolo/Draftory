@@ -209,3 +209,26 @@ three free rerolls shared across all positions; the button shows how many remain
 Picks and credits stay unchanged. Rerolling requires enough different affordable
 players to replace every displayed card. Starting a new draft restores all three.
 See [draft rules and replay](MLB_DRAFT.md#three-free-rerolls).
+
+## Playable 2025 edition
+
+Select **2025** under **MLB season** before starting the draft. This edition uses
+537 full-season hitter profiles, its own 65-credit price catalog, and nine
+representative 2025 opponents. Both years use the same synthetic schedule and
+contextual contact rules. The 2025 edition uses neutral defense.
+
+To reproduce the edition from the pinned Lahman source, run from the repository
+root with the Python pipeline environment active:
+
+```sh
+python -m draftory_data export-d1 --source-dir data/raw/lahman-2025 --year 2025 --contact-policy ordinary-out-proxy-v1 --output-dir data/processed/d1-2025 --migrations-dir infra/d1/migrations
+cargo build --release -p baseball-sim --example calibrate
+python -m draftory_data.edition_2025
+```
+
+The producer measures eight paired repetitions per hitter with the existing native
+valuation method and applies the elite price curve within the 2025 pool.
+Import the 2025 publication alongside 2024 before serving this client. For local
+development, apply the existing migration, then run
+`npx wrangler d1 execute DB --local --config services/api/wrangler.jsonc --file data/processed/d1-2025/import.sql`.
+The release preparation tool verifies both SQL publications against the catalogs.

@@ -10,6 +10,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const { values: options } = parseArgs({
   options: {
     'check-build': { type: 'boolean' },
+    'publication-2025-dir': {
+      type: 'string',
+      default: 'data/processed/d1-2025',
+    },
     'publication-dir': { type: 'string', default: 'data/processed/d1-2024' },
     'account-id': { type: 'string' },
     'database-id': { type: 'string' },
@@ -75,6 +79,22 @@ const pilot = readJson(resolve(dist, 'assets', pilotAsset));
 const { id: pilotId, ...pilotBody } = pilot;
 if (pilotId !== 'pilot:' + digest(pilotBody) || pilotId !== pilotArtifact().id)
   throw new Error('Built pilot differs from this engine build.');
+const edition2025 = readJson(
+  resolve(root, 'data/publications/mlb-draft-2025-v2.json'),
+);
+for (const stem of [
+  'mlb-draft-2025-v2',
+  'mlb-pilot-2025-v1',
+  'opponents-2025-v1',
+]) {
+  const built = find(new RegExp('^' + stem + '-[\\w-]+\\.json$'));
+  if (
+    !readFileSync(resolve(dist, 'assets', built)).equals(
+      readFileSync(resolve(root, 'data/publications', stem + '.json')),
+    )
+  )
+    throw new Error('Built 2025 edition differs from its publication: ' + stem);
+}
 const files = [];
 function inspect(directory, prefix = '') {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -109,6 +129,11 @@ const migrations = readdirSync(resolve(root, 'infra/d1/migrations'))
 const release = {
   schemaVersion: '1.0.0',
   target: 'draftory-alpha',
+  edition2025: {
+    catalogId: edition2025.id,
+    datasetId: edition2025.datasetId,
+    sourceSqlSha256: edition2025.sourceSqlSha256,
+  },
   catalogId: id,
   datasetId: catalog.datasetId,
   sourceSqlSha256: catalog.sourceSqlSha256,
@@ -143,6 +168,17 @@ if (!options['check-build']) {
     throw new Error(
       'The verified 2024 publication does not match this frontend. Do not import it.',
     );
+  const nextDir = resolve(root, options['publication-2025-dir']);
+  const next = readJson(resolve(nextDir, 'manifest.json'));
+  if (
+    next.datasetId !== edition2025.datasetId ||
+    next.metadata.year !== 2025 ||
+    next.metadata.profileCount !== edition2025.players.length ||
+    next.sqlSha256 !== edition2025.sourceSqlSha256 ||
+    sha(readFileSync(resolve(nextDir, 'import.sql'))) !==
+      edition2025.sourceSqlSha256
+  )
+    throw new Error('The 2025 database publication differs from this build.');
   release.publication = {
     sqlBytes: sql.length,
     rows: manifest.rowCounts,

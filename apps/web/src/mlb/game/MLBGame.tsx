@@ -17,6 +17,7 @@ import SeasonResults from './SeasonResults';
 import { OfferCards, Roster } from './DraftBoard';
 import { loadOpponents } from '../opponent-loader';
 import type { OpponentLabel } from './SeasonDashboard';
+import pilot2025Url from '../../../../../data/publications/mlb-pilot-2025-v1.json?url';
 import DefensePanel from './DefensePanel';
 import { loadDefense, withDefense } from '../defense';
 
@@ -28,6 +29,8 @@ function differentSeed(previous: string) {
 export default function MLBGame() {
   const [api] = useState(() => new PlayerDataClient());
   const [pilot] = useState(() => new PilotLoader());
+  const [year, setYear] = useState(2024);
+  const [pilot2025] = useState(() => new PilotLoader(pilot2025Url));
   const [engine, setEngine] = useState<DraftEngine>();
   const [draft, setDraft] = useState<DraftState>();
   const [stats, setStats] = useState<Record<string, HistoricalBatting>>({});
@@ -113,7 +116,7 @@ export default function MLBGame() {
     setNotice('');
     setResult(undefined);
     try {
-      const next = engine ?? new DraftEngine(await loadCatalog());
+      const next = engine ?? new DraftEngine(await loadCatalog(year));
       const state = next.start(chosenSeed);
       if (token !== revision.current) return;
       setEngine(next);
@@ -176,12 +179,12 @@ export default function MLBGame() {
     setError('');
     try {
       const order = validateBattingOrder(draft, battingOrder);
-      const opponents = await loadOpponents();
+      const opponents = await loadOpponents(year);
       let input = await draftedSeason(
         engine,
         draft,
         api,
-        pilot,
+        year === 2025 ? pilot2025 : pilot,
         nextSeed,
         order,
         opponents,
@@ -270,7 +273,7 @@ export default function MLBGame() {
       defenseEnabled,
       result,
       transfers: api.transfers,
-      pilotTransfers: pilot.transfers,
+      pilotTransfers: (year === 2025 ? pilot2025 : pilot).transfers,
     };
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(payload, null, 2)], {
@@ -289,7 +292,7 @@ export default function MLBGame() {
         <a className="wordmark" href="/" aria-label="Draftory home">
           D<span className="brand-dot">.</span> <span>Draftory</span>
         </a>
-        <span className="league-tag">MLB · 2024 EDITION</span>
+        <span className="league-tag">MLB · {year} EDITION</span>
       </header>
       <main ref={title}>
         <div className="feedback" aria-live="polite" role="status">
@@ -327,16 +330,26 @@ export default function MLBGame() {
         )}
         {!draft ? (
           <section className="welcome">
-            <p className="eyebrow">Nine picks. One season. Your team.</p>
+            <label className="eyebrow">
+              MLB season{' '}
+              <select
+                value={year}
+                disabled={busy}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                <option value={2024}>2024</option>
+                <option value={2025}>2025</option>
+              </select>
+            </label>
             <h1>
               Draft a lineup.
               <br />
               <em>Win 90 games.</em>
             </h1>
             <p className="intro">
-              Draft real hitters from the 2024 season. Stretch {PLAYTEST_BUDGET}{' '}
-              fictional credits across nine positions, then see how your lineup
-              handles 162 games.
+              Draft real hitters from the {year} season. Stretch{' '}
+              {PLAYTEST_BUDGET} fictional credits across nine positions, then
+              see how your lineup handles 162 games.
             </p>
             <button
               className="primary"
@@ -481,18 +494,20 @@ export default function MLBGame() {
                       <p>
                         {result
                           ? 'Play another season with this lineup, or redraft the same challenge to try different picks.'
-                          : 'Your nine hitters will face nine representative 2024 opponents across a synthetic 162-game schedule.'}
+                          : `Your nine hitters will face nine representative ${year} opponents across a synthetic 162-game schedule.`}
                       </p>
-                      <DefensePanel
-                        engine={engine}
-                        draft={draft}
-                        enabled={defenseEnabled}
-                        disabled={busy}
-                        onChange={(value) => {
-                          setDefenseEnabled(value);
-                          setResult(undefined);
-                        }}
-                      />
+                      {year === 2024 && (
+                        <DefensePanel
+                          engine={engine}
+                          draft={draft}
+                          enabled={defenseEnabled}
+                          disabled={busy}
+                          onChange={(value) => {
+                            setDefenseEnabled(value);
+                            setResult(undefined);
+                          }}
+                        />
+                      )}
                       {result && (
                         <button
                           disabled={busy}
@@ -532,12 +547,14 @@ export default function MLBGame() {
                         </button>
                         <p>
                           Your selected batting order is used for every game.
-                          Standardized pitching; your defense follows the
-                          error-avoidance option above. Opponent defense is
-                          neutral. No substitutions. Opponent lineups can
-                          contain the same historical identity. This
-                          experimental simulation has known hits, double-play
-                          and scoring-variance biases.
+                          Standardized pitching;{' '}
+                          {year === 2024
+                            ? 'your defense follows the error-avoidance option above.'
+                            : 'neutral defense.'}{' '}
+                          Opponent defense is neutral. No substitutions.
+                          Opponent lineups can contain the same historical
+                          identity. This experimental simulation has known hits,
+                          double-play and scoring-variance biases.
                         </p>
                       </details>
                     </div>
@@ -559,6 +576,19 @@ export default function MLBGame() {
                 onClick={() => void start(differentSeed(draft.seed))}
               >
                 Start a new draft
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  setDraft(undefined);
+                  setEngine(undefined);
+                  setResult(undefined);
+                  setError('');
+                  setNotice('');
+                  setSeed(randomSeed());
+                }}
+              >
+                Choose another season
               </button>
             </>
           )

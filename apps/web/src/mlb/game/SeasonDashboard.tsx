@@ -4,9 +4,11 @@ import type { SeasonDashboard as Dashboard } from '../../workers/protocol';
 export type OpponentLabel = { id: string; name: string; abbreviation: string };
 export default function SeasonDashboard({
   dashboard: d,
+  year,
   opponents,
 }: {
   dashboard: Dashboard;
+  year: number;
   opponents: OpponentLabel[];
 }) {
   const [opponent, setOpponent] = useState('all');
@@ -137,7 +139,7 @@ export default function SeasonDashboard({
       >
         <h3 id="schedule-title">Game results</h3>
         <p className="muted">
-          Synthetic Draftory schedule · representative 2024 lineups · 18 games
+          Synthetic Draftory schedule · representative {year} lineups · 18 games
           per opponent, nine home and nine away. No real calendar dates.
         </p>
         <div className="schedule-filters">

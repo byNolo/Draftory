@@ -59,7 +59,10 @@ export async function parsePilot(payload: unknown): Promise<Pilot> {
   const value = object(payload);
   const { id, ...body } = value;
   requireMatch(
-    id === PILOT_ID && id === 'pilot:' + (await hash(body)),
+    (id === PILOT_ID ||
+      id ===
+        'pilot:642cc1a42208241eafc0acdee46adb90e2025af44d317b6217c2b09ff17c9946') &&
+      id === 'pilot:' + (await hash(body)),
     'Pilot artifact digest mismatch',
   );
   requireMatch(
@@ -116,7 +119,7 @@ export function validateDataset(dataset: Dataset, pilot: Pilot) {
       dataset.modelVersion === 'lahman-contact-adapter-v1' &&
       dataset.profileType === 'season' &&
       dataset.aggregation === 'aggregate',
-    'Choose the compatible 2024 MLB season-aggregate dataset',
+    'Choose the compatible MLB season-aggregate dataset',
   );
   requireMatch(
     dataset.sourceId === pilot.sourceId &&
@@ -197,7 +200,8 @@ export async function assembleSeason(
     profiles.set(p.id, p);
   }
   const used = new Set<string>();
-  const userTeamId = mode === 'draft' ? 'draft:2024' : pilot.userTeamId;
+  const userTeamId =
+    mode === 'draft' ? `draft:${dataset.year}` : pilot.userTeamId;
   const userTeam = {
     id: userTeamId,
     lineup: players.map((p) => {

@@ -153,22 +153,26 @@ execFileSync(
 );
 const importLog = openSync(resolve(state, 'import.log'), 'w');
 try {
-  execFileSync(
-    process.execPath,
-    [
-      cli,
-      'd1',
-      'execute',
-      'DB',
-      '--local',
-      '--persist-to',
-      state,
-      '--file',
-      source,
-      ...common,
-    ],
-    { ...options, stdio: ['ignore', importLog, 'inherit'] },
-  );
+  const imports = [source];
+  if (process.env.DRAFTORY_2025_IMPORT_SQL)
+    imports.push(resolve(process.env.DRAFTORY_2025_IMPORT_SQL));
+  for (const publication of imports)
+    execFileSync(
+      process.execPath,
+      [
+        cli,
+        'd1',
+        'execute',
+        'DB',
+        '--local',
+        '--persist-to',
+        state,
+        '--file',
+        publication,
+        ...common,
+      ],
+      { ...options, stdio: ['ignore', importLog, 'inherit'] },
+    );
 } finally {
   closeSync(importLog);
 }

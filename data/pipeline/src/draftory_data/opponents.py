@@ -15,12 +15,12 @@ TEAM_IDS = ("ARI", "BAL", "BOS", "CHA", "HOU", "LAN", "MIL", "NYA", "PHI")
 SELECTION = "team-pa-ranked-nine-full-season-profiles-v1"
 
 
-def select_players(players, batting, team_id):
+def select_players(players, batting, team_id, year=2024):
     """Sum distinct stints once; rank membership PA, not prices or simulated wins."""
     totals = defaultdict(int)
     seen = set()
     for row_number, row in batting:
-        if row["yearID"] != 2024 or row["teamID"] != team_id:
+        if row["yearID"] != year or row["teamID"] != team_id:
             continue
         key = (row["playerID"], row["stint"], team_id)
         if key in seen:
@@ -40,22 +40,24 @@ def select_players(players, batting, team_id):
     return [(available[pid], totals[pid]) for pid in ranked[:9]]
 
 
-def prepare(source, publication, output):
+def prepare(source, publication, output, year=2024):
     provenance = verify_source(source)
-    players, manifest = load_publication(publication, ROOT / "infra/d1/migrations")
-    if manifest["datasetId"] != DATASET_ID or manifest["metadata"]["source"] != provenance:
+    players, manifest = load_publication(publication, ROOT / "infra/d1/migrations", year)
+    if (year == 2024 and manifest["datasetId"] != DATASET_ID) or manifest["metadata"][
+        "source"
+    ] != provenance:
         raise DataError("Opponent source/publication mismatch")
     fixture = ROOT / "crates/baseball-sim/tests/fixtures/season-modern-2024.json"
     if digest(fixture) != FIXTURE_SHA:
         raise DataError("Changed legacy context fixture")
     context = json.loads(fixture.read_text("utf-8"))
-    batting = [(i, r) for i, r in read_table(source, "Batting.csv") if r["yearID"] == 2024]
-    teams = {r["teamID"]: r for _, r in read_table(source, "Teams.csv") if r["yearID"] == 2024}
+    batting = [(i, r) for i, r in read_table(source, "Batting.csv") if r["yearID"] == year]
+    teams = {r["teamID"]: r for _, r in read_table(source, "Teams.csv") if r["yearID"] == year}
     opponents, profiles = [], {}
     for tid in TEAM_IDS:
-        selected = select_players(players, batting, tid)
+        selected = select_players(players, batting, tid, year)
         team = teams[tid]
-        team_id = f"representative:2024:{tid}"
+        team_id = f"representative:{year}:{tid}"
         lineup = []
         for player, pa in selected:
             p = player["profile"]
@@ -75,7 +77,7 @@ def prepare(source, publication, output):
                 "sourceTeamId": tid,
                 "name": team["name"],
                 "abbreviation": team["teamIDBR"],
-                "year": 2024,
+                "year": year,
                 "lineup": lineup,
             }
         )
@@ -83,8 +85,8 @@ def prepare(source, publication, output):
     body = {
         "schemaVersion": "1.0.0",
         "selectionVersion": SELECTION,
-        "year": 2024,
-        "datasetId": DATASET_ID,
+        "year": year,
+        "datasetId": manifest["datasetId"],
         "sourceId": metadata["sourceId"],
         "source": provenance,
         "sourceSqlSha256": manifest["sqlSha256"],

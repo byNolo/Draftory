@@ -907,3 +907,35 @@ test('three rerolls replace offers, persist across picks, simulate and reset for
     page.getByRole('button', { name: 'Reroll players (3 left)', exact: true }),
   ).toBeEnabled();
 });
+
+test('2025 hitters draft and simulate a full season against 2025 opponents', async ({
+  page,
+}) => {
+  test.skip(
+    !process.env.DRAFTORY_2025_IMPORT_SQL,
+    'Requires the 2025 D1 publication',
+  );
+  await page.goto('/');
+  await page.getByLabel('MLB season').selectOption('2025');
+  await page.getByRole('button', { name: 'Start your draft' }).click();
+  await expect(page.getByText(/2025 historical batting/)).toBeVisible();
+  for (let round = 0; round < 9; round++) {
+    await expect(page.getByText(`Round ${round + 1} of 9`)).toBeVisible();
+    await page
+      .getByRole('button', { name: /^Draft / })
+      .first()
+      .click();
+  }
+  await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
+  await expect(page.getByText(/simulated 2025 environment/)).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Game results table' })
+      .locator('tbody tr'),
+  ).toHaveCount(162);
+  await expect(page.getByText(/representative 2025 lineups/)).toBeVisible();
+  await page.getByRole('button', { name: 'Choose another season' }).click();
+  await page.getByLabel('MLB season').selectOption('2024');
+  await page.getByRole('button', { name: 'Start your draft' }).click();
+  await expect(page.getByText(/2024 historical batting/)).toBeVisible();
+});

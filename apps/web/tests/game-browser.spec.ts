@@ -46,7 +46,7 @@ test('season dashboard reconciles games and opponent totals, filters, details an
     .getByRole('button', { name: 'Simulate 162-game season', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Play another season', exact: true }),
+    page.getByRole('button', { name: 'Simulate same team', exact: true }),
   ).toBeVisible();
   const first = (await runs(page))[0];
   const input = JSON.parse(first.request.inputJson);
@@ -258,7 +258,7 @@ test('error avoidance completes draft to season and keeps fielding independent o
     .getByRole('button', { name: 'Simulate 162-game season', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Play another season', exact: true }),
+    page.getByRole('button', { name: 'Simulate same team', exact: true }),
   ).toBeVisible();
   const [run] = await runs(page);
   const input = JSON.parse(run.request.inputJson);
@@ -467,7 +467,7 @@ test('custom batting order: keyboard, pointer/touch, native parity, result ident
     first.response.summary,
   );
   await page
-    .getByRole('button', { name: 'Play another season', exact: true })
+    .getByRole('button', { name: 'Simulate same team', exact: true })
     .click();
   await expect.poll(async () => (await runs(page)).length).toBe(3);
   const third = (await runs(page))[2];
@@ -595,7 +595,7 @@ test('complete playable flow: historical cards, roster, compact native parity, r
     batchCount,
   );
   await page
-    .getByRole('button', { name: 'Play another season', exact: true })
+    .getByRole('button', { name: 'Simulate same team', exact: true })
     .click();
   await expect.poll(async () => (await runs(page)).length).toBe(3);
   const third = (await runs(page))[2];
@@ -857,7 +857,7 @@ test('three rerolls replace offers, persist across picks, simulate and reset for
     .getByRole('button', { name: 'Simulate 162-game season', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Play another season', exact: true }),
+    page.getByRole('button', { name: 'Simulate same team', exact: true }),
   ).toBeVisible({ timeout: 30000 });
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page

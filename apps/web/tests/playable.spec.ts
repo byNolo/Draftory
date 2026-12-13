@@ -143,7 +143,7 @@ test('real historical draft, restore, order, WASM season, replay and reset witho
     await results.locator('.batting-scroll tbody').first().textContent(),
   ).toEqual(firstBatting);
   await page
-    .getByRole('button', { name: 'Play another season', exact: true })
+    .getByRole('button', { name: 'Simulate same team', exact: true })
     .click();
   await expect
     .poll(async () =>

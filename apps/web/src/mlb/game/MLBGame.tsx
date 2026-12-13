@@ -710,9 +710,7 @@ export default function MLBGame() {
                   />
                 </div>
               )}
-              {(!complete ||
-                result ||
-                import.meta.env.MODE === 'diagnostics') && (
+              {(!complete || import.meta.env.MODE === 'diagnostics') && (
                 <div className={`play-layout ${complete ? 'completed' : ''}`}>
                   <section
                     aria-label={complete ? 'Next season' : 'Player offers'}
@@ -732,15 +730,15 @@ export default function MLBGame() {
                       />
                     )}
                     {complete && (
-                      <div className="season-actions" id="next-season">
-                        <h3>
-                          {result ? 'Play again' : 'Ready for opening day?'}
-                        </h3>
+                      <div className="season-actions">
                         {!result && (
-                          <p>
-                            Face nine {year} teams with fixed lineups and
-                            standard pitching.
-                          </p>
+                          <>
+                            <h3>Ready for opening day?</h3>
+                            <p>
+                              Face nine {year} teams with fixed lineups and
+                              standard pitching.
+                            </p>
+                          </>
                         )}
                         {import.meta.env.MODE === 'diagnostics' &&
                           year === 2024 && (
@@ -755,29 +753,15 @@ export default function MLBGame() {
                               }}
                             />
                           )}
-                        {result && (
+                        {!result && (
                           <button
+                            className="primary"
                             disabled={busy}
-                            onClick={() => setResult(undefined)}
+                            onClick={() => void simulate()}
                           >
-                            Edit batting order
+                            Simulate 162-game season
                           </button>
                         )}
-                        <button
-                          className="primary"
-                          disabled={busy}
-                          onClick={() =>
-                            void simulate(
-                              result
-                                ? differentSeed(result.summary.seed)
-                                : seasonSeed,
-                            )
-                          }
-                        >
-                          {result
-                            ? 'Play another season'
-                            : 'Simulate 162-game season'}
-                        </button>
                         {import.meta.env.MODE === 'diagnostics' && (
                           <details className="rules">
                             <summary>Season seed and model notes</summary>
@@ -805,10 +789,12 @@ export default function MLBGame() {
                 </div>
               )}
               <div
-                className="draft-actions"
+                className={result ? 'play-again' : 'draft-actions'}
+                id={result ? 'next-season' : undefined}
                 role="group"
-                aria-label="Draft actions"
+                aria-label={result ? 'Play again' : 'Draft actions'}
               >
+                {result && <h3>Play again</h3>}
                 {!result && draft.history.length > 0 && (
                   <button
                     className="undo-pick"
@@ -829,6 +815,7 @@ export default function MLBGame() {
                   </button>
                 )}
                 <button
+                  className={result ? 'primary' : undefined}
                   aria-label="Start a new draft"
                   disabled={busy}
                   onClick={() => void start(differentSeed(draft.seed))}
@@ -836,7 +823,7 @@ export default function MLBGame() {
                   <svg aria-hidden="true" viewBox="0 0 24 24">
                     <path d="M12 5v14M5 12h14" />
                   </svg>
-                  New draft
+                  {result ? 'Start a new draft' : 'New draft'}
                 </button>
                 <button
                   disabled={busy}
@@ -856,6 +843,24 @@ export default function MLBGame() {
                   </svg>
                   Change season
                 </button>
+                {result && (
+                  <>
+                    <button
+                      disabled={busy}
+                      onClick={() => setResult(undefined)}
+                    >
+                      Edit batting order
+                    </button>
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        void simulate(differentSeed(result.summary.seed))
+                      }
+                    >
+                      Simulate same team
+                    </button>
+                  </>
+                )}
               </div>
             </>
           )

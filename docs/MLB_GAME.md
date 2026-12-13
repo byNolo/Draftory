@@ -53,7 +53,7 @@ probability change is applied. The 65-credit budget is a provisional human
 playtest choice; conservative drafts can still leave credits unused.
 
 After completing the lineup, simulate, inspect the record and batting table,
-then choose “Play another season” for a different seed or start a new draft.
+then choose “Start a new draft” for fresh offers or “Simulate same team” for a different season seed.
 “Season seed and model notes” allows exact seed replay. Seeds remain decimal
 strings, including full u64 season seeds; browser-generated seeds use u32 entropy.
 Cancelling terminates the worker and preserves the lineup. A failed run can be

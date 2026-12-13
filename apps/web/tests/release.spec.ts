@@ -132,7 +132,7 @@ for (const { year } of editions)
       await page.reload();
       await play(page, true);
       await expect(page.locator('.rematch')).toContainText('Previous record');
-      await page.getByText('Play another season').click();
+      await page.getByText('Simulate same team').click();
       await expect(page.locator('.scoreboard h2')).toBeVisible({
         timeout: 15000,
       });
@@ -140,6 +140,16 @@ for (const { year } of editions)
         'Previous record',
       );
     }
+    const actions = page.getByRole('group', { name: 'Play again' });
+    const fresh = actions.getByRole('button', { name: 'Start a new draft' });
+    await expect(actions.locator('.primary')).toHaveText('Start a new draft');
+    await expect(actions.getByRole('button').first()).toHaveText(
+      'Start a new draft',
+    );
+    await fresh.click();
+    await expect(page.locator('.pick-button').first()).toBeEnabled();
+    await expect(page.getByTestId('game-budget')).toContainText('65');
+    await expect(page.locator('.scoreboard')).toHaveCount(0);
     expect(urls.filter((u) => u.includes('/api/'))).toEqual([]);
     expect(errors).toEqual([]);
   });

@@ -529,3 +529,21 @@ test('reroll replay supports repeated uses in one round and the final DH round',
   ).toEqual(state);
   expect(() => e.replay(state.seed, [], [0, -1])).toThrow();
 });
+
+test('moving a scarce catcher cannot consume the only affordable option', () => {
+  const c = synthetic();
+  c.players.push({
+    ...c.players[0],
+    id: 'extra',
+    profileId: 'extra',
+    price: 2,
+  });
+  const e = new DraftEngine(c, { ...DEFAULTS, budget: 9 });
+  const start = e.start('1');
+  expect(e.destinations(start, 'p0')).toEqual(['C']);
+  expect(() => e.select(start, 'p0', 'DH')).toThrow();
+  const picked = e.select(start, 'p0');
+  expect(() => e.move(picked, 'p0', 'DH')).toThrow();
+  expect(() => e.move(picked, 'p0', 'RF')).toThrow();
+  expect(() => e.replay('1', ['p0'], [], [['DH']])).toThrow();
+});

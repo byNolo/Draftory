@@ -57,7 +57,10 @@ export const DEFAULTS: DraftConfig = {
   minPa: 50,
   universalDh: true,
 };
+// Positions in pick order immediately after this round's field edits.
+// A snapshot is needed only for rounds that depart from the default assignment.
 export interface Pick {
+  layout?: Position[];
   position: Position;
   playerId: string;
   price: number;
@@ -170,6 +173,10 @@ export function drawIndex(state: number, bound: number): [number, number] {
   }
 }
 
+export function openPositions(state: DraftState) {
+  const filled = new Set(state.history.map((p) => p.position));
+  return state.config.order.filter((pos) => !filled.has(pos));
+}
 export class DraftEngine {
   readonly catalog: Catalog;
   readonly config: DraftConfig;
@@ -327,17 +334,14 @@ export class DraftEngine {
     });
   }
   private safeCandidates(state: DraftState) {
-    const pos = this.config.order[state.history.length];
+    const [pos, ...remaining] = openPositions(state);
     const selected = state.history.map((p) => p.playerId);
     const candidates = this.pools[pos]
       .filter((p) => !selected.includes(p.id))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const safe = candidates.filter((p) => {
       if (p.price > state.remainingBudget) return false;
-      const cost = this.minimum(
-        this.config.order.slice(state.history.length + 1),
-        [...selected, p.id],
-      );
+      const cost = this.minimum(remaining, [...selected, p.id]);
       return cost !== null && p.price + cost <= state.remainingBudget;
     });
     return { candidates, safe };
@@ -401,9 +405,11 @@ export class DraftEngine {
     const selected = state.history.map((p) => p.playerId);
     check(
       new Set(selected).size === selected.length &&
+        new Set(state.history.map((p) => p.position)).size ===
+          selected.length &&
         state.history.every(
-          (pick, i) =>
-            pick.position === this.config.order[i] &&
+          (pick) =>
+            POSITIONS.includes(pick.position) &&
             pick.price === this.player(pick.playerId).price &&
             eligible(this.player(pick.playerId), pick.position, this.config),
         ) &&
@@ -441,7 +447,102 @@ export class DraftEngine {
       state.offers,
     );
   }
-  select(state: DraftState, id: string): DraftState {
+  private feasible(history: Pick[], budget: number) {
+    const occupied = new Set(history.map((p) => p.position));
+    if (
+      occupied.size !== history.length ||
+      !history.every(
+        (p) =>
+          POSITIONS.includes(p.position) &&
+          eligible(this.players.get(p.playerId)!, p.position, this.config),
+      )
+    )
+      return false;
+    const cost = this.minimum(
+      this.config.order.filter((pos) => !occupied.has(pos)),
+      history.map((p) => p.playerId),
+    );
+    return cost !== null && cost <= budget;
+  }
+  // Moving onto an occupied base is a two-way swap. The other player
+  // must qualify for the originating position too.
+  private relocate(history: Pick[], index: number, to: Position): Pick[] {
+    const from = history[index].position;
+    return history.map((p, i) => ({
+      ...p,
+      position: i === index ? to : p.position === to ? from : p.position,
+    }));
+  }
+  destinations(state: DraftState, id: string): Position[] {
+    this.validate(state);
+    const player = this.player(id);
+    const existing = state.history.findIndex((p) => p.playerId === id);
+    const picking = existing < 0;
+    if (picking && !state.offers.includes(id)) return [];
+    const history = picking
+      ? [
+          ...state.history,
+          {
+            position: openPositions(state)[0],
+            playerId: id,
+            price: player.price,
+            offers: state.offers,
+          },
+        ]
+      : state.history;
+    const index = picking ? history.length - 1 : existing;
+    return this.config.order.filter((pos) =>
+      this.feasible(
+        this.relocate(history, index, pos),
+        state.remainingBudget - (picking ? player.price : 0),
+      ),
+    );
+  }
+  move(state: DraftState, id: string, to: Position): DraftState {
+    const index = state.history.findIndex((p) => p.playerId === id);
+    check(
+      index >= 0 && this.destinations(state, id).includes(to),
+      'Illegal move or unaffordable lineup',
+    );
+    if (state.history[index].position === to) return state;
+    const layouts = state.history.map((p) => p.layout);
+    layouts[layouts.length - 1] = this.relocate(state.history, index, to).map(
+      (p) => p.position,
+    );
+    // Replay from the same draw so toggling a position never advances the RNG.
+    return this.replay(
+      state.seed,
+      state.history.map((p) => p.playerId),
+      state.rerollRounds,
+      layouts,
+    );
+  }
+  select(state: DraftState, id: string, to?: Position): DraftState {
+    if (to === undefined) return this.advance(state, id);
+    check(
+      state.offers.includes(id) && this.destinations(state, id).includes(to),
+      'Illegal draft position',
+    );
+    const history = [
+      ...state.history,
+      {
+        position: openPositions(state)[0],
+        playerId: id,
+        price: this.player(id).price,
+        offers: state.offers,
+      },
+    ];
+    return this.advance(
+      state,
+      id,
+      this.relocate(history, history.length - 1, to).map((p) => p.position),
+    );
+  }
+  private advance(
+    state: DraftState,
+    id: string,
+    layout?: readonly Position[],
+  ): DraftState {
     this.validate(state);
     check(
       state.status === 'drafting' &&
@@ -449,36 +550,45 @@ export class DraftEngine {
         state.offers.includes(id),
       'Selection is not a current selectable offer',
     );
-    const p = this.player(id),
-      pos = this.config.order[state.history.length];
-    const selected = state.history.map((p) => p.playerId);
+    const player = this.player(id),
+      position = openPositions(state)[0];
     check(
-      !selected.includes(id) && eligible(p, pos, this.config),
+      !state.history.some((p) => p.playerId === id) &&
+        eligible(player, position, this.config),
       'Duplicate or ineligible selection',
     );
-    const budget = state.remainingBudget - p.price;
-    const minimum = this.minimum(
-      this.config.order.slice(state.history.length + 1),
-      [...selected, id],
-    );
+    const budget = state.remainingBudget - player.price;
+    const history: Pick[] = [
+      ...structuredClone(state.history),
+      {
+        position,
+        playerId: id,
+        price: player.price,
+        offers: [...state.offers],
+      },
+    ];
+    if (layout !== undefined) {
+      check(
+        Array.isArray(layout) && layout.length === history.length,
+        'Invalid fielding layout',
+      );
+      if (history.some((p, i) => p.position !== layout[i])) {
+        history.forEach((p, i) => {
+          p.position = layout[i];
+        });
+        history[history.length - 1].layout = [...layout];
+      }
+    }
     check(
-      minimum !== null && minimum <= budget,
+      this.feasible(history, budget),
       'Selection would leave no legal continuation',
     );
     const next: DraftState = {
       ...state,
       remainingBudget: budget,
-      history: [
-        ...structuredClone(state.history),
-        {
-          position: pos,
-          playerId: id,
-          price: p.price,
-          offers: [...state.offers],
-        },
-      ],
+      history,
       offers: [],
-      status: state.history.length === 8 ? 'complete' : 'drafting',
+      status: history.length === 9 ? 'complete' : 'drafting',
     };
     return next.status === 'complete' ? frozen(next) : this.next(next);
   }
@@ -486,7 +596,12 @@ export class DraftEngine {
     seed: string,
     picks: readonly string[],
     rerollRounds: readonly number[] = [],
+    layouts: readonly (readonly Position[] | undefined | null)[] = [],
   ): DraftState {
+    check(
+      layouts.length === 0 || layouts.length === picks.length,
+      'Invalid layout history',
+    );
     check(
       rerollRounds.length <= REROLL_LIMIT &&
         rerollRounds.every(
@@ -502,7 +617,8 @@ export class DraftEngine {
     for (let round = 0; round <= picks.length; round++) {
       for (const rerollRound of rerollRounds)
         if (rerollRound === round) state = this.reroll(state);
-      if (round < picks.length) state = this.select(state, picks[round]);
+      if (round < picks.length)
+        state = this.advance(state, picks[round], layouts[round] ?? undefined);
     }
     return state;
   }

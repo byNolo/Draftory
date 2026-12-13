@@ -23,6 +23,7 @@ export async function draftedSeason(
     state.seed,
     state.history.map((p) => p.playerId),
     state.rerollRounds,
+    state.history.map((p) => p.layout),
   );
   if (
     replayed.status !== 'complete' ||

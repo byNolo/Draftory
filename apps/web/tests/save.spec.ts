@@ -80,3 +80,42 @@ test('a winning season starts at 82 and elite starts at 90', () => {
     '90-win challenge complete',
   ]);
 });
+
+test('place, reroll, swap, undo and restore retain the exact field and cards', () => {
+  const first = engine.start('42'),
+    id = first.offers[0];
+  const placed = engine.select(first, id, 'DH');
+  expect(placed.history[0].position).toBe('DH');
+  const before = engine.reroll(placed);
+  expect(engine.move(engine.move(before, id, 'C'), id, 'DH')).toEqual(before);
+  const second = before.offers[0];
+  const pair = engine.select(before, second);
+  expect(pair.history.map((p) => p.position)).toEqual(['DH', 'C']);
+  const swap = engine.move(pair, id, 'C');
+  expect(swap.history.map((p) => p.position)).toEqual(['C', 'DH']);
+  expect(swap.offers).toEqual(pair.offers);
+  expect(swap.remainingBudget).toBe(pair.remainingBudget);
+  expect(undoPick(engine, swap)).toEqual(before);
+  expect(
+    restoreSave(
+      engine,
+      parseSave(JSON.stringify(saveGame(engine, swap, [], '17', false))),
+    ).draft,
+  ).toEqual(swap);
+  let state = swap;
+  while (state.status === 'drafting')
+    state = engine.select(state, state.offers[0]);
+  const order = [...defaultBattingOrder(state)].reverse();
+  const moved = engine.move(state, second, 'C');
+  const save = saveGame(engine, moved, order, '17', false);
+  expect(restoreSave(engine, parseSave(JSON.stringify(save)))).toEqual({
+    draft: moved,
+    order,
+  });
+  expect(() =>
+    parseSave(JSON.stringify({ ...save, layouts: [['DH'], ['C', 'C']] })),
+  ).toThrow();
+  expect(() =>
+    engine.replay('42', [id, second], [1], [['DH'], ['C', 'C']]),
+  ).toThrow();
+});

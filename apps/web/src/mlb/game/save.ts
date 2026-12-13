@@ -1,5 +1,10 @@
 import { editions } from '../editions';
-import { DraftEngine, type DraftState } from '../draft/engine';
+import {
+  DraftEngine,
+  POSITIONS,
+  type Position,
+  type DraftState,
+} from '../draft/engine';
 import {
   validateBattingOrder,
   type BattingOrder,
@@ -7,7 +12,8 @@ import {
 
 export const SAVE_KEY = 'draftory.mlb.game.v1';
 export interface SavedGame {
-  schemaVersion: '1.0.0';
+  schemaVersion: '1.0.0' | '1.1.0';
+  layouts?: (Position[] | null)[];
   year: number;
   catalogId: string;
   seed: string;
@@ -30,7 +36,7 @@ export function parseSave(raw: string): SavedGame {
   const s = JSON.parse(raw) as SavedGame;
   if (
     !s ||
-    s.schemaVersion !== '1.0.0' ||
+    (s.schemaVersion !== '1.0.0' && s.schemaVersion !== '1.1.0') ||
     !editions.some((e) => e.year === s.year) ||
     typeof s.catalogId !== 'string' ||
     !isSeasonSeed(s.seed) ||
@@ -38,6 +44,18 @@ export function parseSave(raw: string): SavedGame {
     !isSeasonSeed(s.seasonSeed) ||
     !Array.isArray(s.picks) ||
     s.picks.length > 9 ||
+    (s.schemaVersion === '1.0.0'
+      ? s.layouts !== undefined
+      : !Array.isArray(s.layouts) ||
+        s.layouts.length !== s.picks.length ||
+        s.layouts.some(
+          (row, i) =>
+            row !== null &&
+            (!Array.isArray(row) ||
+              row.length !== i + 1 ||
+              new Set(row).size !== row.length ||
+              row.some((pos) => !POSITIONS.includes(pos))),
+        )) ||
     s.picks.some((p) => typeof p !== 'string') ||
     new Set(s.picks).size !== s.picks.length ||
     !Array.isArray(s.rerollRounds) ||
@@ -54,7 +72,12 @@ export function parseSave(raw: string): SavedGame {
 export function restoreSave(engine: DraftEngine, save: SavedGame) {
   if (engine.catalog.id !== save.catalogId || engine.catalog.year !== save.year)
     throw new Error('The saved historical publication has changed.');
-  const draft = engine.replay(save.seed, save.picks, save.rerollRounds);
+  const draft = engine.replay(
+    save.seed,
+    save.picks,
+    save.rerollRounds,
+    save.layouts,
+  );
   const order =
     draft.status === 'complete'
       ? validateBattingOrder(draft, save.battingOrder)
@@ -70,7 +93,12 @@ export function saveGame(
   defenseEnabled: boolean,
 ): SavedGame {
   return {
-    schemaVersion: '1.0.0',
+    ...(draft.history.some((p) => p.layout)
+      ? {
+          schemaVersion: '1.1.0' as const,
+          layouts: draft.history.map((p) => p.layout ?? null),
+        }
+      : { schemaVersion: '1.0.0' as const }),
     year: engine.catalog.year,
     catalogId: engine.catalog.id,
     seed: draft.seed,
@@ -89,5 +117,6 @@ export function undoPick(engine: DraftEngine, draft: DraftState): DraftState {
     draft.seed,
     picks,
     (draft.rerollRounds ?? []).filter((round) => round <= picks.length),
+    draft.history.slice(0, -1).map((p) => p.layout),
   );
 }

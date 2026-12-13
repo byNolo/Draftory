@@ -207,7 +207,7 @@ async function finish(page: Page, expectedSeed?: string) {
     );
   }
   await expect(
-    page.getByRole('heading', { name: 'Lineup locked.' }),
+    page.getByRole('heading', { name: 'Set your lineup.' }),
   ).toBeVisible();
   await expect(page.getByLabel('Your lineup')).toContainText('9 / 9');
   await page.getByText('Season seed and model notes', { exact: true }).click();

@@ -89,3 +89,67 @@ for (const { year } of editions)
     expect(urls.filter((u) => u.includes('/api/'))).toEqual([]);
     expect(errors).toEqual([]);
   });
+
+test('assign a second catcher at DH, swap, refresh and keep batting order', async ({
+  page,
+}, info) => {
+  await page.goto('/');
+  await page.getByText('Start your draft').click();
+  const first = page.locator('.offer').first();
+  const pick = first.locator('.pick-button');
+  await expect(pick).toBeEnabled();
+  const name = await first.locator('h2').innerText();
+  const field = page.getByLabel('Your lineup', { exact: true });
+  const at = (position: string) =>
+    field.locator(`[data-position="${position}"]`);
+  const fits = async () =>
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  await first.getByRole('combobox').selectOption('DH');
+  await pick.click();
+  await expect(at('DH')).toHaveAttribute('title', name);
+  await expect(page.locator('h1')).toHaveText('Who’s your C?');
+  await fits();
+  await pick.click();
+  const second = await at('C').getAttribute('title');
+  const credits = await page.getByTestId('game-budget').textContent();
+  const cards = await page.locator('.offer h2').allTextContents();
+  await at('DH').click();
+  await expect(at('C')).toHaveAccessibleName('Swap to C with ' + second);
+  await at('C').click();
+  await expect(at('C')).toHaveAttribute('title', name);
+  await expect(page.getByTestId('game-budget')).toHaveText(credits!);
+  await expect(page.locator('.offer h2')).toHaveText(cards);
+  await page.reload();
+  await expect(at('DH')).toHaveAttribute('title', second!);
+  await page.getByText('Undo last pick').click();
+  await expect(at('DH')).toHaveAttribute('title', name);
+  for (let i = 1; i < 9; i++) await pick.click();
+  const order = page.getByRole('list', { name: 'Batting order' });
+  await order
+    .getByRole('button', { name: /^Move .* down$/ })
+    .first()
+    .click();
+  const names = () =>
+    order
+      .locator('.batting-name')
+      .evaluateAll((nodes) => nodes.map((n) => n.firstChild?.textContent));
+  const before = await names();
+  await at('C').click();
+  await at('DH').click();
+  await expect(at('C')).toHaveAttribute('title', name);
+  expect(await names()).toEqual(before);
+  await fits();
+  await page.screenshot({ path: `target/flex-${info.project.name}.png` });
+  await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
+  await expect(page.locator('.scoreboard h2')).toBeVisible();
+  await expect(
+    page.locator('#season-batting + .batting-scroll tbody tr').nth(1),
+  ).toContainText(second!);
+  await expect(
+    page.locator('#season-batting + .batting-scroll tbody tr').last(),
+  ).toContainText(name);
+});

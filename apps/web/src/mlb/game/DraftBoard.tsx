@@ -1,41 +1,13 @@
+import { useState } from 'react';
 import {
   DraftEngine,
-  POSITIONS,
+  openPositions,
+  type Position,
   REROLL_LIMIT,
   type DraftState,
 } from '../draft/engine';
 import { rate, type HistoricalBatting } from './batting';
 type RosterProps = { engine: DraftEngine; draft: DraftState };
-export function Roster({ engine, draft }: RosterProps) {
-  return (
-    <aside className="roster" aria-label="Your lineup">
-      <div className="roster-title">
-        <h2>
-          {draft.status === 'complete' ? 'Fielding assignments' : 'Your lineup'}
-        </h2>
-        <span>{draft.history.length} / 9</span>
-      </div>
-      <ol>
-        {POSITIONS.map((pos) => {
-          const p = draft.history.find((h) => h.position === pos);
-          return (
-            <li key={pos}>
-              <span className="roster-pos">{pos}</span>
-              <span>
-                {p ? engine.player(p.playerId).name : 'Open position'}
-              </span>
-              <b>{p ? p.price : '—'}</b>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="roster-total">
-        <span>Total spent</span>
-        <strong>{draft.config.budget - draft.remainingBudget} credits</strong>
-      </div>
-    </aside>
-  );
-}
 export function OfferCards({
   engine,
   draft,
@@ -46,9 +18,11 @@ export function OfferCards({
 }: RosterProps & {
   stats: Record<string, HistoricalBatting>;
   busy: boolean;
-  onPick: (id: string) => void;
+  onPick: (id: string, position: Position) => void;
   onReroll: () => void;
 }) {
+  const [choices, setChoices] = useState<Record<string, Position>>({});
+  const target = openPositions(draft)[0];
   const remaining = REROLL_LIMIT - (draft.rerollRounds?.length ?? 0);
   const available = engine.canReroll(draft);
   return (
@@ -58,19 +32,25 @@ export function OfferCards({
         {draft.offers.map((id) => {
           const p = engine.player(id),
             s = stats[id];
+          const slots = engine.destinations(draft, id);
+          const slot = slots.includes(choices[id]) ? choices[id] : target;
+          const occupant = draft.history.find((p) => p.position === slot);
           return (
             <article className="offer" key={id}>
               <div className="card-top">
-                <span className="position-tag">
-                  {draft.config.order[draft.history.length]}
-                </span>
+                <span className="position-tag">{p.positions.join(' · ')}</span>
                 <div className="price">
                   <strong>{p.price}</strong>
                   <span>credits</span>
                 </div>
               </div>
               <h2>{p.name}</h2>
-              <p className="positions">{s?.teams.join(' / ')}</p>
+              <p className="positions">
+                {s?.teams.join(' / ')}
+                <span className="phone-eligibility">
+                  {p.positions.join(' · ')}
+                </span>
+              </p>
               <div className="offer-statistics">
                 {s ? (
                   <>
@@ -117,15 +97,36 @@ export function OfferCards({
                 {draft.remainingBudget - p.price} left ·{' '}
                 {8 - draft.history.length} open
               </p>
-              <button
-                className="pick-button"
-                aria-label={`Draft ${p.name}`}
-                disabled={busy || !s}
-                onClick={() => onPick(id)}
-              >
-                <span>Draft</span>
-                <span className="pick-name"> {p.name}</span>
-              </button>
+              {occupant && (
+                <small className="swap-hint">
+                  {engine.player(occupant.playerId).name} → {target}
+                </small>
+              )}
+              <div className="pick-actions">
+                <select
+                  aria-label={`Position for ${p.name}`}
+                  value={slot}
+                  disabled={busy || slots.length === 1}
+                  onChange={(e) =>
+                    setChoices({ ...choices, [id]: e.target.value as Position })
+                  }
+                >
+                  {slots.map((pos) => (
+                    <option key={pos} value={pos}>
+                      {pos}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="pick-button"
+                  aria-label={`Draft ${p.name}`}
+                  disabled={busy || !s}
+                  onClick={() => onPick(id, slot)}
+                >
+                  <span>Draft</span>
+                  <span className="sr-only"> {p.name}</span>
+                </button>
+              </div>
             </article>
           );
         })}

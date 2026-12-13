@@ -351,51 +351,6 @@ summary {
   padding: 2rem 0;
   font-size: 0.85rem;
 }
-.roster {
-  background: #e9eddf;
-  padding: 1.25rem;
-  border: 1px solid #d1d8c5;
-  border-radius: 10px;
-  margin-top: 0.85rem;
-}
-.roster-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.roster h2 {
-  font-size: 1rem;
-  margin: 0;
-}
-.roster-title > span {
-  font-size: 0.78rem;
-}
-.roster ol {
-  list-style: none;
-  padding: 0;
-  margin: 1rem 0;
-}
-.roster li {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 1.3rem;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid #d4dcca;
-  font-size: 0.8rem;
-}
-.roster-pos {
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #5d7058;
-}
-.roster-total {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.8rem;
-}
 .feedback {
   min-height: 2rem;
   padding: 1rem 0;
@@ -565,11 +520,6 @@ summary {
   .play-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .roster ol {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 1.4rem;
-  }
 }
 @media (max-width: 640px) {
   .game {
@@ -642,9 +592,6 @@ summary {
   }
   .slash dd {
     font-size: 1.4rem;
-  }
-  .roster ol {
-    grid-template-columns: 1fr;
   }
   .leaders {
     gap: 0.5rem;

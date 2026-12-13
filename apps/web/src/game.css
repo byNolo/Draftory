@@ -233,13 +233,6 @@
   font-weight: 700;
   letter-spacing: 0.08em;
 }
-.roster {
-  margin-top: 0;
-  background: #e8ebdc;
-}
-.roster li {
-  align-items: center;
-}
 .reset-actions {
   margin-top: 16px;
 }
@@ -257,7 +250,7 @@
 .season-actions button {
   margin: 6px;
 }
-.completed:has(.season-actions):not(:has(.roster)) {
+.completed:has(.season-actions) {
   grid-template-columns: 1fr;
 }
 .rematch {
@@ -477,8 +470,7 @@
     grid-area: 1/2/3/3;
     justify-content: end;
   }
-  .position-tag,
-  .pick-name {
+  .position-tag {
     display: none;
   }
   .price strong {
@@ -510,17 +502,22 @@
   .offer details {
     grid-area: 2/1/3/3;
   }
-  .offer:not(:has(details[open])) .balance {
-    grid-area: 3/1;
-    align-self: end;
-    margin: 0 0 13px 80px;
-    text-align: center;
+  .offer .balance {
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
     padding: 0;
-    font-size: 0.7rem;
   }
-  .offer:not(:has(details[open])) .pick-button {
-    grid-area: 3/2;
-    align-self: end;
+  .pick-actions {
+    grid-column: 2;
+    justify-self: end;
+    width: 146px;
+  }
+  .offer .swap-hint {
+    grid-column: 1 / -1;
+  }
+  .offer .balance {
+    max-width: calc(100% - 55px);
   }
   .offer summary {
     width: 78px;
@@ -551,5 +548,305 @@
   }
   .opening button {
     width: 100%;
+  }
+}
+
+.pick-actions {
+  display: grid;
+  grid-template-columns: minmax(62px, 0.65fr) 1fr;
+  gap: 6px;
+}
+.pick-actions select {
+  background: #faf9f1;
+  color: #143f37;
+  border: 1px solid #9aaa9d;
+  font: 700 0.93rem system-ui;
+  border-radius: 8px;
+  padding: 0 5px;
+  min-height: 44px;
+  min-width: 0;
+  cursor: pointer;
+}
+.pick-actions select:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.swap-hint {
+  font-size: 0.78rem;
+  color: #8a3b23;
+  margin-bottom: 6px;
+}
+.field-panel {
+  background: #103f35;
+  color: #fff8e7;
+  border-radius: 15px;
+  overflow: hidden;
+  scroll-margin-top: 18px;
+  min-width: 0;
+}
+.field-title,
+.field-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  font-size: 0.84rem;
+}
+.field-title h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.field-title span {
+  font-weight: 700;
+  color: #f5d5a1;
+}
+.field-total {
+  border-top: 1px solid #ffffff2c;
+}
+.diamond {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  max-width: 385px;
+  margin: auto;
+  min-height: 270px;
+}
+.diamond svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.game .fielder {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 3px;
+  transform: translate(-50%, -50%);
+  width: 29%;
+  min-height: 47px;
+  line-height: 1.25;
+  font-size: 0.78rem;
+  background: #113e35e8;
+  border: 1px dashed #f8ffee99;
+  color: #fff8df;
+  box-shadow: 0 3px 8px #072f291c;
+  overflow: hidden;
+}
+.fielder span {
+  font-size: 0.74rem;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.game .fielder:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.game .fielder.occupied {
+  background: #fffcf0;
+  border-color: #fffcf0;
+  color: #113e35;
+  border-style: solid;
+}
+.game .fielder.occupied:not(.selected, .legal):hover:enabled {
+  background: #f6e4bd;
+}
+.game .fielder.next,
+.game .fielder.selected,
+.game .fielder.legal,
+.game .fielder.legal:hover:enabled {
+  background: #ffcf82;
+  color: #153e33;
+  border: 2px solid #ffe6b3;
+}
+.game .fielder.selected,
+.game .fielder.selected:hover:enabled {
+  background: #9c371a;
+  color: white;
+}
+.game .fielder:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+.fielder[data-position='CF'] {
+  top: 11%;
+  left: 50%;
+}
+.fielder[data-position='RF'] {
+  top: 25%;
+  left: 83%;
+}
+.fielder[data-position='LF'] {
+  top: 25%;
+  left: 17%;
+}
+.fielder[data-position='SS'] {
+  top: 44%;
+  left: 33%;
+}
+.fielder[data-position='2B'] {
+  top: 44%;
+  left: 67%;
+}
+.fielder[data-position='1B'] {
+  top: 64%;
+  left: 83%;
+}
+.fielder[data-position='3B'] {
+  top: 64%;
+  left: 17%;
+}
+.fielder[data-position='C'] {
+  top: 86%;
+  left: 50%;
+}
+.fielder[data-position='DH'] {
+  top: 86%;
+  left: 83%;
+}
+.field-help {
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  position: relative;
+  font-size: 0.8rem;
+  padding: 6px 14px 12px;
+  color: #e1edde;
+}
+.field-help:has(strong) {
+  padding-right: 85px;
+}
+.field-help .cancel-move {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  padding: 6px;
+  background: transparent;
+  color: white;
+  border: none;
+  text-decoration: underline;
+}
+.field-help .cancel-move:hover:enabled {
+  background: #336054;
+}
+.field-link,
+.return-offers,
+.phone-eligibility {
+  display: none;
+}
+.position-tag {
+  max-width: 70%;
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+}
+@media (max-width: 1100px) {
+  .return-offers {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .field-total:has(.return-offers) span {
+    display: none;
+  }
+  .progress:not(:has([aria-current])) {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .phone-eligibility {
+    display: block;
+    font-weight: 700;
+    margin-top: 4px;
+    color: #204d40;
+    font-size: 0.72rem;
+  }
+}
+@media (min-width: 1101px) {
+  .play-layout:not(.completed) {
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 28%);
+    gap: 22px;
+  }
+}
+.lineup-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 28%);
+  gap: 18px;
+  align-items: start;
+}
+.lineup-board .field-panel {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 10px;
+}
+.lineup-board .batting-editor {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  min-width: 0;
+  padding: 14px;
+}
+@media (min-width: 1101px) {
+  .lineup-board .batting-order li {
+    grid-template-columns: 1.6rem minmax(0, 1fr) minmax(0, 2.8fr) auto;
+    gap: 6px;
+    padding: 9px;
+  }
+  .lineup-board .batting-stats {
+    grid-area: 1/3;
+    padding: 0;
+    border: 0;
+  }
+  .lineup-board .batting-controls {
+    grid-column: 4;
+  }
+  .lineup-board .batting-stats dd {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 1100px) {
+  .field-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .field-panel {
+    width: min(100%, 400px);
+    margin: auto;
+  }
+  .lineup-board {
+    display: flex;
+    flex-direction: column;
+  }
+  .lineup-board .field-panel {
+    position: relative;
+    top: auto;
+  }
+  .lineup-board .batting-editor {
+    width: 100%;
+  }
+  .progress {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 640px) {
+  .offer-statistics .count-stats {
+    grid-area: 1/2;
+  }
+  .offer-statistics details {
+    grid-area: 2/1/3/3;
+  }
+  .offer .balance {
+    font-size: 0.72rem;
+  }
+  .offer .pick-actions {
+    width: 132px;
   }
 }

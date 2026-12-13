@@ -4,7 +4,13 @@ import { SeasonClient } from '../../workers/season-client';
 import type { SeasonSuccess } from '../../workers/protocol';
 import { PilotLoader } from '../pilot-loader';
 import { loadCatalog, PLAYTEST_BUDGET } from '../draft/catalog';
-import { DraftEngine, REROLL_LIMIT, type DraftState } from '../draft/engine';
+import {
+  DraftEngine,
+  REROLL_LIMIT,
+  openPositions,
+  type Position,
+  type DraftState,
+} from '../draft/engine';
 import { draftedSeason } from '../draft/season';
 import {
   defaultBattingOrder,
@@ -14,7 +20,8 @@ import {
 import BattingOrderEditor from './BattingOrderEditor';
 import { historicalBatting, type HistoricalBatting } from './batting';
 import SeasonResults from './SeasonResults';
-import { OfferCards, Roster } from './DraftBoard';
+import Diamond from './Diamond';
+import { OfferCards } from './DraftBoard';
 import { loadOpponents } from '../opponent-loader';
 import type { OpponentLabel } from './SeasonDashboard';
 import { editions } from '../editions';
@@ -253,12 +260,23 @@ export default function MLBGame() {
       }
     }
   }
-  function pick(id: string) {
+  function moveFielder(id: string, to: Position) {
     if (!engine || !draft || busy) return;
     try {
-      const next = engine.select(draft, id);
+      const moved = engine.move(draft, id, to);
+      setDraft(moved);
+      setNotice(`${engine.player(id).name} now plays ${to}.`);
+      setError('');
+    } catch {
+      setNotice('Move unavailable. Keep your current fielding positions.');
+    }
+  }
+  function pick(id: string, position: Position) {
+    if (!engine || !draft || busy) return;
+    try {
+      const next = engine.select(draft, id, position);
       setNotice(
-        `${engine.player(id).name} selected at ${draft.config.order[draft.history.length]} for ${engine.player(id).price} credits.`,
+        `${engine.player(id).name} selected at ${position} for ${engine.player(id).price} credits.`,
       );
       setDraft(next);
       if (next.status === 'complete')
@@ -413,6 +431,17 @@ export default function MLBGame() {
     a.click();
     URL.revokeObjectURL(url);
   }
+  const target = draft ? openPositions(draft)[0] : undefined;
+  const field =
+    engine && draft ? (
+      <Diamond
+        key={draft.history.length}
+        engine={engine}
+        draft={draft}
+        busy={busy}
+        onMove={moveFielder}
+      />
+    ) : null;
   return (
     <div className="game">
       <header className="masthead">
@@ -557,11 +586,10 @@ export default function MLBGame() {
                       </p>
                       <h1 tabIndex={-1} data-screen-title>
                         {complete ? (
-                          'Lineup locked.'
+                          'Set your lineup.'
                         ) : (
                           <>
-                            Who’s your{' '}
-                            <em>{draft.config.order[draft.history.length]}?</em>
+                            Who’s your <em>{target}?</em>
                           </>
                         )}
                       </h1>
@@ -573,28 +601,39 @@ export default function MLBGame() {
                       <span>credits left / {draft.config.budget}</span>
                     </div>
                   </div>
-                  <ol className="progress" aria-label="Draft progress">
-                    {draft.config.order.map((position, i) => (
+                  <ol
+                    className="progress"
+                    id="rounds"
+                    aria-label="Draft progress"
+                  >
+                    {draft.config.order.map((position) => (
                       <li
                         key={position}
                         className={
-                          i < draft.history.length
+                          draft.history.some((p) => p.position === position)
                             ? 'filled'
-                            : i === draft.history.length
+                            : position === target
                               ? 'current'
                               : ''
                         }
-                        aria-current={
-                          i === draft.history.length ? 'step' : undefined
-                        }
+                        aria-current={position === target ? 'step' : undefined}
                       >
                         <span aria-hidden="true">
-                          {i < draft.history.length ? '✓' : i + 1}
+                          {draft.history.some((p) => p.position === position)
+                            ? '✓'
+                            : position === target
+                              ? '→'
+                              : '·'}
                         </span>
                         {position}
                       </li>
                     ))}
                   </ol>
+                  {!complete && (
+                    <a className="field-link" href="#field">
+                      View field · {draft.history.length} / 9 ↓
+                    </a>
+                  )}
                 </>
               )}
               {result && (
@@ -646,17 +685,20 @@ export default function MLBGame() {
                   </div>
                 )}
               {complete && !result && (
-                <BattingOrderEditor
-                  engine={engine}
-                  draft={draft}
-                  order={battingOrder}
-                  stats={stats}
-                  disabled={busy}
-                  onChange={(order, announcement) => {
-                    setBattingOrder(order);
-                    setNotice(announcement);
-                  }}
-                />
+                <div className="lineup-board">
+                  {field}
+                  <BattingOrderEditor
+                    engine={engine}
+                    draft={draft}
+                    order={battingOrder}
+                    stats={stats}
+                    disabled={busy}
+                    onChange={(order, announcement) => {
+                      setBattingOrder(order);
+                      setNotice(announcement);
+                    }}
+                  />
+                </div>
               )}
               {(!complete ||
                 result ||
@@ -667,6 +709,10 @@ export default function MLBGame() {
                   >
                     {!complete && (
                       <OfferCards
+                        key={JSON.stringify([
+                          draft.history.map((p) => p.position),
+                          draft.offers,
+                        ])}
                         engine={engine}
                         draft={draft}
                         stats={stats}
@@ -745,7 +791,7 @@ export default function MLBGame() {
                       </div>
                     )}
                   </section>
-                  {!result && <Roster engine={engine} draft={draft} />}
+                  {!complete && field}
                 </div>
               )}
               {!result && draft.history.length > 0 && (

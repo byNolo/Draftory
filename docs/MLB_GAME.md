@@ -59,6 +59,14 @@ strings, including full u64 season seeds; browser-generated seeds use u32 entrop
 Cancelling terminates the worker and preserves the lineup. A failed run can be
 retried with a fresh worker. Starting another draft clears the old result.
 
+## Fielding assignments
+
+Each offer defaults to the first open position in draft order. Use the selector beside Draft to assign the hitter elsewhere. For example, taking a catcher at DH leaves catcher open for the next round. Eligibility labels describe the player's season. The selector includes only moves that keep every assignment legal and leave enough credits to complete the team with distinct players.
+
+On the diamond, choose a drafted hitter and then a highlighted destination. Occupied destinations swap the two hitters. Moving a hitter can change the open position and its offers. Moving back restores the same draw without spending a reroll. After pick nine, fielding changes preserve the batting sequence. The beta uses standard defense, so a swap alone gives no defensive bonus.
+
+Custom assignments store a position snapshot in pick order for each affected round. Replay applies it before drawing the next offers. Default drafts still use the original save format.
+
 ## Custom batting order (M8C.1)
 
 After the ninth pick, the **Batting order** section shows all nine players with
@@ -117,7 +125,8 @@ Prices and the 65-credit budget are unchanged; no D1 migration is needed.
 
 - `MLBGame.tsx`: game flow, async loading/retry/cancellation, session caches and
   worker lifetime. Generation checks ignore obsolete work after cancellation or unmount.
-- `DraftBoard.tsx`: historical offer cards and the nine-position roster.
+- `DraftBoard.tsx`: historical offer cards and position selectors.
+- `Diamond.tsx`: fielding assignments during the draft and lineup editing.
 - `BattingOrderEditor.tsx`: separate post-draft batting sequence and accessible moves.
 - `SeasonResults.tsx`: record, batting totals, tied team leaders and denominator notes.
 - `batting.ts`: explicitly separated historical and simulated display-rate calculations.

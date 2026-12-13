@@ -1,8 +1,9 @@
 // Run after scripts/check-balance.mjs --freeze. One matched set per model.
 import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import init, {
-  simulate_season_batting_json as simulate,
+  simulate_season_dashboard_json as simulate,
 } from '../apps/web/src/wasm/sim_wasm.js';
 await init({
   module_or_path: readFileSync('apps/web/src/wasm/sim_wasm_bg.wasm'),
@@ -38,12 +39,32 @@ for (const year of [2025, 2024, 2016]) {
     assert.equal(output, simulate(json));
     const result = JSON.parse(output);
     assert.equal(result.wins + result.losses, 162);
+    const games = result.dashboard.games;
+    assert.equal(games.length, 162);
+    assert.equal(games.filter((g) => g.won).length, result.wins);
+    assert.equal(games.at(-1).wins, result.wins);
+    if (process.argv.includes('--native')) {
+      const binary =
+        'target/release/examples/project_season' +
+        (process.platform === 'win32' ? '.exe' : '');
+      const native = execFileSync(binary, [`${root}/${mode}/${file}`], {
+        encoding: 'utf8',
+        maxBuffer: 16 * 1024 * 1024,
+      });
+      assert.deepEqual(JSON.parse(native), result, file);
+    }
     const { batters, totals } = result.batting;
     assert.deepEqual(
       batters.map((b) => b.batterId).sort(),
       identities(input.userTeam).slice(1).sort(),
     );
     assert.equal(totals.runs, result.runsScored);
+    for (const field of ['sacrificeHits', 'sacrificeFlies']) {
+      assert.equal(
+        games.reduce((sum, g) => sum + (g[field]?.[0] ?? 0), 0),
+        totals[field] ?? 0,
+      );
+    }
     for (const field of fields)
       assert.equal(
         totals[field] ?? 0,

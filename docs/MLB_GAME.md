@@ -59,6 +59,12 @@ strings, including full u64 season seeds; browser-generated seeds use u32 entrop
 Cancelling terminates the worker and preserves the lineup. A failed run can be
 retried with a fresh worker. Starting another draft clears the old result.
 
+## Season reveal and team awards
+
+The six-second recap uses cumulative records after games 54, 108 and 150 from the completed simulation. Each stop shows its last ten games and a straight-line pace for 90 wins. The lineup checkbox skips the recap until unchecked or the page reloads. During the recap, use Skip to results or Escape. Reduced motion and missing game logs go directly to the scoreboard.
+
+Awards compare the nine hitters' simulated totals. Team MVP goes to the highest unrounded OPS, with undefined rates excluded. Slugger, Hits leader and Run producer use home runs, hits and RBI respectively. All tied winners appear in batting order. One hitter can win multiple awards. No award affects valuation or simulation.
+
 ## Fielding assignments
 
 Each offer defaults to the first open position in draft order. Use the selector beside Draft to assign the hitter elsewhere. For example, taking a catcher at DH leaves catcher open for the next round. Eligibility labels describe the player's season. The selector includes only moves that keep every assignment legal and leave enough credits to complete the team with distinct players.

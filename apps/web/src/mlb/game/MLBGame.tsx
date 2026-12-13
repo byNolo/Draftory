@@ -19,6 +19,7 @@ import {
 } from '../draft/batting-order';
 import BattingOrderEditor from './BattingOrderEditor';
 import { historicalBatting, type HistoricalBatting } from './batting';
+import SeasonReveal from './SeasonReveal';
 import SeasonResults from './SeasonResults';
 import Diamond from './Diamond';
 import { OfferCards } from './DraftBoard';
@@ -75,6 +76,8 @@ export default function MLBGame() {
   const [stats, setStats] = useState<Record<string, HistoricalBatting>>({});
   const [battingOrder, setBattingOrder] = useState<BattingOrder>([]);
   const [defenseEnabled, setDefenseEnabled] = useState(false);
+  const [revealing, setRevealing] = useState(false);
+  const [skipReveal, setSkipReveal] = useState(false);
   const [result, setResult] = useState<
     SeasonSuccess & {
       battingOrder: BattingOrder;
@@ -225,7 +228,7 @@ export default function MLBGame() {
   }, [api, draft, engine, retry]);
   useEffect(() => {
     title.current?.querySelector<HTMLElement>('[data-screen-title]')?.focus();
-  }, [draft?.history.length, result]);
+  }, [draft?.history.length, result, revealing]);
 
   async function start(
     chosenSeed = seed,
@@ -360,6 +363,10 @@ export default function MLBGame() {
         )
       )
         throw new Error('The season returned an incomplete batting result.');
+      setRevealing(
+        !skipReveal &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      );
       setResult({
         ...value,
         battingOrder: order,
@@ -511,7 +518,12 @@ export default function MLBGame() {
             )}
           </div>
         )}
-        {!draft ? (
+        {revealing && result?.dashboard?.games.length === 162 ? (
+          <SeasonReveal
+            games={result.dashboard.games}
+            onFinish={setRevealing}
+          />
+        ) : !draft ? (
           <section className="welcome">
             <div className="welcome-copy">
               <p className="kicker">Season challenge</p>
@@ -675,6 +687,15 @@ export default function MLBGame() {
                     <span>
                       Fixed lineups · Nine opponents · Standard pitching
                     </span>
+                    <label className="skip-choice">
+                      <input
+                        type="checkbox"
+                        checked={skipReveal}
+                        onChange={(e) => setSkipReveal(e.target.checked)}
+                        disabled={busy}
+                      />
+                      Skip reveal
+                    </label>
                     <button
                       className="primary"
                       disabled={busy}

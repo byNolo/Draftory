@@ -6,7 +6,10 @@ export default defineConfig({
   outputDir: '../../target/playable-results',
   workers: 1,
   timeout: 60_000,
-  use: { baseURL: 'http://127.0.0.1:4293' },
+  use: {
+    contextOptions: { reducedMotion: 'reduce' },
+    baseURL: 'http://127.0.0.1:4293',
+  },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
     {

@@ -133,6 +133,47 @@ export default function SeasonResults({
           {rate(simulatedRates(b.totals).slg)}
         </p>
       </div>
+      <section aria-label="Team awards" className="awards">
+        <h3>Team awards</h3>
+        <div>
+          {(
+            [
+              ['Team MVP', 'ops', 'OPS'],
+              ['Slugger', 'homeRuns', 'HR'],
+              ['Hits leader', 'hits', 'H'],
+              ['Run producer', 'runsBattedIn', 'RBI'],
+            ] as const
+          ).map(([title, field, unit]) => {
+            const values = rows.map(({ stats }) => {
+              if (field !== 'ops') return stats[field];
+              const { obp, slg } = simulatedRates(stats);
+              return obp === null || slg === null ? -Infinity : obp + slg;
+            });
+            const best = Math.max(...values);
+            if (!Number.isFinite(best)) return null;
+            return (
+              <article key={field}>
+                <div>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10" />
+                  </svg>
+                  {title}
+                </div>
+                <strong>
+                  {rows
+                    .filter((_, i) => values[i] === best)
+                    .map((r) => r.player.name)
+                    .join(' · ')}
+                </strong>
+                <span>
+                  {field === 'ops' ? rate(best) : best} {unit}
+                  {field === 'ops' ? ' · Team high' : ''}
+                </span>
+              </article>
+            );
+          })}
+        </div>
+      </section>
       <div className="rematch">
         <div>
           {previous ? (
@@ -160,25 +201,6 @@ export default function SeasonResults({
         <button className="primary" onClick={onRedraft}>
           Redraft this challenge
         </button>
-      </div>
-      <div className="leaders" aria-label="Team leaders">
-        {(['homeRuns', 'hits', 'runsBattedIn'] as const).map((field, i) => {
-          const max = Math.max(...rows.map((r) => r.stats[field]));
-          return (
-            <article key={field}>
-              <p className="eyebrow">
-                {['Home run leaders', 'Hit leaders', 'RBI leaders'][i]}
-              </p>
-              <strong>{max}</strong>
-              <p>
-                {rows
-                  .filter((r) => r.stats[field] === max)
-                  .map((r) => r.player.name)
-                  .join(' · ')}
-              </p>
-            </article>
-          );
-        })}
       </div>
       <p className="model-label">
         {result.dashboard?.defenseModelId

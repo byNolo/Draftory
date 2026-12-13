@@ -9,7 +9,43 @@ async function play(page: Page, alternate = false) {
     await offers.nth(alternate && i === 0 ? 1 : 0).click();
   }
   await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
-  await expect(page.locator('.scoreboard h2')).toBeVisible();
+  if (!alternate) {
+    await expect(page.getByText('Game 54 / 162')).toBeVisible({
+      timeout: 15000,
+    });
+    await page.getByRole('button', { name: /Skip to results/ }).click();
+  }
+  await expect(page.locator('.scoreboard h2')).toBeVisible({ timeout: 15000 });
+  const awards = page.locator('.awards article');
+  await expect(awards).toHaveCount(4);
+  const lines = await page
+    .locator('#season-batting + .batting-scroll tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) => ({
+        name: Array.from(row.querySelector('th')!.childNodes)
+          .filter((n) => n.nodeType === Node.TEXT_NODE)
+          .map((n) => n.textContent)
+          .join('')
+          .replace(/^\d+\. /, '')
+          .trim(),
+        stats: Array.from(row.querySelectorAll('td'), (cell) =>
+          Number(cell.textContent),
+        ),
+      })),
+    );
+  const ops = Math.max(...lines.map((line) => line.stats.at(-1)!));
+  expect(parseFloat(await awards.first().locator('span').innerText())).toBe(
+    ops,
+  );
+  for (const [index, column] of [5, 2, 8].entries()) {
+    const high = Math.max(...lines.map((line) => line.stats[column]));
+    const winners = lines
+      .filter((line) => line.stats[column] === high)
+      .map((line) => line.name);
+    await expect(awards.nth(index + 1).locator('strong')).toHaveText(
+      winners.join(' · '),
+    );
+  }
 }
 
 test('public surface excludes developer routes, tools and API', async ({
@@ -81,7 +117,9 @@ for (const { year } of editions)
       await play(page, true);
       await expect(page.locator('.rematch')).toContainText('Previous record');
       await page.getByText('Play another season').click();
-      await expect(page.locator('.scoreboard h2')).toBeVisible();
+      await expect(page.locator('.scoreboard h2')).toBeVisible({
+        timeout: 15000,
+      });
       await expect(page.locator('.rematch')).not.toContainText(
         'Previous record',
       );
@@ -143,6 +181,7 @@ test('assign a second catcher at DH, swap, refresh and keep batting order', asyn
   await expect(at('C')).toHaveAttribute('title', name);
   expect(await names()).toEqual(before);
   await fits();
+  await page.getByLabel('Skip reveal').check();
   await page.screenshot({ path: `target/flex-${info.project.name}.png` });
   await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
   await expect(page.locator('.scoreboard h2')).toBeVisible();

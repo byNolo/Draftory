@@ -407,9 +407,13 @@ summary {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+.reveal h1 span,
 .scoreboard h2 span {
   color: #adb79e;
   padding: 0 0.25em;
+}
+.reveal h1 span {
+  padding: 0 0.14em;
 }
 .scoreboard > p:last-of-type {
   font-size: 0.85rem;
@@ -432,25 +436,6 @@ summary {
 .score-metrics span {
   font-size: 0.73rem;
   color: #d5dfc9;
-}
-.leaders {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 1.25rem 0 2rem;
-}
-.leaders article {
-  padding: 1rem 1.2rem;
-  border: 1px solid #d2d9c6;
-  border-radius: 8px;
-  background: #e9eddf;
-}
-.leaders strong {
-  font-size: 2rem;
-}
-.leaders article > p:last-child {
-  font-size: 0.85rem;
-  margin: 0.3rem 0;
 }
 .batting-scroll {
   max-width: 100%;
@@ -579,23 +564,6 @@ summary {
   }
   .slash dd {
     font-size: 1.4rem;
-  }
-  .leaders {
-    gap: 0.5rem;
-  }
-  .leaders article {
-    padding: 0.65rem;
-  }
-  .leaders .eyebrow {
-    font-size: 0.6rem;
-    letter-spacing: 0.03em;
-  }
-  .leaders strong {
-    font-size: 1.6rem;
-  }
-  .leaders article > p:last-child {
-    font-size: 0.72rem;
-    overflow-wrap: anywhere;
   }
   .score-metrics {
     gap: 1.2rem;

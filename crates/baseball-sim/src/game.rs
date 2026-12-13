@@ -427,6 +427,38 @@ impl Game {
         Ok(record)
     }
 
+    // A standalone running play consumes no PA and never advances the batting cursor.
+    pub(crate) fn try_second(&mut self, ticket: u32) -> bool {
+        let [Some(runner), None, None] = &self.state.bases else {
+            return false;
+        };
+        let side = self.state.half.batting_side();
+        let lineup = &self.input.team(side).lineup;
+        let slot = lineup
+            .iter()
+            .position(|b| b.id == runner.batter_id)
+            .expect("known runner");
+        let rates = lineup[slot]
+            .running
+            .as_ref()
+            .expect("validated running profile");
+        let team = side.index();
+        if ticket < rates.sb {
+            self.state.bases[1] = self.state.bases[0].take();
+            self.stats[team][slot].stolen_bases += 1;
+        } else if ticket < rates.sb + rates.cs {
+            self.state.bases[0] = None;
+            self.stats[team][slot].caught_stealing += 1;
+            self.outs_recorded[team] += 1;
+            self.state.outs += 1;
+            if self.state.outs == 3 {
+                self.end_half();
+                return true;
+            }
+        }
+        false
+    }
+
     fn clear_bases(&mut self) {
         self.state.bases = std::array::from_fn(|_| None);
     }
@@ -480,7 +512,9 @@ impl Game {
             GameStatus::Final => {}
         }
         Ok(GameResult {
-            schema_version: if matches!(
+            schema_version: if self.input.schema_version == crate::RUNNING_INPUT_VERSION {
+                "1.4.0"
+            } else if matches!(
                 self.input.schema_version.as_str(),
                 crate::SACRIFICE_INPUT_VERSION | crate::FIELDING_INPUT_VERSION
             ) {

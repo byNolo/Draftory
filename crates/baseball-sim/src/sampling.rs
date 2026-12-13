@@ -126,6 +126,7 @@ pub(crate) fn simulate_game_prepared(
         crate::CONTEXT_INPUT_SCHEMA_VERSION,
         crate::DEFENSE_INPUT_VERSION,
         crate::FIELDING_INPUT_VERSION,
+        crate::RUNNING_INPUT_VERSION,
         crate::RUNNER_INPUT_VERSION,
         crate::SACRIFICE_INPUT_VERSION,
     ]
@@ -168,8 +169,17 @@ pub(crate) fn simulate_game_prepared(
         None
     };
     let defensive_model = prepared.or(owned_defense.as_ref());
+    let running = input.schema_version == crate::RUNNING_INPUT_VERSION;
+    let mut attempts =
+        SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5342_322d_4353_3201);
     let mut game = Game::from_validated(input);
     while game.snapshot().status == GameStatus::InProgress {
+        if running
+            && crate::base_mask(&game.snapshot().bases) == 1
+            && game.try_second(attempts.ticket())
+        {
+            continue;
+        }
         let state = game.snapshot();
         let side = state.half.batting_side().index();
         let distribution = ordered[side][usize::from(state.next_batter[side])];

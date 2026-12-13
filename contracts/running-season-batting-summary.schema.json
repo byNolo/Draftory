@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://draftory.example/contracts/running-season-batting-summary.schema.json",
+  "title": "Draftory running batting projection v1.2.0 within result v1.4.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "engineVersion",
+    "seed",
+    "games",
+    "wins",
+    "losses",
+    "runsScored",
+    "runsAllowed",
+    "runDifferential",
+    "batting"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.4.0"
+    },
+    "engineVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "$ref": "https://draftory.example/contracts/simulation-input.schema.json#/properties/seed"
+    },
+    "games": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "wins": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "losses": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "runsScored": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "runsAllowed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "runDifferential": {
+      "type": "integer"
+    },
+    "batting": {
+      "$ref": "https://draftory.example/contracts/running-season-dashboard-summary.schema.json#/properties/batting"
+    }
+  }
+}

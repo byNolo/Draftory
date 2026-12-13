@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://draftory.example/contracts/running-game-input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "rulesVersion",
+    "seed",
+    "config",
+    "detail",
+    "pitchingEnvironment",
+    "teams",
+    "profiles",
+    "sampling"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.7.0"
+    },
+    "rulesVersion": {
+      "const": "steal-second-nine-inning-v1"
+    },
+    "seed": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "not": {
+        "pattern": "[^0-9]"
+      },
+      "description": "Canonical decimal u64, range 0..18446744073709551615; range checked by engine. Unused by scripted resolution."
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "advancementPolicy",
+        "maxInnings",
+        "maxPlateAppearances",
+        "contextualModel",
+        "defense"
+      ],
+      "properties": {
+        "advancementPolicy": {
+          "const": "retrosheet-sacrifice-v1"
+        },
+        "maxInnings": {
+          "type": "integer",
+          "minimum": 9,
+          "maximum": 65535
+        },
+        "maxPlateAppearances": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "contextualModel": {
+          "$ref": "https://draftory.example/contracts/sacrifice-model.schema.json"
+        },
+        "defense": {
+          "$ref": "https://draftory.example/contracts/fielding.schema.json"
+        }
+      }
+    },
+    "detail": {
+      "const": "summary"
+    },
+    "pitchingEnvironment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contextId", "mode"],
+      "properties": {
+        "contextId": {
+          "$ref": "https://draftory.example/contracts/simulation-input.schema.json#/$defs/id"
+        },
+        "mode": {
+          "const": "leagueAverage"
+        }
+      }
+    },
+    "teams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["away", "home"],
+      "properties": {
+        "away": {
+          "$ref": "https://draftory.example/contracts/running-game-input.schema.json#/$defs/team"
+        },
+        "home": {
+          "$ref": "https://draftory.example/contracts/running-game-input.schema.json#/$defs/team"
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://draftory.example/contracts/simulation-input.schema.json#/$defs/profile"
+          },
+          {
+            "required": ["provenance"],
+            "properties": {
+              "weights": {
+                "required": ["otherContact"],
+                "properties": {
+                  "battedBallOut": {
+                    "const": 0
+                  }
+                }
+              },
+              "modelVersion": {
+                "const": "lahman-sacrifice-contact-adapter-v1"
+              },
+              "provenance": {
+                "properties": {
+                  "transformationVersion": {
+                    "const": "lahman-sacrifice-contact-adapter-v1"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 18
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rngVersion"],
+      "properties": {
+        "rngVersion": {
+          "const": "splitmix64-v1"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "batter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profileId", "running"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "profileId": {
+          "$ref": "#/$defs/id"
+        },
+        "running": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["opportunities", "sb", "cs", "observed"],
+          "properties": {
+            "observed": {
+              "type": "boolean"
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sb": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "cs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          }
+        }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "not": {
+        "pattern": "[^A-Za-z0-9._:-]"
+      }
+    },
+    "team": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "lineup"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "lineup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/batter"
+          },
+          "minItems": 9,
+          "maxItems": 9
+        }
+      }
+    }
+  }
+}

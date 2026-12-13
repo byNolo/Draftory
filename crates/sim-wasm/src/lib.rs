@@ -90,7 +90,7 @@ pub fn project_measured(
         });
         if matches!(projection, Projection::Batting | Projection::Dashboard) {
             summary["batting"] = serde_json::json!({
-                "schemaVersion": if result.schema_version == "1.3.0" { "1.1.0" } else { "1.0.0" }, "teamId": result.team.team_id,
+                "schemaVersion": if result.schema_version=="1.4.0" {"1.2.0"} else if result.schema_version == "1.3.0" { "1.1.0" } else { "1.0.0" }, "teamId": result.team.team_id,
                 "totals": result.team.totals, "batters": result.team.batters
             });
         }
@@ -154,7 +154,7 @@ pub fn dashboard(result: &baseball_sim::SeasonResult) -> serde_json::Value {
             "walks":[g.teams[0].totals.walks,g.teams[1].totals.walks],
             "strikeouts":[g.teams[0].totals.strikeouts,g.teams[1].totals.strikeouts],
             "leftOnBase":[g.teams[0].left_on_base,g.teams[1].left_on_base]});
-            if result.schema_version == "1.3.0" {
+            if matches!(result.schema_version.as_str(), "1.3.0" | "1.4.0") {
                 game["sacrificeHits"] = serde_json::json!([
                     g.teams[0].totals.sacrifice_hits,
                     g.teams[1].totals.sacrifice_hits

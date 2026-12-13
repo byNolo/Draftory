@@ -285,3 +285,54 @@ fn full_pa_neutral_replays_and_rejects_old_mapping() {
         .model_version = "error-avoidance-v1".into();
     assert!(s.validate().is_err());
 }
+
+fn running(sb: u32, cs: u32) -> SeasonInput {
+    let mut s = combined();
+    s.schema_version = "1.5.0".into();
+    s.game_schema_version = RUNNING_INPUT_VERSION.into();
+    s.rules_version = RUNNING_RULES_VERSION.into();
+    s.detail = Detail::Summary;
+    for t in std::iter::once(&mut s.user_team).chain(s.opponents.iter_mut()) {
+        for b in &mut t.lineup {
+            b.running = Some(RunningRates {
+                sb,
+                cs,
+                observed: true,
+                opportunities: 100,
+            });
+        }
+    }
+    s
+}
+#[test]
+fn second_base_attempts_replay_and_conserve_outs() {
+    let baseline = simulate_season(combined()).unwrap();
+    let zero = simulate_season(running(0, 0)).unwrap();
+    assert_eq!(baseline.games, zero.games);
+    for (sb, cs) in [(0, WEIGHT_SCALE), (WEIGHT_SCALE, 0)] {
+        let s = running(sb, cs);
+        let result = simulate_season(s.clone()).unwrap();
+        assert_eq!(result, simulate_season(s).unwrap());
+        assert_eq!(result.team.totals.stolen_bases > 0, sb > 0);
+        assert_eq!(result.team.totals.caught_stealing > 0, cs > 0);
+        for game in result.games {
+            for team in game.teams {
+                assert_eq!(
+                    team.totals.plate_appearances,
+                    team.totals.runs + team.left_on_base + team.outs_recorded
+                );
+                assert_eq!(
+                    team.totals.caught_stealing,
+                    team.batters
+                        .iter()
+                        .map(|b| b.stats.caught_stealing)
+                        .sum::<u32>()
+                );
+            }
+        }
+    }
+    assert!(running(WEIGHT_SCALE, 1).validate().is_err());
+    let mut bad = running(0, 0);
+    bad.user_team.lineup[0].running = None;
+    assert!(bad.validate().is_err());
+}

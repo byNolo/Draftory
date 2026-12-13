@@ -1,0 +1,20 @@
+[
+  {
+    "year": 2016,
+    "url": "https://www.retrosheet.org/downloads/plays/2016plays.zip",
+    "sha256": "5abd09547a4a308a31158583378413e549eb1cd7b11c44304b4a6ac629cc6bcc",
+    "sizeBytes": 7644685
+  },
+  {
+    "year": 2024,
+    "url": "https://www.retrosheet.org/downloads/plays/2024plays.zip",
+    "sha256": "a3e8c08876ddf70e1ffb0b20486c2873cf4aae19e0acc8002096e9056107615b",
+    "sizeBytes": 7446849
+  },
+  {
+    "year": 2025,
+    "url": "https://www.retrosheet.org/downloads/plays/2025plays.zip",
+    "sha256": "9f70525d5f6ccf5f18d9fe3705299ed6a96a1d8ace27ac9c1b8cde995bf67b92",
+    "sizeBytes": 7552034
+  }
+]

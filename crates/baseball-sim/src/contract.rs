@@ -115,9 +115,22 @@ pub struct Team {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Batter {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub running: Option<RunningRates>,
     pub id: String,
     pub profile_id: String,
 }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RunningRates {
+    pub sb: u32,
+    pub cs: u32,
+    pub observed: bool,
+    pub opportunities: u32,
+}
+pub const RUNNING_INPUT_VERSION: &str = "1.7.0";
+pub const RUNNING_RULES_VERSION: &str = "steal-second-nine-inning-v1";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -257,6 +270,7 @@ impl GameInput {
             crate::CONTEXT_INPUT_SCHEMA_VERSION,
             crate::DEFENSE_INPUT_VERSION,
             crate::FIELDING_INPUT_VERSION,
+            RUNNING_INPUT_VERSION,
             crate::RUNNER_INPUT_VERSION,
             crate::SACRIFICE_INPUT_VERSION,
         ]
@@ -264,7 +278,11 @@ impl GameInput {
         {
             return Err(invalid("Unsupported input schema or rules version"));
         }
-        let combined = self.schema_version == crate::FIELDING_INPUT_VERSION;
+        let running = self.schema_version == RUNNING_INPUT_VERSION;
+        if running && self.detail != Detail::Summary {
+            return Err(invalid("Running requires summary detail"));
+        }
+        let combined = running || self.schema_version == crate::FIELDING_INPUT_VERSION;
         let defensive = combined || self.schema_version == crate::DEFENSE_INPUT_VERSION;
         let runner = self.schema_version == crate::RUNNER_INPUT_VERSION;
         let sacrifice = combined || self.schema_version == crate::SACRIFICE_INPUT_VERSION;
@@ -277,7 +295,9 @@ impl GameInput {
         }
         if contextual {
             if self.rules_version
-                != if combined {
+                != if running {
+                    RUNNING_RULES_VERSION
+                } else if combined {
                     crate::FIELDING_RULES_VERSION
                 } else if sacrifice {
                     crate::SACRIFICE_RULES_VERSION
@@ -453,6 +473,14 @@ impl GameInput {
         let mut batter_ids = BTreeSet::new();
         for team in [&self.teams.away, &self.teams.home] {
             for batter in &team.lineup {
+                if running != batter.running.is_some()
+                    || batter.running.as_ref().is_some_and(|r| {
+                        u64::from(r.sb) + u64::from(r.cs) > u64::from(WEIGHT_SCALE)
+                            || r.observed != (r.opportunities >= 50)
+                    })
+                {
+                    return Err(invalid("Invalid or incompatible running rates"));
+                }
                 if !valid_id(&batter.id)
                     || !batter_ids.insert(batter.id.as_str())
                     || !profile_ids.contains(batter.profile_id.as_str())

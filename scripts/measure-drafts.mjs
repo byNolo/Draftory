@@ -18,6 +18,8 @@ const fields = [
   'hits',
   'homeRuns',
   'groundedIntoDoublePlays',
+  'stolenBases',
+  'caughtStealing',
   'sacrificeHits',
   'sacrificeFlies',
 ];

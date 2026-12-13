@@ -16,7 +16,7 @@ jobs:
   javascript:
     needs: rust
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     # Match @playwright/test exactly; browsers and OS libraries are preinstalled.
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
@@ -35,6 +35,7 @@ jobs:
         with:
           path: |
             data/raw/lahman-2025
+            data/processed/d1-2016
             data/processed/d1-2024
             data/processed/d1-2025
           key: browser-publication-${{ hashFiles('data/pipeline/src/draftory_data/*.py', 'data/pipeline/src/draftory_data/resources/lahman-2025.lock.json') }}
@@ -43,13 +44,15 @@ jobs:
         run: |
           uv sync --locked
           uv run draftory-data fetch --source-dir ../raw/lahman-2025
+          uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2016 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2016 --migrations-dir ../../infra/d1/migrations
           uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2024 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2024 --migrations-dir ../../infra/d1/migrations
           uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2025 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2025 --migrations-dir ../../infra/d1/migrations
       - uses: actions/download-artifact@v4
         with:
           name: simulation-builds
-      - run: chmod +x target/release/examples/season target/release/examples/project_season
+      - run: chmod +x target/release/examples/calibrate target/release/examples/season target/release/examples/project_season
       - run: npm run build:pilot
+      - run: npm run build:browser-data
       - run: npm run types:api
       # The mounted workspace belongs to the host runner, not container root.
       - run: git -c safe.directory="$GITHUB_WORKSPACE" diff --exit-code -- services/api/worker-configuration.d.ts
@@ -57,6 +60,12 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build
+      - run: npm run build:release
+      - run: npm run check:release
+      - run: npm run test:release
+        env:
+          HOME: /root
+      - run: npm run build:diagnostics
       - run: npm run test:browser
         env:
           HOME: /root
@@ -105,6 +114,7 @@ jobs:
         with:
           name: simulation-builds
           path: |
+            target/release/examples/calibrate
             target/release/examples/season
             target/release/examples/project_season
             apps/web/src/wasm/

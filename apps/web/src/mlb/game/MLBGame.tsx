@@ -17,6 +17,15 @@ import SeasonResults from './SeasonResults';
 import { OfferCards, Roster } from './DraftBoard';
 import { loadOpponents } from '../opponent-loader';
 import type { OpponentLabel } from './SeasonDashboard';
+import { editions } from '../editions';
+import {
+  challengeId,
+  PREVIOUS_KEY,
+  readPrevious,
+  type Attempt,
+} from './challenge';
+import Ballpark from './Ballpark';
+import pilot2016Url from '../../generated/mlb-pilot-2016-v1.json?url';
 import pilot2025Url from '../../../../../data/publications/mlb-pilot-2025-v1.json?url';
 import DefensePanel from './DefensePanel';
 import { loadDefense, withDefense } from '../defense';
@@ -35,10 +44,25 @@ function differentSeed(previous: string) {
   return seed === previous ? String((BigInt(seed) + 1n) % 4294967296n) : seed;
 }
 export default function MLBGame() {
-  const [year, setYear] = useState(2024);
+  const [year, setYear] = useState(editions[0].year);
   const api = useMemo(() => new BrowserPlayerData(year), [year]);
-  const [pilot] = useState(() => new PilotLoader());
-  const [pilot2025] = useState(() => new PilotLoader(pilot2025Url));
+  const pilot = useMemo(
+    () =>
+      new PilotLoader(
+        year === 2016 ? pilot2016Url : year === 2025 ? pilot2025Url : undefined,
+      ),
+    [year],
+  );
+  const [previous, setPrevious] = useState(readPrevious);
+  function remember(attempt?: Attempt) {
+    setPrevious(attempt);
+    try {
+      if (attempt) localStorage.setItem(PREVIOUS_KEY, JSON.stringify(attempt));
+      else localStorage.removeItem(PREVIOUS_KEY);
+    } catch {
+      /* Continue in memory. */
+    }
+  }
   const [engine, setEngine] = useState<DraftEngine>();
   const [draft, setDraft] = useState<DraftState>();
   const [stats, setStats] = useState<Record<string, HistoricalBatting>>({});
@@ -96,10 +120,10 @@ export default function MLBGame() {
         setBattingOrder(state.order);
         setSeed(saved.seed);
         setSeasonSeed(saved.seasonSeed);
-        setDefenseEnabled(saved.defenseEnabled);
-        setNotice(
-          'Your lineup is restored. Simulate to replay your saved season seed.',
+        setDefenseEnabled(
+          import.meta.env.MODE === 'diagnostics' && saved.defenseEnabled,
         );
+        setNotice('Draft restored.');
       } catch {
         if (!active) return;
         if (!discard) {
@@ -196,7 +220,11 @@ export default function MLBGame() {
     title.current?.querySelector<HTMLElement>('[data-screen-title]')?.focus();
   }, [draft?.history.length, result]);
 
-  async function start(chosenSeed = seed, chosenSeasonSeed = randomSeed()) {
+  async function start(
+    chosenSeed = seed,
+    chosenSeasonSeed = randomSeed(),
+    compare?: Attempt,
+  ) {
     if (operation.current || !restored) return;
     operation.current = true;
     const token = ++revision.current;
@@ -208,10 +236,11 @@ export default function MLBGame() {
       const next = engine ?? new DraftEngine(await loadCatalog(year));
       const state = next.start(chosenSeed);
       if (token !== revision.current) return;
+      remember(compare);
       setEngine(next);
       setDraft(state);
       setBattingOrder([]);
-      setDefenseEnabled(false);
+      if (!compare) setDefenseEnabled(false);
       setStats({});
       setSeed(chosenSeed);
       setSeasonSeed(chosenSeasonSeed);
@@ -278,12 +307,12 @@ export default function MLBGame() {
         engine,
         draft,
         api,
-        year === 2025 ? pilot2025 : pilot,
+        pilot,
         nextSeed,
         order,
         opponents,
       );
-      if (defenseEnabled) {
+      if (import.meta.env.MODE === 'diagnostics' && defenseEnabled) {
         input = withDefense(input, engine, draft, await loadDefense());
       }
       if (token !== revision.current) return;
@@ -340,7 +369,7 @@ export default function MLBGame() {
         endToEndMs: performance.now() - started,
       });
       setSeasonSeed(nextSeed);
-      setNotice('Season complete. Your batting totals are ready.');
+      setNotice('Season complete.');
     } catch (e) {
       if (token === revision.current) {
         setError(`Season unavailable. Your lineup is saved. ${String(e)}`);
@@ -371,7 +400,7 @@ export default function MLBGame() {
       defenseEnabled,
       result,
       transfers: api.transfers,
-      pilotTransfers: (year === 2025 ? pilot2025 : pilot).transfers,
+      pilotTransfers: pilot.transfers,
     };
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(payload, null, 2)], {
@@ -388,13 +417,23 @@ export default function MLBGame() {
     <div className="game">
       <header className="masthead">
         <a className="wordmark" href="/" aria-label="Draftory home">
-          D<span className="brand-dot">.</span> <span>Draftory</span>
+          <svg width="38" height="40" viewBox="0 0 40 42" aria-hidden="true">
+            <path d="M1 1h38v24L20 41 1 25Z" fill="#153f36" />
+            <path
+              d="M10 9h10q12 0 12 10T20 29H10l2-5V14Zm8 5v10h2q6 0 6-5t-6-5Z"
+              fill="#fff7e3"
+            />
+            <path d="M16 32h8l-4 4Z" fill="#f28453" />
+          </svg>
+          <span>Draftory</span>
         </a>
-        <span className="league-tag">MLB · {year} EDITION</span>
+        <span className="league-tag">
+          {draft ? `MLB · ${year}` : 'MLB Edition'}
+        </span>
       </header>
       <main ref={title} aria-busy={busy || !restored}>
         <div
-          className={`feedback${busy ? ' is-busy' : ''}`}
+          className={`feedback${busy ? ' is-busy' : /unavailable|could not|restored|cancelled/i.test(notice) ? ' warning' : ''}`}
           aria-live="polite"
           role="status"
         >
@@ -405,7 +444,15 @@ export default function MLBGame() {
         )}
         {error && (
           <div className="error" role="alert">
-            <p>{error}</p>
+            <p>
+              {import.meta.env.MODE === 'diagnostics' || !restored
+                ? error
+                : complete
+                  ? 'The season could not finish. Retry with this lineup.'
+                  : draft
+                    ? 'Player stats could not load. Try again.'
+                    : 'This season could not load. Retry or choose another year.'}
+            </p>
             {!restored && (
               <button onClick={() => window.location.reload()}>
                 Retry saved game
@@ -437,139 +484,167 @@ export default function MLBGame() {
         )}
         {!draft ? (
           <section className="welcome">
-            <label className="eyebrow">
-              MLB season{' '}
-              <select
-                value={year}
-                disabled={busy}
-                onChange={(e) => setYear(Number(e.target.value))}
-              >
-                <option value={2024}>2024</option>
-                <option value={2025}>2025</option>
-              </select>
-            </label>
-            <h1>
-              Draft a lineup.
-              <br />
-              <em>Win 90 games.</em>
-            </h1>
-            <p className="intro">
-              Draft real hitters from the {year} season. Stretch{' '}
-              {PLAYTEST_BUDGET} fictional credits across nine positions, then
-              see how your lineup handles 162 games.
-            </p>
-            <button
-              className="primary"
-              disabled={busy || !restored}
-              onClick={() => void start()}
-            >
-              Start your draft <span aria-hidden="true">↗</span>
-            </button>
-            <p className="muted">
-              Single-player. No account needed. Your season runs in your
-              browser.
-            </p>
-            <div className="how-it-works">
-              <article>
-                <b>01</b>
-                <h2>Choose your hitters</h2>
-                <p>
-                  Up to three randomized, affordable choices at every position.
-                  Three free rerolls per draft.
+            <div className="welcome-copy">
+              <p className="kicker">Season challenge</p>
+              <h1>
+                Draft your nine.
+                <br />
+                <em>Chase 90 wins.</em>
+              </h1>
+              <p className="intro">
+                Pick real MLB hitters with {PLAYTEST_BUDGET} credits. Set your
+                lineup and simulate 162 games.
+              </p>
+              <div className="launch">
+                <label>
+                  <span className="sr-only">MLB season</span>
+                  <select
+                    value={year}
+                    disabled={busy}
+                    onChange={(e) => setYear(Number(e.target.value))}
+                  >
+                    {editions.map((e) => (
+                      <option key={e.year} value={e.year}>
+                        {e.year} MLB
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  className="primary"
+                  disabled={busy || !restored}
+                  onClick={() => void start()}
+                >
+                  Start your draft <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              {year === 2016 && (
+                <p className="muted">
+                  2016 throwback · Harder draft, modern rules
                 </p>
-              </article>
-              <article>
-                <b>02</b>
-                <h2>Build all nine</h2>
-                <p>
-                  Balance stars and value. Every offered pick leaves a path to a
-                  full lineup.
-                </p>
-              </article>
-              <article>
-                <b>03</b>
-                <h2>Play out the season</h2>
-                <p>
-                  Get your record, batting totals and team leaders. Then run it
-                  back.
-                </p>
-              </article>
+              )}
+              <p className="goals">
+                <b>82 wins</b> Winning season <b>90 wins</b> Elite
+              </p>
+              {import.meta.env.MODE === 'diagnostics' && (
+                <details className="rules">
+                  <summary>Replay a draft seed</summary>
+                  <label>
+                    Draft seed
+                    <input
+                      inputMode="numeric"
+                      value={seed}
+                      disabled={busy}
+                      onChange={(e) => setSeed(e.target.value)}
+                    />
+                  </label>
+                </details>
+              )}
             </div>
-            <details className="rules">
-              <summary>Replay a draft seed</summary>
-              <label>
-                Draft seed
-                <input
-                  inputMode="numeric"
-                  value={seed}
-                  disabled={busy}
-                  onChange={(e) => setSeed(e.target.value)}
-                />
-              </label>
-            </details>
+            <Ballpark />
           </section>
         ) : (
           engine && (
             <>
-              <div className="draft-heading">
-                <div>
-                  <p className="eyebrow">
-                    {result
-                      ? 'The season is in the books'
-                      : complete
-                        ? 'Your starting nine'
-                        : `Round ${draft.history.length + 1} of 9`}
-                  </p>
-                  {!result && (
-                    <h1 tabIndex={-1} data-screen-title>
-                      {complete ? (
-                        'Lineup locked.'
-                      ) : (
-                        <>
-                          Who’s your{' '}
-                          <em>{draft.config.order[draft.history.length]}?</em>
-                        </>
-                      )}
-                    </h1>
-                  )}
-                </div>
-                <div className="budget">
-                  <strong data-testid="game-budget">
-                    {draft.remainingBudget}
-                  </strong>
-                  <span>credits left / {draft.config.budget}</span>
-                </div>
-              </div>
-              <ol className="progress" aria-label="Draft progress">
-                {draft.config.order.map((position, i) => (
-                  <li
-                    key={position}
-                    className={
-                      i < draft.history.length
-                        ? 'filled'
-                        : i === draft.history.length
-                          ? 'current'
-                          : ''
-                    }
-                    aria-current={
-                      i === draft.history.length ? 'step' : undefined
-                    }
-                  >
-                    <span aria-hidden="true">
-                      {i < draft.history.length ? '✓' : i + 1}
-                    </span>
-                    {position}
-                  </li>
-                ))}
-              </ol>
+              {!result && (
+                <>
+                  <div className="draft-heading">
+                    <div>
+                      <p className="eyebrow">
+                        {complete
+                          ? 'Your starting nine'
+                          : `Round ${draft.history.length + 1} of 9`}
+                      </p>
+                      <h1 tabIndex={-1} data-screen-title>
+                        {complete ? (
+                          'Lineup locked.'
+                        ) : (
+                          <>
+                            Who’s your{' '}
+                            <em>{draft.config.order[draft.history.length]}?</em>
+                          </>
+                        )}
+                      </h1>
+                    </div>
+                    <div className="budget">
+                      <strong data-testid="game-budget">
+                        {draft.remainingBudget}
+                      </strong>
+                      <span>credits left / {draft.config.budget}</span>
+                    </div>
+                  </div>
+                  <ol className="progress" aria-label="Draft progress">
+                    {draft.config.order.map((position, i) => (
+                      <li
+                        key={position}
+                        className={
+                          i < draft.history.length
+                            ? 'filled'
+                            : i === draft.history.length
+                              ? 'current'
+                              : ''
+                        }
+                        aria-current={
+                          i === draft.history.length ? 'step' : undefined
+                        }
+                      >
+                        <span aria-hidden="true">
+                          {i < draft.history.length ? '✓' : i + 1}
+                        </span>
+                        {position}
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
               {result && (
                 <SeasonResults
                   result={result}
                   engine={engine}
                   draft={draft}
                   order={result.battingOrder}
+                  previous={
+                    previous?.challenge ===
+                    challengeId(
+                      year,
+                      draft,
+                      result.summary.seed,
+                      defenseEnabled,
+                    )
+                      ? previous
+                      : undefined
+                  }
+                  onRedraft={() =>
+                    void start(draft.seed, result.summary.seed, {
+                      challenge: challengeId(
+                        year,
+                        draft,
+                        result.summary.seed,
+                        defenseEnabled,
+                      ),
+                      wins: result.summary.wins,
+                      differential: result.summary.runDifferential,
+                      picks: draft.history.map((p) => p.playerId),
+                    })
+                  }
                 />
               )}
+              {complete &&
+                !result &&
+                import.meta.env.MODE !== 'diagnostics' && (
+                  <div className="opening">
+                    <span>
+                      Fixed lineups · Nine opponents · Standard pitching
+                    </span>
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => void simulate()}
+                    >
+                      Simulate 162-game season
+                    </button>
+                  </div>
+                )}
               {complete && !result && (
                 <BattingOrderEditor
                   engine={engine}
@@ -583,97 +658,97 @@ export default function MLBGame() {
                   }}
                 />
               )}
-              <div className={`play-layout ${complete ? 'completed' : ''}`}>
-                <section
-                  aria-label={complete ? 'Next season' : 'Player offers'}
-                >
-                  {!complete && (
-                    <OfferCards
-                      engine={engine}
-                      draft={draft}
-                      stats={stats}
-                      busy={busy}
-                      onPick={pick}
-                      onReroll={reroll}
-                    />
-                  )}
-                  {complete && (
-                    <div className="season-actions" id="next-season">
-                      <h3>
-                        {result ? 'Run it back' : 'Ready for opening day?'}
-                      </h3>
-                      <p>
-                        {result
-                          ? 'Play another season with this lineup, or redraft the same challenge to try different picks.'
-                          : `Your nine hitters will face nine representative ${year} opponents across a synthetic 162-game schedule.`}
-                      </p>
-                      {year === 2024 && (
-                        <DefensePanel
-                          engine={engine}
-                          draft={draft}
-                          enabled={defenseEnabled}
-                          disabled={busy}
-                          onChange={(value) => {
-                            setDefenseEnabled(value);
-                            setResult(undefined);
-                          }}
-                        />
-                      )}
-                      {result && (
-                        <button
-                          disabled={busy}
-                          onClick={() => setResult(undefined)}
-                        >
-                          Edit batting order
-                        </button>
-                      )}
-                      <button
-                        className="primary"
-                        disabled={busy}
-                        onClick={() =>
-                          void simulate(
-                            result
-                              ? differentSeed(result.summary.seed)
-                              : seasonSeed,
-                          )
-                        }
-                      >
-                        {result
-                          ? 'Play another season'
-                          : 'Simulate 162-game season'}
-                      </button>
-                      <details className="rules">
-                        <summary>Season seed and model notes</summary>
-                        <label>
-                          Season seed
-                          <input
-                            inputMode="numeric"
+              {(!complete ||
+                result ||
+                import.meta.env.MODE === 'diagnostics') && (
+                <div className={`play-layout ${complete ? 'completed' : ''}`}>
+                  <section
+                    aria-label={complete ? 'Next season' : 'Player offers'}
+                  >
+                    {!complete && (
+                      <OfferCards
+                        engine={engine}
+                        draft={draft}
+                        stats={stats}
+                        busy={busy}
+                        onPick={pick}
+                        onReroll={reroll}
+                      />
+                    )}
+                    {complete && (
+                      <div className="season-actions" id="next-season">
+                        <h3>
+                          {result ? 'Play again' : 'Ready for opening day?'}
+                        </h3>
+                        {!result && (
+                          <p>
+                            Face nine {year} teams with fixed lineups and
+                            standard pitching.
+                          </p>
+                        )}
+                        {import.meta.env.MODE === 'diagnostics' &&
+                          year === 2024 && (
+                            <DefensePanel
+                              engine={engine}
+                              draft={draft}
+                              enabled={defenseEnabled}
+                              disabled={busy}
+                              onChange={(value) => {
+                                setDefenseEnabled(value);
+                                setResult(undefined);
+                              }}
+                            />
+                          )}
+                        {result && (
+                          <button
                             disabled={busy}
-                            value={seasonSeed}
-                            onChange={(e) => setSeasonSeed(e.target.value)}
-                          />
-                        </label>
-                        <button disabled={busy} onClick={() => void simulate()}>
-                          Replay this season seed
+                            onClick={() => setResult(undefined)}
+                          >
+                            Edit batting order
+                          </button>
+                        )}
+                        <button
+                          className="primary"
+                          disabled={busy}
+                          onClick={() =>
+                            void simulate(
+                              result
+                                ? differentSeed(result.summary.seed)
+                                : seasonSeed,
+                            )
+                          }
+                        >
+                          {result
+                            ? 'Play another season'
+                            : 'Simulate 162-game season'}
                         </button>
-                        <p>
-                          Your selected batting order is used for every game.
-                          Standardized pitching;{' '}
-                          {year === 2024
-                            ? 'your defense follows the error-avoidance option above.'
-                            : 'neutral defense.'}{' '}
-                          Opponent defense is neutral. No substitutions.
-                          Opponent lineups can contain the same historical
-                          identity. This experimental simulation has known hits,
-                          double-play and scoring-variance biases.
-                        </p>
-                      </details>
-                    </div>
-                  )}
-                </section>
-                <Roster engine={engine} draft={draft} />
-              </div>
-              {draft.history.length > 0 && (
+                        {import.meta.env.MODE === 'diagnostics' && (
+                          <details className="rules">
+                            <summary>Season seed and model notes</summary>
+                            <label>
+                              Season seed
+                              <input
+                                inputMode="numeric"
+                                disabled={busy}
+                                value={seasonSeed}
+                                onChange={(e) => setSeasonSeed(e.target.value)}
+                              />
+                            </label>
+                            <button
+                              disabled={busy}
+                              onClick={() => void simulate()}
+                            >
+                              Replay this season seed
+                            </button>
+                          </details>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                  {!result && <Roster engine={engine} draft={draft} />}
+                </div>
+              )}
+              {!result && draft.history.length > 0 && (
                 <div className="undo-pick">
                   <button
                     disabled={busy}
@@ -688,60 +763,51 @@ export default function MLBGame() {
                   >
                     Undo last pick
                   </button>
-                  <p className="muted">
-                    Return to the previous round to replace a player. Earlier
-                    picks stay on your team.
-                  </p>
                 </div>
               )}
-              {result && (
+              <div className="reset-actions">
+                <button
+                  className="secondary new-draft"
+                  disabled={busy}
+                  onClick={() => void start(differentSeed(draft.seed))}
+                >
+                  Start a new draft
+                </button>
                 <button
                   disabled={busy}
-                  onClick={() => void start(draft.seed, result.summary.seed)}
+                  onClick={() => {
+                    remember();
+                    setDraft(undefined);
+                    setEngine(undefined);
+                    setResult(undefined);
+                    setError('');
+                    setNotice('');
+                    setSeed(randomSeed());
+                  }}
                 >
-                  Redraft this challenge
+                  Choose another season
                 </button>
-              )}
-              <button
-                className="secondary new-draft"
-                disabled={busy}
-                onClick={() => void start(differentSeed(draft.seed))}
-              >
-                Start a new draft
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => {
-                  setDraft(undefined);
-                  setEngine(undefined);
-                  setResult(undefined);
-                  setError('');
-                  setNotice('');
-                  setSeed(randomSeed());
-                }}
-              >
-                Choose another season
-              </button>
+              </div>
             </>
           )
         )}
-        {(import.meta.env.DEV ||
-          new URLSearchParams(location.search).has('playtest')) && (
-          <details className="rules">
-            <summary>Local playtest tools</summary>
-            <p>
-              No analytics or uploads. Export seeds, picks, compact results and
-              transfer measurements for manual review.
-            </p>
-            <button disabled={!draft || busy} onClick={exportSession}>
-              Export session JSON
-            </button>
-            <a href="/dev">Developer simulation harness</a>
-          </details>
-        )}
+        {import.meta.env.MODE === 'diagnostics' &&
+          new URLSearchParams(location.search).has('playtest') && (
+            <details className="rules">
+              <summary>Local playtest tools</summary>
+              <p>
+                No analytics or uploads. Export seeds, picks, compact results
+                and transfer measurements for manual review.
+              </p>
+              <button disabled={!draft || busy} onClick={exportSession}>
+                Export session JSON
+              </button>
+              <a href="/dev">Developer simulation harness</a>
+            </details>
+          )}
       </main>
       <footer>
-        <p>Experimental baseball, built from history.</p>
+        <p>Draftory · Independent baseball game</p>
         <details>
           <summary>Data credits & limitations</summary>
           <p>
@@ -755,7 +821,9 @@ export default function MLBGame() {
               CC BY-SA 3.0
             </a>
             . Simulated statistics are separate from historical records.
-            Fictional prices are provisional.
+            Draftory combines batting stints and calculates fictional prices and
+            player profiles. Adapted Lahman data is shared under the same
+            license. Drafts are saved in this browser.
           </p>
           <p>
             The information used here was obtained free of charge from and is

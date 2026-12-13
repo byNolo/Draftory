@@ -58,6 +58,7 @@ test('real historical draft, restore, order, WASM season, replay and reset witho
     return route.abort();
   });
   await page.goto('/');
+  await page.getByLabel('MLB season').selectOption('2024');
   await page.getByRole('button', { name: 'Start your draft' }).click();
   const picks = page.getByRole('button', { name: /^Draft / });
   await expect(picks.first()).toBeEnabled();
@@ -204,6 +205,7 @@ test('temporary catalog failure preserves the saved team until reload succeeds',
   page,
 }) => {
   await page.goto('/');
+  await page.getByLabel('MLB season').selectOption('2024');
   await page.getByRole('button', { name: 'Start your draft' }).click();
   await page
     .getByRole('button', { name: /^Draft / })

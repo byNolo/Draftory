@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { workerUrl } from './helpers';
 
 test('Cloudflare local runtime serves hashed assets with MIME, cache and worker CSP headers', async ({
@@ -12,25 +11,36 @@ test('Cloudflare local runtime serves hashed assets with MIME, cache and worker 
     expect(response.ok()).toBe(true);
     expect(response.headers()['cache-control']).toBe('no-cache');
   }
-  for (const filename of readdirSync(resolve('apps/web/dist/assets'))) {
-    const response = await request.get(`/assets/${filename}`);
-    expect(response.ok()).toBe(true);
-    const headers = response.headers();
-    expect(headers['cache-control']).toContain('max-age=31536000');
-    expect(headers['cache-control']).toContain('immutable');
-    expect(headers['content-security-policy']).toContain("'wasm-unsafe-eval'");
-    expect(headers['content-security-policy']).not.toContain("'unsafe-eval'");
-    expect(headers['x-content-type-options']).toBe('nosniff');
-    expect(headers['cross-origin-embedder-policy']).toBeUndefined();
-    expect(headers['cross-origin-opener-policy']).toBeUndefined();
-    if (filename.endsWith('.wasm'))
-      expect(headers['content-type']).toContain('application/wasm');
-    if (filename.endsWith('.json'))
-      expect(headers['content-type']).toContain('application/json');
-    if (filename.endsWith('.js'))
-      expect(headers['content-type']).toMatch(
-        /(?:application|text)\/javascript/,
-      );
+  // Thousands of immutable player files now share the asset delivery path.
+  test.setTimeout(180_000);
+  const assets = readdirSync('apps/web/dist/assets');
+  for (let i = 0; i < assets.length; i += 12) {
+    await Promise.all(
+      assets.slice(i, i + 12).map(async (filename) => {
+        const response = await request.get(`/assets/${filename}`);
+        expect(response.ok()).toBe(true);
+        const headers = response.headers();
+        expect(headers['cache-control']).toContain('max-age=31536000');
+        expect(headers['cache-control']).toContain('immutable');
+        expect(headers['content-security-policy']).toContain(
+          "'wasm-unsafe-eval'",
+        );
+        expect(headers['content-security-policy']).not.toContain(
+          "'unsafe-eval'",
+        );
+        expect(headers['x-content-type-options']).toBe('nosniff');
+        expect(headers['cross-origin-embedder-policy']).toBeUndefined();
+        expect(headers['cross-origin-opener-policy']).toBeUndefined();
+        if (filename.endsWith('.wasm'))
+          expect(headers['content-type']).toContain('application/wasm');
+        if (filename.endsWith('.json'))
+          expect(headers['content-type']).toContain('application/json');
+        if (filename.endsWith('.js'))
+          expect(headers['content-type']).toMatch(
+            /(?:application|text)\/javascript/,
+          );
+      }),
+    );
   }
   expect((await request.get('/assets/nonexistent-version.wasm')).status()).toBe(
     404,

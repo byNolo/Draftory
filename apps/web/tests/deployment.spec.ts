@@ -44,7 +44,17 @@ test('new deployment revalidates HTML, retains an active worker, and recovers st
   );
   execFileSync(
     process.execPath,
-    [vite, 'build', '--minify', 'false', '--outDir', next, '--emptyOutDir'],
+    [
+      vite,
+      'build',
+      '--mode',
+      'diagnostics',
+      '--minify',
+      'false',
+      '--outDir',
+      next,
+      '--emptyOutDir',
+    ],
     { cwd: resolve(root, 'apps/web'), stdio: 'pipe' },
   );
   const beforeHtml = await request.get('/').then((response) => response.text());

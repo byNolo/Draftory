@@ -13,11 +13,10 @@ import { loadCatalog } from './draft/catalog';
 import { historicalBatting } from './game/batting';
 
 // Vite emits content-addressed static assets; only visible/selected players load.
-const assets = import.meta.glob<string>('../generated/browser-*/*.json', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-});
+const assets = import.meta.glob<Record<string, string>>(
+  '../generated/players-*.ts',
+  { import: 'default' },
+);
 export type SeasonData = Pick<
   PlayerDataClient,
   'dataset' | 'player' | 'profiles'
@@ -29,7 +28,8 @@ export class BrowserPlayerData implements SeasonData {
   constructor(private readonly year = 2024) {}
 
   private async read(path: string): Promise<unknown> {
-    const url = assets[path];
+    const index = await assets[`../generated/players-${this.year}.ts`]?.();
+    const url = index?.[path];
     if (!url)
       throw new DataError(
         'missingPublication',
@@ -73,7 +73,7 @@ export class BrowserPlayerData implements SeasonData {
       const catalog = await loadCatalog(this.year);
       if (catalog.datasetId !== id)
         throw new DataError('datasetMismatch', 'Unknown historical season.');
-      const root = `../generated/browser-${catalog.year}`;
+      const root = `./browser-${catalog.year}`;
       const manifest = object(await this.read(`${root}/manifest.json`));
       const dataset = parseDataset(manifest.dataset);
       const players = object(manifest.players);

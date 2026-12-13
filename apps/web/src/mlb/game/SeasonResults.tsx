@@ -1,3 +1,4 @@
+import { outcome, type Attempt } from './challenge';
 import SeasonDashboard, { type OpponentLabel } from './SeasonDashboard';
 import { rate, simulatedRates } from './batting';
 import type { SeasonSuccess, BattingLine } from '../../workers/protocol';
@@ -42,7 +43,11 @@ export default function SeasonResults({
   engine,
   draft,
   order,
+  previous,
+  onRedraft,
 }: {
+  previous?: Attempt;
+  onRedraft: () => void;
   result: SeasonSuccess & {
     opponents?: OpponentLabel[];
     errorAvoidance?: boolean;
@@ -52,6 +57,9 @@ export default function SeasonResults({
   order: BattingOrder;
 }) {
   const { summary: s, batting: b } = result;
+  const best = result.dashboard?.games.reduce((a, g) =>
+    g.score[0] - g.score[1] > a.score[0] - a.score[1] ? g : a,
+  );
   const clincher = result.dashboard?.games.find((game) => game.wins === 90);
   const clinchOpponent = result.opponents?.find(
     (team) => team.id === clincher?.opponentId,
@@ -76,9 +84,7 @@ export default function SeasonResults({
         <a href="#next-season">Play again</a>
       </nav>
       <div className="scoreboard" id="season-overview">
-        <p className="eyebrow">
-          90-win challenge · {s.wins >= 90 ? 'Goal reached' : 'Season complete'}
-        </p>
+        <p className="eyebrow">{outcome(s.wins)}</p>
         <h2 tabIndex={-1} data-screen-title>
           {s.wins}
           <span>–</span>
@@ -87,12 +93,23 @@ export default function SeasonResults({
         <p>
           {clincher
             ? `Win 90 came in game ${clincher.gameNumber}${clinchOpponent ? ' against ' + clinchOpponent.name : ''}.`
-            : s.wins >= 90
-              ? 'Your lineup reached the target.'
-              : `${90 - s.wins} more ${s.wins === 89 ? 'win' : 'wins'} needed.`}{' '}
-          {((100 * s.wins) / s.games).toFixed(1)}% wins · simulated{' '}
-          {engine.catalog.year} environment · {s.games} games played
+            : s.wins >= 82
+              ? `${90 - s.wins} more to reach 90.`
+              : `${82 - s.wins} ${s.wins === 81 ? 'win' : 'wins'} short of a winning season.`}{' '}
+          <span className="sr-only">
+            simulated {engine.catalog.year} environment
+          </span>
         </p>
+        {!clincher && best?.won && (
+          <p className="highlight">
+            Biggest win · {best.score[0]}–{best.score[1]} vs.{' '}
+            {
+              result.opponents?.find((t) => t.id === best.opponentId)
+                ?.abbreviation
+            }{' '}
+            in game {best.gameNumber}
+          </p>
+        )}
         <div className="score-metrics">
           <div>
             <strong>{s.runsScored}</strong>
@@ -116,6 +133,34 @@ export default function SeasonResults({
           {rate(simulatedRates(b.totals).slg)}
         </p>
       </div>
+      <div className="rematch">
+        <div>
+          {previous ? (
+            <>
+              <strong>
+                Previous record {previous.wins}–{162 - previous.wins}
+              </strong>
+              <div>
+                Run differential {previous.differential} → {s.runDifferential} ·{' '}
+                {
+                  draft.history.filter(
+                    (p, i) => p.playerId !== previous.picks[i],
+                  ).length
+                }{' '}
+                of 9 picks changed
+              </div>
+            </>
+          ) : (
+            <>
+              <strong>Think you can beat {s.wins} wins?</strong>
+              <div>Try different picks on the same challenge.</div>
+            </>
+          )}
+        </div>
+        <button className="primary" onClick={onRedraft}>
+          Redraft this challenge
+        </button>
+      </div>
       <div className="leaders" aria-label="Team leaders">
         {(['homeRuns', 'hits', 'runsBattedIn'] as const).map((field, i) => {
           const max = Math.max(...rows.map((r) => r.stats[field]));
@@ -135,14 +180,6 @@ export default function SeasonResults({
           );
         })}
       </div>
-      <details className="rules">
-        <summary>Reproduce this season</summary>
-        <p>
-          Season seed: {s.seed} · Engine {s.engineVersion}. Your lineup and seed
-          are saved in this browser when storage is available; simulate again
-          after refreshing to reproduce these results.
-        </p>
-      </details>
       <p className="model-label">
         {result.dashboard?.defenseModelId
           ? 'Experimental error avoidance on'
@@ -150,10 +187,7 @@ export default function SeasonResults({
         · Opponent defense: neutral · Standardized pitching
       </p>
       <h3 id="season-batting">Season batting</h3>
-      <p className="muted">
-        Simulated totals, not historical projections. Players are shown in the
-        batting order used for this season; fielding assignments are unchanged.
-      </p>
+
       <div
         className="batting-scroll"
         role="region"
@@ -166,7 +200,7 @@ export default function SeasonResults({
           </caption>
           <thead>
             <tr>
-              <th scope="col">Batting order / player / position</th>
+              <th scope="col">Player</th>
               {[
                 'PA',
                 'AB',
@@ -225,22 +259,13 @@ export default function SeasonResults({
       <details className="rules">
         <summary>How to read these results</summary>
         <p>
-          AVG = H / AB. SLG = total bases / AB. Simulated OBP = (H + BB + HBP) /
-          (AB + BB + HBP + SF). SH and SF are excluded from AB when modeled;
-          sacrifices require the opt-in sacrifice rules. Intentional walks are
-          already included in BB. Zero denominators display —. Individual games
-          played are not tracked.
+          AVG is batting average, OBP measures how often a hitter reaches base
+          and SLG measures total bases per at-bat. OPS adds OBP and SLG.
         </p>
         <p>
-          This experimental model uses standardized pitching, neutral opponent
-          defense,{' '}
-          {engine.catalog.year === 2024 &&
-            'optional error avoidance for your fielders, '}
-          and a synthetic Draftory schedule. Opponent lineups are representative
-          PA-ranked orders using full-season profiles, not authentic starting
-          lineups. A historical identity may appear on both teams. Known biases
-          include excess hits and double plays and compressed scoring variance.
-          Results are not predictions of real baseball.
+          Fixed lineups play a synthetic schedule. An opponent may share a
+          hitter with you. This model tends to produce extra hits and double
+          plays and less scoring variation than real baseball.
         </p>
       </details>
     </section>

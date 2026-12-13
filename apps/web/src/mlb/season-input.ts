@@ -8,7 +8,7 @@ import {
   type Player,
   type PreparedProfile,
 } from '../lib/api/player-data';
-import { PILOT_ID } from '../generated/pilot-meta';
+import { editions } from './editions';
 
 // Shapes reuse the existing v1 season fixture; no fixture bytes enter this module.
 export type SeasonInput = Omit<typeof fixture, 'profiles' | 'config'> & {
@@ -59,9 +59,7 @@ export async function parsePilot(payload: unknown): Promise<Pilot> {
   const value = object(payload);
   const { id, ...body } = value;
   requireMatch(
-    (id === PILOT_ID ||
-      id ===
-        'pilot:642cc1a42208241eafc0acdee46adb90e2025af44d317b6217c2b09ff17c9946') &&
+    editions.some((e) => e.year === value.year && e.pilotId === id) &&
       id === 'pilot:' + (await hash(body)),
     'Pilot artifact digest mismatch',
   );

@@ -12,6 +12,10 @@
     "npm": ">=10"
   },
   "scripts": {
+    "build:release": "npm run build --workspace @draftory/web -- --outDir ../../target/mlb-public --emptyOutDir && node scripts/audit-release.mjs",
+    "test:release": "playwright test --config apps/web/playwright.release.config.ts",
+    "check:release": "node scripts/audit-release.mjs && wrangler deploy --dry-run --config wrangler.mlb.json --outdir target/mlb-dry-run",
+    "build:diagnostics": "npm run build:diagnostics --workspace @draftory/web",
     "build:pilot": "node scripts/build-pilot.mjs",
     "build:browser-data": "node scripts/build-browser.mjs",
     "test:playable": "playwright test --config apps/web/playwright.playable.config.ts",

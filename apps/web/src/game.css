@@ -1,0 +1,555 @@
+/* Game presentation */
+:root {
+  background: #f7f4e9;
+  color: #123d35;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+.game {
+  max-width: 1370px;
+  padding: 0 clamp(16px, 5vw, 80px);
+}
+.masthead {
+  padding: 20px 0;
+  border-color: #16453830;
+}
+.wordmark {
+  align-items: center;
+}
+.wordmark > span:last-child {
+  font-size: 1.68rem;
+  letter-spacing: -0.065em;
+  margin-left: 8px;
+}
+.league-tag {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.league-tag:before {
+  content: '';
+  height: 8px;
+  width: 8px;
+  background: #cc512b;
+  transform: rotate(45deg);
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 1fr 48%;
+  gap: 3%;
+  align-items: center;
+  padding: clamp(34px, 6vh, 86px) 0 0;
+  min-height: min(74vh, 820px);
+}
+.welcome-copy {
+  padding-block: 24px;
+}
+.ballpark {
+  width: 100%;
+  display: block;
+  align-self: center;
+  border-bottom: 7px solid #153f36;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font:
+    800 0.78rem/1.2 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.kicker:before {
+  content: '';
+  width: 38px;
+  height: 4px;
+  background: #c54925;
+}
+.welcome h1 {
+  font-size: clamp(2.75rem, 5.4vw, 4.94rem);
+  line-height: 1.03;
+  letter-spacing: -0.048em;
+  margin: 24px 0;
+}
+.welcome h1 em,
+.draft-heading h1 em {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  color: #b93e1b;
+}
+.welcome h1 em {
+  font-size: 0.98em;
+}
+.intro {
+  font-size: clamp(1rem, 1.45vw, 1.2rem);
+  max-width: 24em;
+  line-height: 1.55;
+  color: #476057;
+  margin: 0 0 32px;
+}
+.launch,
+.goals,
+.reset-actions,
+.rematch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.launch select,
+.launch button {
+  height: 56px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.launch select {
+  background: #fffcf3;
+  color: inherit;
+  border: 1px solid #96a699;
+  font-size: 1rem;
+  padding: 0 12px;
+}
+.launch button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  gap: 26px;
+}
+.launch button span {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.goals {
+  font-size: 0.84rem;
+  color: #54675c;
+  gap: 6px;
+  margin: 24px 0 0;
+}
+.goals b {
+  color: #123d35;
+}
+.goals b + b {
+  margin-left: 8px;
+  border-left: 1px solid #b4bbab;
+  padding-left: 14px;
+}
+.game footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 24px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  margin-top: 36px;
+}
+.game footer details[open] {
+  max-width: 46rem;
+}
+.game button {
+  border-radius: 8px;
+}
+.primary,
+.pick-button {
+  background: #113e36;
+  color: #fffdf3;
+  border-color: #113e36;
+}
+.primary:hover:enabled,
+.pick-button:hover:enabled {
+  background: #205e4d;
+}
+.feedback:not(.is-busy):not(.warning) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  min-height: 0;
+}
+.draft-heading {
+  margin-top: 26px;
+}
+.draft-heading h1,
+.draft-heading p {
+  margin: 0;
+}
+.draft-heading h1 {
+  margin-top: 6px;
+}
+.progress {
+  margin: 22px 0;
+}
+.offer {
+  border-radius: 12px;
+  border: 1px solid #d3d5c7;
+  box-shadow: 0 4px 0 #233e310a;
+  padding: clamp(13px, 1.5vw, 24px);
+}
+.offer h2 {
+  font-size: clamp(1.16rem, 1.7vw, 1.5rem);
+  min-height: 2.4em;
+  letter-spacing: -0.035em;
+  margin: 16px 0 4px;
+}
+.offer .positions {
+  margin: 0;
+  line-height: 1.35;
+  font-size: 0.82rem;
+}
+.position-tag {
+  background: #143f37;
+  color: #fff8dd;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+.offer details,
+.count-stats,
+.balance {
+  font-size: 0.81rem;
+  margin: 0;
+}
+.offer .balance {
+  margin: auto 0 10px;
+  padding-top: 8px;
+  color: #536459;
+}
+.pick-button {
+  margin: 0;
+  font-size: 0.9rem;
+  padding: 10px;
+}
+.slash dd {
+  font-size: clamp(1rem, 1.48vw, 1.3rem);
+}
+.slash dt {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.roster {
+  margin-top: 0;
+  background: #e8ebdc;
+}
+.roster li {
+  align-items: center;
+}
+.reset-actions {
+  margin-top: 16px;
+}
+.reset-actions button,
+.undo-pick button {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+}
+.undo-pick {
+  margin: 12px 0 0;
+}
+.season-actions button {
+  margin: 6px;
+}
+.completed:has(.season-actions):not(:has(.roster)) {
+  grid-template-columns: 1fr;
+}
+.rematch {
+  justify-content: space-between;
+  margin: 16px 0 24px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: #e5ead9;
+}
+.rematch strong {
+  font-size: 1.15rem;
+}
+.rematch > div > div {
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+.scoreboard {
+  background: linear-gradient(115deg, #123c34, #1c5042);
+  padding: 26px 16px;
+}
+.scoreboard .eyebrow {
+  color: #ffcc8b;
+}
+.scoreboard p {
+  margin: 8px 0;
+}
+.score-metrics {
+  margin: 20px 0;
+}
+@media (max-width: 940px) {
+  .welcome {
+    grid-template-columns: 54% 44%;
+    gap: 2%;
+  }
+  .launch button {
+    gap: 12px;
+    padding: 0 15px;
+  }
+}
+@media (max-width: 760px) {
+  .masthead {
+    padding: 12px 0;
+  }
+  .wordmark > span:last-child {
+    font-size: 1.3rem;
+  }
+  .wordmark svg {
+    width: 30px;
+    height: 34px;
+  }
+  .league-tag {
+    font-size: 0.64rem;
+    gap: 7px;
+  }
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    padding: 26px 0 0;
+    max-width: 510px;
+    margin: auto;
+  }
+  .welcome-copy {
+    padding: 0;
+  }
+  .welcome h1 {
+    font-size: clamp(2.15rem, 10.7vw, 3.55rem);
+    margin: 15px 0;
+  }
+  .kicker {
+    margin: 0;
+    font-size: 0.68rem;
+  }
+  .intro {
+    margin-bottom: 20px;
+    font-size: 1rem;
+  }
+  .goals {
+    margin-top: 16px;
+    font-size: 0.77rem;
+  }
+  .launch {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .launch select,
+  .launch button {
+    height: 50px;
+    font-size: 0.93rem;
+    padding: 0 10px;
+  }
+  .launch button {
+    flex: 1;
+  }
+  .launch button span {
+    font-size: 1rem;
+  }
+  .ballpark {
+    width: 95%;
+    margin: auto;
+  }
+  .game footer {
+    margin-top: 20px;
+  }
+  .game footer p {
+    margin: 0;
+  }
+  .offer h2,
+  .offer .positions {
+    min-height: 0;
+  }
+  .offer h2 {
+    margin-top: 6px;
+  }
+  .offer {
+    padding: 16px;
+  }
+  .progress {
+    margin: 15px 0;
+  }
+  .draft-heading h1 {
+    font-size: clamp(1.65rem, 7.5vw, 2.3rem);
+  }
+  .budget strong {
+    font-size: 2rem;
+  }
+  .budget span {
+    font-size: 0.68rem;
+  }
+  .rematch {
+    padding: 16px;
+  }
+  .rematch button {
+    width: 100%;
+  }
+  .reset-actions {
+    gap: 2px;
+  }
+  .reset-actions button {
+    padding: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .launch button span {
+    display: none;
+  }
+  .launch button {
+    justify-content: center;
+  }
+  .goals {
+    font-size: 0.7rem;
+  }
+}
+
+.game h1 {
+  font-weight: 800;
+}
+.offer-statistics {
+  min-height: 10rem;
+}
+.offer h2 {
+  margin-bottom: 0;
+}
+.offer .positions {
+  min-height: 2.7em;
+}
+.leaders .eyebrow {
+  min-height: 3em;
+}
+.highlight {
+  color: #ffe3a4;
+  font-size: 0.9rem;
+}
+@media (max-width: 640px) {
+  section[aria-label='Player offers'] {
+    display: flex;
+    flex-direction: column;
+  }
+  section[aria-label='Player offers'] > .muted {
+    margin: 0 0 10px;
+  }
+  .offer-actions,
+  .offer-actions.reroll-active {
+    order: -1;
+    position: static;
+    box-shadow: none;
+    margin: 0 0 12px;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .reroll-active .reroll-description {
+    display: none;
+  }
+  .offers {
+    gap: 10px;
+  }
+  .offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 85px;
+    gap: 2px 8px;
+    padding: 14px;
+  }
+  .offer h2 {
+    grid-area: 1/1;
+    align-self: center;
+    margin: 0;
+    font-size: 1.12rem;
+  }
+  .offer .positions {
+    grid-area: 2/1;
+    font-size: 0.73rem;
+    min-height: 0;
+  }
+  .card-top {
+    grid-area: 1/2/3/3;
+    justify-content: end;
+  }
+  .position-tag,
+  .pick-name {
+    display: none;
+  }
+  .price strong {
+    font-size: 1.45rem;
+  }
+  .offer-statistics {
+    grid-area: 3/1/4/3;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 85px;
+    gap: 0 8px;
+    align-items: center;
+  }
+  .slash {
+    grid-area: 1/1;
+    padding: 6px 0;
+    margin: 6px 0;
+    border: 0;
+  }
+  .count-stats {
+    grid-area: 1/2;
+    font-size: 0.69rem;
+  }
+  .count-stats span {
+    display: block;
+    height: 0;
+    overflow: hidden;
+  }
+  .offer details {
+    grid-area: 2/1/3/3;
+  }
+  .offer:not(:has(details[open])) .balance {
+    grid-area: 3/1;
+    align-self: end;
+    margin: 0 0 13px 80px;
+    text-align: center;
+    padding: 0;
+    font-size: 0.7rem;
+  }
+  .offer:not(:has(details[open])) .pick-button {
+    grid-area: 3/2;
+    align-self: end;
+  }
+  .offer summary {
+    width: 78px;
+    font-size: 0.73rem;
+  }
+  .offer:has(details[open]) .balance {
+    margin: 0;
+    align-self: center;
+    padding: 0;
+  }
+  .pick-button {
+    position: relative;
+  }
+}
+
+.opening {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  font-size: 0.88rem;
+}
+@media (max-width: 640px) {
+  .opening {
+    font-size: 0.76rem;
+  }
+  .opening button {
+    width: 100%;
+  }
+}

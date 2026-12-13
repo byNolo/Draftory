@@ -1,3 +1,4 @@
+import { outcome } from '../src/mlb/game/challenge';
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { DraftEngine, type Catalog } from '../src/mlb/draft/engine';
@@ -69,4 +70,13 @@ test('undo preserves earlier picks and restores the offers and budget of the rep
     draft.remainingBudget + draft.history[8].price,
   );
   expect(undone.offers).toEqual(draft.history[8].offers);
+});
+
+test('a winning season starts at 82 and elite starts at 90', () => {
+  expect([81, 82, 89, 90].map(outcome)).toEqual([
+    'Season complete',
+    'Winning season',
+    'Winning season',
+    '90-win challenge complete',
+  ]);
 });

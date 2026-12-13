@@ -1,5 +1,6 @@
-"""Publish the 2025 draft edition with season-specific native valuations and opponents."""
+"""Publish a verified draft edition with season-specific native valuations and opponents."""
 
+import argparse
 import json
 import sys
 from fractions import Fraction
@@ -13,13 +14,17 @@ from .valuation import FIXTURE_SHA, ROOT, load_publication, representative, valu
 
 
 def main():
-    publication = ROOT / "data/processed/d1-2025"
-    assets = ROOT / "data/publications"
-    scratch = ROOT / "data/processed/draft-2025"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--year", type=int, choices=[2016, 2025], default=2025)
+    year = parser.parse_args().year
+    publication = ROOT / f"data/processed/d1-{year}"
+    assets = ROOT / ("data/publications" if year == 2025 else "apps/web/src/generated")
+    assets.mkdir(parents=True, exist_ok=True)
+    scratch = ROOT / f"data/processed/draft-{year}"
     opponents = prepare(
-        ROOT / "data/raw/lahman-2025", publication, assets / "opponents-2025-v1.json", 2025
+        ROOT / "data/raw/lahman-2025", publication, assets / f"opponents-{year}-v1.json", year
     )
-    players, manifest = load_publication(publication, ROOT / "infra/d1/migrations", 2025)
+    players, manifest = load_publication(publication, ROOT / "infra/d1/migrations", year)
     path = ROOT / "crates/baseball-sim/tests/fixtures/season-modern-2024.json"
     if digest(path) != FIXTURE_SHA:
         raise ValueError("Unexpected contextual rules fixture")
@@ -45,7 +50,7 @@ def main():
         "schemaVersion": "1.0.0",
         "engineVersion": "0.4.0",
         "fixtureSha256": FIXTURE_SHA,
-        "year": 2025,
+        "year": year,
         "sourceId": opponents["sourceId"],
         "policyId": opponents["policyId"],
         "leagueContextId": opponents["contextId"],
@@ -59,7 +64,7 @@ def main():
             if p["id"] in {b["profileId"] for b in fixture["opponents"][0]["lineup"]}
         ],
     }
-    write_catalog(assets / "mlb-pilot-2025-v1.json", {"id": identity(pilot, "pilot"), **pilot})
+    write_catalog(assets / f"mlb-pilot-{year}-v1.json", {"id": identity(pilot, "pilot"), **pilot})
     runner = (
         ROOT
         / "target/release/examples"
@@ -73,7 +78,7 @@ def main():
     body = elite_body(
         {
             "datasetId": manifest["datasetId"],
-            "year": 2025,
+            "year": year,
             "sourceId": pilot["sourceId"],
             "profilePolicyId": pilot["policyId"],
             "contextId": pilot["leagueContextId"],
@@ -95,11 +100,11 @@ def main():
         values,
     )
     body["attribution"] = (
-        "SABR Lahman (CC BY-SA 3.0); provisional prices based on paired 2025 simulations. "
+        f"SABR Lahman (CC BY-SA 3.0); provisional prices based on paired {year} simulations. "
         "See docs/DATA_ATTRIBUTION.md."
     )
     write_catalog(
-        assets / "mlb-draft-2025-v2.json", {"id": identity(body, "draft-catalog"), **body}
+        assets / f"mlb-draft-{year}-v2.json", {"id": identity(body, "draft-catalog"), **body}
     )
 
 

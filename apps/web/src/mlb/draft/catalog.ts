@@ -1,3 +1,5 @@
+import { edition } from '../editions';
+import url2016 from '../../generated/mlb-draft-2016-v2.json?url';
 import url from '../../../../../data/publications/mlb-draft-2024-v2.json?url';
 import url2025 from '../../../../../data/publications/mlb-draft-2025-v2.json?url';
 import { hash } from '../season-input';
@@ -22,13 +24,13 @@ export async function parseCatalog(
   const c = value as Catalog;
   const { id, ...body } = c;
   if (
-    id !==
-      (year === 2025
-        ? 'draft-catalog:d98827374e6a640f05d037efda6c8b5614aacbbf526f3deb4f5d605ff3e75191'
-        : CATALOG_ID) ||
+    id !== edition(year).catalogId ||
     id !== 'draft-catalog:' + (await hash(body)) ||
     c.schemaVersion !== '2.0.0' ||
     c.year !== year ||
+    c.datasetId !== edition(year).datasetId ||
+    c.sourceId !== edition(year).sourceId ||
+    c.contextId !== edition(year).contextId ||
     c.pricingPolicy !== 'm8c2-elite-1-30-smoothed-v1' ||
     c.defaultBudget !== PLAYTEST_BUDGET ||
     c.eligibilityPolicy !== 'observed-10-universal-dh-v1'
@@ -46,7 +48,9 @@ export async function parseCatalog(
   return engine.catalog;
 }
 export async function loadCatalog(year = 2024): Promise<Catalog> {
-  const response = await fetch(year === 2025 ? url2025 : url);
+  const response = await fetch(
+    year === 2016 ? url2016 : year === 2025 ? url2025 : url,
+  );
   if (!response.ok)
     throw new DraftError(`Offer catalog unavailable (${response.status})`);
   return parseCatalog(await response.json(), year);

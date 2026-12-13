@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0.0",
+  "editions": [
+    {
+      "year": 2025,
+      "catalogId": "draft-catalog:d98827374e6a640f05d037efda6c8b5614aacbbf526f3deb4f5d605ff3e75191",
+      "pilotId": "pilot:642cc1a42208241eafc0acdee46adb90e2025af44d317b6217c2b09ff17c9946",
+      "opponentId": "opponents:75ce3d2b6216f155c1f7dcb88abca99fbb68dfa19bbc4446bea0d800907a6b26",
+      "datasetId": "dataset:b1fd0a22eea16957fc00acc6eba497d5b51ae0b1298d7a61b053c003d14be6be",
+      "sourceId": "source:fa2fe5339e68fda5862649f14cdacfb92c1e7e0693be6ecb35b5a61ce6a7ac9d",
+      "contextId": "context:d518eb03b78388c4c3f8d4d20bfb37d7bdcf556e11c99fe474c2fdd558af4f0e",
+      "engineVersion": "0.4.0",
+      "defense": false
+    },
+    {
+      "year": 2024,
+      "catalogId": "draft-catalog:cbfacb05ccb10ad266e115074e56193a74e529355ce7ed2706b04aefef9e724c",
+      "pilotId": "pilot:0ff787c4ee807cd681cc296a5429f254cdabfc057ee40433f32789c92121d848",
+      "opponentId": "opponents:29182146a03008ee33def9b5474956da826163debf4c1b2b97baab43a9c12ce8",
+      "datasetId": "dataset:1fba260824fe05abec3c5950cd184caa0d314b41f1253bc782f97b678bb28add",
+      "sourceId": "source:fa2fe5339e68fda5862649f14cdacfb92c1e7e0693be6ecb35b5a61ce6a7ac9d",
+      "contextId": "context:37967c8929f1d6369202a1d3f9635f81381fe4ce15ce0e9dab71ac24b3c19174",
+      "engineVersion": "0.4.0",
+      "defense": true
+    },
+    {
+      "year": 2016,
+      "catalogId": "draft-catalog:edf89cfceb0dfa9a0ef0bc228af5557e546ac37e962f12435c3d25e153235fc0",
+      "pilotId": "pilot:02147cf872ba2303090d3ad2b4f61ee3b65ad3a5fbb100ee3128ea637d1fab8b",
+      "opponentId": "opponents:77d6c1c23f0f941057c9ebb5493a998f68ee8fdeec62558e72cfc85b25471ffe",
+      "datasetId": "dataset:1d7fc5188c185cb221554907ff0c2d6eefcb59b90d726d0c69b2cb36451cc8e7",
+      "sourceId": "source:fa2fe5339e68fda5862649f14cdacfb92c1e7e0693be6ecb35b5a61ce6a7ac9d",
+      "contextId": "context:5cc14752a0179907d31d5a60905e7521ad727bb86721dd93a22bfb6d6420f462",
+      "engineVersion": "0.4.0",
+      "defense": false
+    }
+  ]
+}

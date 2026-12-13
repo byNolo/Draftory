@@ -53,10 +53,7 @@ export function OfferCards({
   const available = engine.canReroll(draft);
   return (
     <>
-      <p className="muted">
-        {engine.catalog.year} historical batting · Prices are fictional draft
-        credits
-      </p>
+      <p className="muted">{engine.catalog.year} historical batting</p>
       <div className="offers">
         {draft.offers.map((id) => {
           const p = engine.player(id),
@@ -73,7 +70,7 @@ export function OfferCards({
                 </div>
               </div>
               <h2>{p.name}</h2>
-              <p className="positions">Eligible: {p.positions.join(' · ')}</p>
+              <p className="positions">{s?.teams.join(' / ')}</p>
               <div className="offer-statistics">
                 {s ? (
                   <>
@@ -96,21 +93,19 @@ export function OfferCards({
                       <b>{s.pa ?? '—'}</b> historical PA
                     </p>
                     <details>
-                      <summary>Historical details</summary>
+                      <summary>Stat guide</summary>
                       <p>
-                        Historical PA is the sample behind this profile. Every
-                        selected hitter currently plays a full simulated season;
-                        historical PA is not an availability limit.
+                        AVG · Batting average
+                        <br />
+                        OBP · On-base percentage
+                        <br />
+                        SLG · Bases per at-bat
+                        <br />
+                        PA · Plate appearances
                       </p>
                       <p>
-                        {s.teams.join(' / ')} · {engine.catalog.year}. All
-                        batting stints combined once. OBP includes sacrifice
-                        flies in its denominator. Unknown statistics display —.
-                      </p>
-                      <p>
-                        After this pick: {draft.remainingBudget - p.price}{' '}
-                        credits for {8 - draft.history.length} remaining
-                        positions.
+                        All team stints combined. Every hitter plays the full
+                        season.
                       </p>
                     </details>
                   </>
@@ -118,12 +113,18 @@ export function OfferCards({
                   <p className="card-loading">Loading historical statistics…</p>
                 )}
               </div>
+              <p className="balance">
+                {draft.remainingBudget - p.price} left ·{' '}
+                {8 - draft.history.length} open
+              </p>
               <button
                 className="pick-button"
+                aria-label={`Draft ${p.name}`}
                 disabled={busy || !s}
                 onClick={() => onPick(id)}
               >
-                Draft {p.name}
+                <span>Draft</span>
+                <span className="pick-name"> {p.name}</span>
               </button>
             </article>
           );
@@ -174,10 +175,6 @@ export function OfferCards({
           <span className="reroll-count">{remaining} left</span>
         </button>
       </div>
-      <p className="muted offer-note">
-        Every offered player leaves enough credits to complete your lineup.
-        Three free rerolls per draft.
-      </p>
     </>
   );
 }

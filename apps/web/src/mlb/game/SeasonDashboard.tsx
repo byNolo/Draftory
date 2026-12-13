@@ -139,8 +139,8 @@ export default function SeasonDashboard({
       >
         <h3 id="schedule-title">Game results</h3>
         <p className="muted">
-          Synthetic Draftory schedule · representative {year} lineups · 18 games
-          per opponent, nine home and nine away. No real calendar dates.
+          Nine representative {year} lineups · 18 games each, split evenly home
+          and away.
         </p>
         <div className="schedule-filters">
           <label>
@@ -333,11 +333,7 @@ export default function SeasonDashboard({
                 </tbody>
               </table>
             </div>
-            <p className="muted">
-              Scores and counters are simulated. — means an unplayed
-              half-inning. Game seed: {game.seed}. Full play-by-play is not
-              loaded.
-            </p>
+            <p className="muted">A dash marks an unplayed half-inning.</p>
           </section>
         )}
       </section>

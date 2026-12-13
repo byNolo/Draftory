@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node ../../scripts/build-pilot.mjs && node ../../scripts/build-browser.mjs && vite --host 127.0.0.1",
     "build": "node ../../scripts/build-pilot.mjs && node ../../scripts/build-browser.mjs && tsc --noEmit && vite build",
+    "build:diagnostics": "npm run build -- --mode diagnostics",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 127.0.0.1"
   },

@@ -175,6 +175,7 @@ async function setup(page: Page) {
     exact: true,
   });
   if (await choose.count()) await choose.click();
+  await page.getByLabel('MLB season').selectOption('2024');
   await page.getByText('Replay a draft seed', { exact: true }).click();
   await page.getByLabel('Draft seed', { exact: true }).fill('20261027');
   await page.getByRole('button', { name: 'Start your draft' }).click();
@@ -222,7 +223,7 @@ test('redrafting the challenge restores the offers, budget and season seed', asy
   await setup(page);
   await finish(page);
   await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
-  await expect(page.getByText(/90-win challenge/)).toBeVisible();
+  await expect(page.locator('.scoreboard h2')).toBeVisible();
   await page.getByRole('button', { name: 'Redraft this challenge' }).click();
   await expect(page.getByTestId('game-budget')).toHaveText(
     String(engine.config.budget),
@@ -295,6 +296,7 @@ test('current game rejects legacy or modified catalog versions and budgets', asy
       route.fulfill({ json: payload }),
     );
     await page.goto('/');
+    await page.getByLabel('MLB season').selectOption('2024');
     await page.getByRole('button', { name: 'Start your draft' }).click();
     await expect(page.getByRole('alert')).toContainText('digest/version');
     await expect(page.getByLabel('Player offers')).toHaveCount(0);

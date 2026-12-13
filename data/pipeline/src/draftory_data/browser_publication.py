@@ -15,7 +15,8 @@ from .source import canonical_bytes
 
 
 def export_browser(root: Path, year: int) -> dict:
-    catalog = json.loads((root / f"data/publications/mlb-draft-{year}-v2.json").read_bytes())
+    assets = root / ("apps/web/src/generated" if year == 2016 else "data/publications")
+    catalog = json.loads((assets / f"mlb-draft-{year}-v2.json").read_bytes())
     sql = (root / f"data/processed/d1-{year}/import.sql").read_bytes()
     if hashlib.sha256(sql).hexdigest() != catalog["sourceSqlSha256"]:
         raise ValueError("Publication SQL differs from pinned draft catalog")
@@ -91,7 +92,7 @@ def export_browser(root: Path, year: int) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--year", type=int, choices=[2024, 2025], required=True)
+    parser.add_argument("--year", type=int, choices=[2016, 2024, 2025], required=True)
     args = parser.parse_args()
     result = export_browser(args.root, args.year)
     print(f"Exported {len(result['players'])} verified {args.year} browser profiles")

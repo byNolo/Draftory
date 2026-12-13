@@ -938,7 +938,7 @@ summary {
 
 /* Reserve the stat block while requests settle so selection controls stay put. */
 .offer-statistics {
-  min-height: 14rem;
+  min-height: 10rem;
 }
 
 .dashboard-nav {

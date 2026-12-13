@@ -43,17 +43,24 @@ test('single origin routes API to real D1 and serves production assets with stri
       "worker-src 'self'",
     );
   }
-  for (const file of readdirSync('apps/web/dist/assets')) {
-    const asset = await request.get(`/assets/${file}`);
-    expect(asset.status()).toBe(200);
-    expect(asset.headers()['cache-control']).toContain('immutable');
-    expect(asset.headers()['content-security-policy']).toContain(
-      "'wasm-unsafe-eval'",
+  // Thousands of immutable player files now share the asset delivery path.
+  test.setTimeout(180_000);
+  const assets = readdirSync('apps/web/dist/assets');
+  for (let i = 0; i < assets.length; i += 12) {
+    await Promise.all(
+      assets.slice(i, i + 12).map(async (file) => {
+        const asset = await request.get(`/assets/${file}`);
+        expect(asset.status()).toBe(200);
+        expect(asset.headers()['cache-control']).toContain('immutable');
+        expect(asset.headers()['content-security-policy']).toContain(
+          "'wasm-unsafe-eval'",
+        );
+        if (file.endsWith('.wasm'))
+          expect(asset.headers()['content-type']).toContain('application/wasm');
+        if (file.endsWith('.js'))
+          expect(asset.headers()['content-type']).toMatch(/javascript/);
+      }),
     );
-    if (file.endsWith('.wasm'))
-      expect(asset.headers()['content-type']).toContain('application/wasm');
-    if (file.endsWith('.js'))
-      expect(asset.headers()['content-type']).toMatch(/javascript/);
   }
   for (const path of [
     '/assets/stale-worker.js',

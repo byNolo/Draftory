@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   worker: { format: 'es' },
   build: {
@@ -11,9 +11,13 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         game: fileURLToPath(new URL('./index.html', import.meta.url)),
-        diagnostics: fileURLToPath(
-          new URL('./dev/index.html', import.meta.url),
-        ),
+        ...(mode === 'diagnostics'
+          ? {
+              diagnostics: fileURLToPath(
+                new URL('./dev/index.html', import.meta.url),
+              ),
+            }
+          : {}),
       },
     },
   },
@@ -27,4 +31,4 @@ export default defineConfig({
       '/api': process.env.DRAFTORY_API_TARGET ?? 'http://127.0.0.1:8787',
     },
   },
-});
+}));

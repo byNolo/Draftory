@@ -1,3 +1,4 @@
+import { editions } from '../editions';
 import { DraftEngine, type DraftState } from '../draft/engine';
 import {
   validateBattingOrder,
@@ -30,7 +31,7 @@ export function parseSave(raw: string): SavedGame {
   if (
     !s ||
     s.schemaVersion !== '1.0.0' ||
-    ![2024, 2025].includes(s.year) ||
+    !editions.some((e) => e.year === s.year) ||
     typeof s.catalogId !== 'string' ||
     !isSeasonSeed(s.seed) ||
     BigInt(s.seed) > 4294967295n ||
@@ -44,7 +45,7 @@ export function parseSave(raw: string): SavedGame {
     !Array.isArray(s.battingOrder) ||
     s.battingOrder.length > 9 ||
     typeof s.defenseEnabled !== 'boolean' ||
-    (s.year !== 2024 && s.defenseEnabled)
+    (s.defenseEnabled && !editions.some((e) => e.year === s.year && e.defense))
   )
     throw new Error('This saved game is incompatible.');
   return s;

@@ -44,20 +44,15 @@ export default function BattingOrderEditor({
     <section className="batting-editor" aria-labelledby="batting-order-title">
       <div className="batting-heading">
         <div>
-          <p className="eyebrow">Build your lineup</p>
           <h2 id="batting-order-title">Batting order</h2>
         </div>
         <span className="batting-season">
           {engine.catalog.year} historical stats
         </span>
       </div>
-      <p className="batting-insight">
-        Compare on-base ability and power as you arrange your nine hitters.
-      </p>
       <p id="batting-order-help" className="muted">
-        Drag a handle or use Move up and Move down. A focused handle also
-        accepts Arrow Up/Down. Fielding positions stay assigned.
-      </p>
+        Drag or use the arrows to reorder hitters.
+      </p>{' '}
       <ol ref={list} aria-label="Batting order" className="batting-order">
         {order.map((id, i) => {
           const player = engine.player(id);

@@ -58,16 +58,6 @@ button:disabled {
     animation: none;
   }
 }
-.undo-pick {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-top: 1rem;
-}
-.undo-pick p {
-  flex: 1 1 15rem;
-}
 :focus-visible {
   outline: 3px solid #bf522c;
   outline-offset: 4px;
@@ -391,9 +381,6 @@ summary {
 .rules button,
 .rules a {
   margin-right: 1rem;
-}
-.new-draft {
-  margin: 1.5rem 0 0.5rem;
 }
 .season-actions {
   padding: 1rem 0;
@@ -738,17 +725,9 @@ summary {
   border-radius: 6px;
 }
 .batting-stat-help {
-  margin: 1rem 0;
-  font-size: 0.8rem;
-  color: #566459;
-}
-.batting-stat-help summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: 0.82rem;
+  color: #40594e;
+  line-height: 1.55;
 }
 .batting-controls {
   display: flex;

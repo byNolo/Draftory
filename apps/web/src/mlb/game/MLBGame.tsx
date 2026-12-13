@@ -794,9 +794,14 @@ export default function MLBGame() {
                   {!complete && field}
                 </div>
               )}
-              {!result && draft.history.length > 0 && (
-                <div className="undo-pick">
+              <div
+                className="draft-actions"
+                role="group"
+                aria-label="Draft actions"
+              >
+                {!result && draft.history.length > 0 && (
                   <button
+                    className="undo-pick"
                     disabled={busy}
                     onClick={() => {
                       setDraft(undoPick(engine, draft));
@@ -807,17 +812,21 @@ export default function MLBGame() {
                       );
                     }}
                   >
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M9 5 3 11l6 6M3 11h11a7 7 0 0 1 7 7" />
+                    </svg>
                     Undo last pick
                   </button>
-                </div>
-              )}
-              <div className="reset-actions">
+                )}
                 <button
-                  className="secondary new-draft"
+                  aria-label="Start a new draft"
                   disabled={busy}
                   onClick={() => void start(differentSeed(draft.seed))}
                 >
-                  Start a new draft
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  New draft
                 </button>
                 <button
                   disabled={busy}
@@ -831,7 +840,11 @@ export default function MLBGame() {
                     setSeed(randomSeed());
                   }}
                 >
-                  Choose another season
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="16" rx="3" />
+                    <path d="M7 3v4m10-4v4M3 10h18" />
+                  </svg>
+                  Change season
                 </button>
               </div>
             </>

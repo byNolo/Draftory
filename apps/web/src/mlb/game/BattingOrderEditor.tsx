@@ -176,36 +176,46 @@ export default function BattingOrderEditor({
           );
         })}
       </ol>
-      <details className="batting-stat-help">
-        <summary>About these stats</summary>
-        <p>
-          AVG: batting average · OBP: on-base percentage · SLG: slugging
-          percentage · OPS: OBP + SLG · HR: home runs · SB: stolen bases · SB%:
-          stolen bases ÷ (stolen bases + caught stealing) · PA: plate
-          appearances.
-        </p>
-        <p>
-          All historical batting stints are combined. PA shows the sample size,
-          not a limit on simulated playing time. Unknown stats display —. These
-          are historical records; simulated results will vary.
-        </p>
-        <p>
-          SB% displays — when there are no attempts or counts are unknown. Steal
-          attempts are not currently modeled in the simulator.
-        </p>
-      </details>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() =>
-          onChange(
-            defaultBattingOrder(draft),
-            'Batting order reset to the default position order.',
-          )
-        }
-      >
-        Reset batting order
-      </button>
+      <div className="order-tools">
+        <details className="batting-stat-help">
+          <summary>
+            Stat guide{' '}
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <p>
+            AVG: batting average · OBP: on-base percentage · SLG: slugging
+            percentage · OPS: OBP + SLG · HR: home runs · SB: stolen bases ·
+            SB%: stolen bases ÷ (stolen bases + caught stealing) · PA: plate
+            appearances.
+          </p>
+          <p>
+            All historical batting stints are combined. PA shows the sample
+            size, not a limit on simulated playing time. Unknown stats display
+            —. These are historical records; simulated results will vary.
+          </p>
+          <p>
+            SB% displays — when there are no attempts or counts are unknown.
+            Steal attempts are not currently modeled in the simulator.
+          </p>
+        </details>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() =>
+            onChange(
+              defaultBattingOrder(draft),
+              'Batting order reset to the default position order.',
+            )
+          }
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 4v6h6M4 10a8 8 0 1 1 .5 6" />
+          </svg>
+          Reset batting order
+        </button>
+      </div>
     </section>
   );
 }

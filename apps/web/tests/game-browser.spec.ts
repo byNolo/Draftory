@@ -171,7 +171,7 @@ async function setup(page: Page) {
   await page.goto('/?playtest=1');
   await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
   const choose = page.getByRole('button', {
-    name: 'Choose another season',
+    name: 'Change season',
     exact: true,
   });
   if (await choose.count()) await choose.click();
@@ -890,7 +890,7 @@ test('2025 hitters draft and simulate a full season against 2025 opponents', asy
       .locator('tbody tr'),
   ).toHaveCount(162);
   await expect(page.getByText(/representative 2025 lineups/)).toBeVisible();
-  await page.getByRole('button', { name: 'Choose another season' }).click();
+  await page.getByRole('button', { name: 'Change season' }).click();
   await page.getByLabel('MLB season').selectOption('2024');
   await page.getByRole('button', { name: 'Start your draft' }).click();
   await expect(page.getByText(/2024 historical batting/)).toBeVisible();

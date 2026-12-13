@@ -94,7 +94,6 @@
 }
 .launch,
 .goals,
-.reset-actions,
 .rematch {
   display: flex;
   align-items: center;
@@ -233,19 +232,79 @@
   font-weight: 700;
   letter-spacing: 0.08em;
 }
-.reset-actions {
+.draft-actions,
+.order-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.draft-actions {
   margin-top: 16px;
+  justify-content: flex-end;
 }
-.reset-actions button,
-.undo-pick button {
-  margin: 0;
-  background: transparent;
-  border: 0;
-  padding: 8px 12px;
+.draft-actions button,
+.order-tools button,
+.order-tools summary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
   font-size: 0.86rem;
+  font-weight: 650;
+  color: #214d42;
 }
-.undo-pick {
-  margin: 12px 0 0;
+.draft-actions .undo-pick {
+  margin-right: auto;
+  background: #e5ebdf;
+  border-color: transparent;
+}
+.draft-actions svg,
+.order-tools svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.batting-editor .batting-order {
+  margin-bottom: 6px;
+}
+.order-tools {
+  position: relative;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.order-tools button,
+.order-tools summary {
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.order-tools summary::-webkit-details-marker {
+  display: none;
+}
+.order-tools details[open] svg {
+  transform: rotate(180deg);
+}
+.order-tools details[open] + button {
+  position: absolute;
+  right: 0;
+}
+.order-tools p {
+  margin: 4px 10px 12px;
+  max-width: 76ch;
+}
+.order-tools summary:hover,
+.order-tools button:hover:enabled,
+.draft-actions .undo-pick:hover:enabled {
+  background: #d9e3d4;
 }
 .season-actions button {
   margin: 6px;
@@ -387,11 +446,21 @@
   .rematch button {
     width: 100%;
   }
-  .reset-actions {
-    gap: 2px;
+  .draft-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
   }
-  .reset-actions button {
-    padding: 6px;
+  .draft-actions .undo-pick {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .draft-actions button,
+  .order-tools button,
+  .order-tools summary {
+    padding-inline: 4px;
+    gap: 4px;
+    font-size: 0.8rem;
   }
 }
 @media (max-width: 360px) {
@@ -789,7 +858,7 @@
   grid-row: 1;
   margin: 0;
   min-width: 0;
-  padding: 14px;
+  padding: 14px 14px 6px;
 }
 @media (min-width: 1101px) {
   .lineup-board .batting-order li {

@@ -1,5 +1,7 @@
 # First playable MLB game · M7C
 
+> For the current public game, use the [MLB beta guide](MLB_BETA.md). The historical workflow below uses the separate local diagnostics build. Run `npm run build:diagnostics` before its browser checks.
+
 M8C.5: the playable game now uses nine verified representative opponents and a
 compact season dashboard. The single-opponent descriptions below retain the
 legacy pilot/history. See [current selection, contracts and gameplay](SEASON_DASHBOARD.md).

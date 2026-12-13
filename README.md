@@ -1,15 +1,8 @@
 # Draftory
 
-M9B.2 adds opt-in [sacrifice accounting](docs/SACRIFICE_ACCOUNTING.md), full-PA
-preparation and supported joint SH/SF outcomes. See the
-[source/calibration report](data/validation/sacrifice-accounting-v1.md).
-Default gameplay and existing publications remain unchanged.
+[Build and play the MLB beta](docs/MLB_BETA.md) · [Release plan](docs/MLB_RELEASE_PLAN.md)
 
-Draftory is an expandable sports drafting and simulation platform. The first
-playable game drafts nine real 2024 MLB hitters within 65 fictional credits and
-simulates a 162-game season in a Rust/WASM Web Worker. Review your record and
-individual batting totals, replay a season or start another draft. Prices and
-the simulation remain experimental; results are not real-world predictions.
+Draft nine real hitters from 2025, 2024 or 2016 for 65 credits, set the batting order and simulate 162 games. A winning season takes 82 wins. Reach 90 for the elite challenge. Redraft the same challenge to compare your previous record, run differential and changed picks. Prices and simulated results are experimental.
 
 Normal gameplay now loads verified static player shards and runs without a backend.
 Draft picks, rerolls, batting order and the season seed resume after a refresh;
@@ -61,8 +54,7 @@ of all host services. WASM runs through a thin adapter in a dedicated browser We
   (uv can download it automatically).
 
 No Cloudflare account, cloud resources or paid services are required. The
-playable build needs the verified 2024 and 2025 publication SQL files; diagnostic
-fixture runs and ordinary CI do not need the raw historical datasets. Lockfiles pin dependencies; use the commands below
+playable build needs verified 2016, 2024 and 2025 publication SQL files and the native calibrate example. CI prepares these from pinned sources. Lockfiles pin dependencies; use the commands below
 from the repository root unless another directory is shown.
 
 ## JavaScript and local API
@@ -71,14 +63,14 @@ from the repository root unless another directory is shown.
 npm ci
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.105 --locked --root target/wasm-tools
+cargo build --locked --release --examples
 npm run build:wasm
 npm run types:api
 npm run build:pilot
 npm run dev:web
 ```
 
-Open the Vite URL printed in the terminal for the game. First export both verified
-seasons following [the game guide](docs/MLB_GAME.md); no D1 import or API server is
+Open the Vite URL printed in the terminal for the game. First prepare all three editions following [the beta guide](docs/MLB_BETA.md). No D1 import or API server is
 needed. The dev/build commands generate ignored static assets from those exports.
 Open `/dev` for the diagnostic harness. Rebuild WASM after Rust adapter/core changes.
 See [browser integration](docs/BROWSER_WASM.md) for parity tests and instrumentation.
@@ -164,7 +156,7 @@ parity against native release output, including complete event traces:
 ```sh
 cargo build --locked --release --examples
 npm run build:wasm
-npm run build
+npm run build:diagnostics
 npx playwright install chromium firefox webkit
 npm run test:browser
 npm run bench:browser
@@ -211,8 +203,7 @@ M7B added a randomized MLB draft playtest below the existing harnesses. M8C.2
 now uses 65 credits and provisional elite pricing; see the
 [pricing/PA report](data/validation/pricing-pa-v1.md). The draft retains
 nine positions and up to three safe choices per round. Drafting loads a compact
-static catalog; simulating the finished roster requires the compatible local
-player-data API/import. See [draft setup and replay](docs/MLB_DRAFT.md) and
+static catalog; the current beta loads static profiles for simulation. See [draft setup and replay](docs/MLB_DRAFT.md) and
 [playtest results](data/validation/draft-engine-v1.md). Rules and prices remain
 versioned experiments, without accounts or server sessions.
 

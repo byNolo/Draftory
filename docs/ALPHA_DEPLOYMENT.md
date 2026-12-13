@@ -1,5 +1,7 @@
 # Cloudflare alpha preparation · M8A
 
+> For the current public game, use the [MLB beta guide](MLB_BETA.md). The historical workflow below uses the separate local diagnostics build. Run `npm run build:diagnostics` before its browser checks.
+
 **Preparation only. No account, database, Access policy or live deployment has been
 created or changed. Every cloud mutation below requires explicit approval first.**
 Account IDs, database IDs, membership, plan and target ownership remain unverified.

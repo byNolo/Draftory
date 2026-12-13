@@ -1,0 +1,51 @@
+# MLB beta
+
+The release is a static React game. Python verifies historical publications offline. Rust runs 162 games in a browser worker. No Cloudflare database, login, telemetry or simulation service is needed. The [scope and human playtest](MLB_RELEASE_PLAN.md) and [data credits](DATA_ATTRIBUTION.md) apply.
+
+## Build a fresh checkout
+
+Install the [prerequisites](../README.md#prerequisites), including the pinned wasm-bindgen CLI. Run these commands from the root with Node 22.13+ or 24 and Python 3.12 via uv.
+
+```sh
+npm ci
+cargo build --locked --release --examples
+npm run build:wasm
+cd data/pipeline
+uv sync --locked
+uv run draftory-data fetch --source-dir ../raw/lahman-2025
+uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2016 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2016 --migrations-dir ../../infra/d1/migrations
+uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2024 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2024 --migrations-dir ../../infra/d1/migrations
+uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2025 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2025 --migrations-dir ../../infra/d1/migrations
+cd ../..
+npx playwright install chromium webkit
+npm run build:release
+npm run check:release
+npm run test:release
+```
+
+The SQL files are offline inputs only. Building produces the ignored 2016 catalog, pilot and opponents using eight paired repetitions per hitter with the existing native valuation tool. This can take several minutes. To regenerate explicitly, run `uv run python -m draftory_data.edition_2025 --year 2016` in `data/pipeline`. The existing 2024 and 2025 publications retain their IDs. [Edition index](../contracts/mlb-editions-v1.json) order determines the default. Changes to catalog, engine, opponents or rules invalidate old comparisons. Use a clean build directory for release candidates.
+
+## Review and release
+
+- Preview the tested folder with `npx wrangler dev --local --config wrangler.mlb.json --port 4329`. Test each year, the saved lineup after reload, rematch, fresh randomness and a stale tab. Verify a phone can finish without coaching. Check the controls with keyboard and screen reader. Record five testers' time, first draft, replay choice and blockers using the release plan's thresholds.
+- The deployable directory is `target/mlb-public`. It uses HTTPS in production, a restrictive CSP, HTML revalidation and immutable hashed assets. The beta keeps `noindex`. That header provides no access control. Confirm the target, the release audience, data terms and the approved feedback channel before launch. Save the previous artifact and Cloudflare version ID.
+- With publication approval, deploy the tested directory using `npx wrangler deploy --config wrangler.mlb.json`. Set `DRAFTORY_MLB_PREVIEW` to the returned HTTPS origin without a trailing slash and run `npm run test:release` again. This exercises all three editions, saves, WASM loading and strict 404s. Clear the variable to resume local testing. If gameplay breaks, use `npx wrangler rollback <previous-version-id> --config wrangler.mlb.json` and smoke test again. Withdraw a first deployment with no good predecessor.
+- The separate `npm run build:diagnostics` produces the internal harness in `apps/web/dist` for `test:playable`, `test:browser`, integration and the old D1 alpha checks. Never upload that directory for the beta.
+
+## Balance check
+
+Run `node --experimental-strip-types scripts/check-balance.mjs` after the release build. An optional year argument selects one edition. Each row uses 100 draft seeds, 10 matched season seeds per draft, standard defense and the default order. The script also replays each draft and its first season and validates positions through the draft engine, distinct hitters, budget and game totals.
+
+| Year | Highest OPS mean wins |   82+ |   90+ | Highest price mean wins | First offered mean wins |
+| ---- | --------------------: | ----: | ----: | ----------------------: | ----------------------: |
+| 2025 |                 81.89 | 54.0% | 14.3% |                   80.84 |                   72.51 |
+| 2024 |                 78.88 | 33.4% |  4.8% |                   78.45 |                   71.30 |
+| 2016 |                 74.59 | 13.5% |  1.3% |                   73.23 |                   72.19 |
+
+The other two strategies choose the cheapest card or use all available rerolls early and then take the highest OPS. All 1,500 drafts and 15,000 scored seasons completed. These are scripted strategies. Keep 65 credits until human playtests tell us whether price alone drives decisions. The 2016 edition uses modern rules including universal DH.
+
+## Why 2026 is held back
+
+[SABR](https://sabr.org/lahman-database/) lists seasons through 2025. A December 2026 feasibility check used [Retrosheet parsed plays](https://www.retrosheet.org/downloads/plays.html) for regular-season games. On matching 2025 player/team keys, AB, H, HR, BB and SO agreed. There were 29 unmatched Angels team keys using ANA. Comparing distinct fielding games by player and position to Appearances found 19 count differences, none changing the ten-game threshold. Among 2026 batters with a plate appearance, 107 Retrosheet IDs lacked a matching entry in the pinned People file. Full stint and batting-count reconciliation is outstanding. Preserve missing data and use a separately verified source version before expanding the current 2000–2025 policy.
+
+The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at [www.retrosheet.org](https://www.retrosheet.org/).

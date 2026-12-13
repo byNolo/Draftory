@@ -10,9 +10,25 @@ async function play(page: Page, alternate = false) {
   }
   await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
   if (!alternate) {
-    await expect(page.getByText('Game 54 / 162')).toBeVisible({
-      timeout: 15000,
-    });
+    const reveal = page.locator('.reveal');
+    await expect(reveal).toBeVisible({ timeout: 15000 });
+    const snapshot = () =>
+      reveal.evaluate((el) => ({
+        games: Number(
+          el.querySelector('.reveal-top span')!.textContent!.split(' ')[1],
+        ),
+        record: Array.from(el.querySelectorAll('h1 b'), (node) =>
+          Number(node.textContent),
+        ).reduce((a, b) => a + b, 0),
+        width: Number(el.querySelector('clipPath rect')!.getAttribute('width')),
+      }));
+    const first = await snapshot();
+    await expect
+      .poll(async () => (await snapshot()).games)
+      .toBeGreaterThan(first.games);
+    const next = await snapshot();
+    expect(next.record).toBe(next.games);
+    expect(next.width).toBeGreaterThan(first.width);
     await page.getByRole('button', { name: /Skip to results/ }).click();
   }
   await expect(page.locator('.scoreboard h2')).toBeVisible({ timeout: 15000 });
@@ -181,7 +197,8 @@ test('assign a second catcher at DH, swap, refresh and keep batting order', asyn
   await expect(at('C')).toHaveAttribute('title', name);
   expect(await names()).toEqual(before);
   await fits();
-  await page.getByLabel('Skip reveal').check();
+  await expect(page.getByLabel('Skip reveal')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.screenshot({ path: `target/flex-${info.project.name}.png` });
   await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
   await expect(page.locator('.scoreboard h2')).toBeVisible();

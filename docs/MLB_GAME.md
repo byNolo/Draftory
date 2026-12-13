@@ -61,7 +61,7 @@ retried with a fresh worker. Starting another draft clears the old result.
 
 ## Season reveal and team awards
 
-The six-second recap uses cumulative records after games 54, 108 and 150 from the completed simulation. Each stop shows its last ten games and a straight-line pace for 90 wins. The lineup checkbox skips the recap until unchecked or the page reloads. During the recap, use Skip to results or Escape. Reduced motion and missing game logs go directly to the scoreboard.
+The recap draws cumulative wins against a 90-win pace and ticks through the simulated record, pausing at games 54, 108, 150 and 162. Ten-game snapshots update at those checkpoints and after game ten. During the recap, use Skip to results or Escape. Reduced motion and missing game logs go directly to the scoreboard.
 
 Awards compare the nine hitters' simulated totals. Team MVP goes to the highest unrounded OPS, with undefined rates excluded. Slugger, Hits leader and Run producer use home runs, hits and RBI respectively. All tied winners appear in batting order. One hitter can win multiple awards. No award affects valuation or simulation.
 

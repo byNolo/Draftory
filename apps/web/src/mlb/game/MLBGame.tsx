@@ -77,7 +77,6 @@ export default function MLBGame() {
   const [battingOrder, setBattingOrder] = useState<BattingOrder>([]);
   const [defenseEnabled, setDefenseEnabled] = useState(false);
   const [revealing, setRevealing] = useState(false);
-  const [skipReveal, setSkipReveal] = useState(false);
   const [result, setResult] = useState<
     SeasonSuccess & {
       battingOrder: BattingOrder;
@@ -364,8 +363,7 @@ export default function MLBGame() {
       )
         throw new Error('The season returned an incomplete batting result.');
       setRevealing(
-        !skipReveal &&
-          !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       );
       setResult({
         ...value,
@@ -687,15 +685,6 @@ export default function MLBGame() {
                     <span>
                       Fixed lineups · Nine opponents · Standard pitching
                     </span>
-                    <label className="skip-choice">
-                      <input
-                        type="checkbox"
-                        checked={skipReveal}
-                        onChange={(e) => setSkipReveal(e.target.checked)}
-                        disabled={busy}
-                      />
-                      Skip reveal
-                    </label>
                     <button
                       className="primary"
                       disabled={busy}

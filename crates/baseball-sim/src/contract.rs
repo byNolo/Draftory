@@ -256,6 +256,7 @@ impl GameInput {
             SAMPLED_INPUT_SCHEMA_VERSION,
             crate::CONTEXT_INPUT_SCHEMA_VERSION,
             crate::DEFENSE_INPUT_VERSION,
+            crate::FIELDING_INPUT_VERSION,
             crate::RUNNER_INPUT_VERSION,
             crate::SACRIFICE_INPUT_VERSION,
         ]
@@ -263,9 +264,10 @@ impl GameInput {
         {
             return Err(invalid("Unsupported input schema or rules version"));
         }
-        let defensive = self.schema_version == crate::DEFENSE_INPUT_VERSION;
+        let combined = self.schema_version == crate::FIELDING_INPUT_VERSION;
+        let defensive = combined || self.schema_version == crate::DEFENSE_INPUT_VERSION;
         let runner = self.schema_version == crate::RUNNER_INPUT_VERSION;
-        let sacrifice = self.schema_version == crate::SACRIFICE_INPUT_VERSION;
+        let sacrifice = combined || self.schema_version == crate::SACRIFICE_INPUT_VERSION;
         let contextual = sacrifice
             || runner
             || defensive
@@ -275,7 +277,9 @@ impl GameInput {
         }
         if contextual {
             if self.rules_version
-                != if sacrifice {
+                != if combined {
+                    crate::FIELDING_RULES_VERSION
+                } else if sacrifice {
                     crate::SACRIFICE_RULES_VERSION
                 } else if defensive {
                     crate::DEFENSE_RULES_VERSION

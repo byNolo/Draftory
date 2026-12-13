@@ -480,7 +480,10 @@ impl Game {
             GameStatus::Final => {}
         }
         Ok(GameResult {
-            schema_version: if self.input.schema_version == crate::SACRIFICE_INPUT_VERSION {
+            schema_version: if matches!(
+                self.input.schema_version.as_str(),
+                crate::SACRIFICE_INPUT_VERSION | crate::FIELDING_INPUT_VERSION
+            ) {
                 "1.3.0"
             } else if self.input.schema_version == crate::RUNNER_INPUT_VERSION {
                 "1.2.0"

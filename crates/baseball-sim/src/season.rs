@@ -135,6 +135,9 @@ impl SeasonInput {
             && self.config.defense.is_none()
             && self.game_schema_version != crate::RUNNER_INPUT_VERSION
             && self.game_schema_version != crate::SACRIFICE_INPUT_VERSION
+            || self.schema_version == "1.4.0"
+                && self.config.defense.is_some()
+                && self.game_schema_version == crate::FIELDING_INPUT_VERSION
             || self.schema_version == "1.3.0"
                 && self.config.defense.is_none()
                 && self.game_schema_version == crate::SACRIFICE_INPUT_VERSION
@@ -311,7 +314,10 @@ pub fn simulate_season(input: SeasonInput) -> Result<SeasonResult, SeasonError> 
         });
     }
     Ok(SeasonResult {
-        schema_version: if input.game_schema_version == crate::SACRIFICE_INPUT_VERSION {
+        schema_version: if matches!(
+            input.game_schema_version.as_str(),
+            crate::SACRIFICE_INPUT_VERSION | crate::FIELDING_INPUT_VERSION
+        ) {
             "1.3.0"
         } else if input.game_schema_version == crate::RUNNER_INPUT_VERSION {
             "1.2.0"

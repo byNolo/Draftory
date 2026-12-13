@@ -60,7 +60,7 @@ def verify_weights(model, observations, supported, maxima):
     return len(allocated)
 
 
-def main():
+def main(export=None):
     source = ROOT / "data/raw/lahman-2025"
     verify_source(source)
     retro = ROOT / "data/raw/retrosheet-m4"
@@ -101,6 +101,8 @@ def main():
                     samples[status] += 1
             print(year, pos, dict(samples))
         print(year, "checked error choices", verify_weights(model, components, supported, maxima))
+        if export:
+            export(catalog, model, components, lines, lookup)
 
 
 if __name__ == "__main__":

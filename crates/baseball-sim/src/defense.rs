@@ -3,6 +3,8 @@ use crate::{ContactReach, ContextEvent, ContextualModel, EngineError, GameInput,
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+pub const FIELDING_INPUT_VERSION: &str = "1.6.0";
+pub const FIELDING_RULES_VERSION: &str = "full-pa-fielding-nine-inning-v1";
 pub const DEFENSE_INPUT_VERSION: &str = "1.3.0";
 pub const DEFENSE_RULES_VERSION: &str = "error-avoidance-nine-inning-v1";
 pub const FIELDING_POSITIONS: [&str; 8] = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
@@ -80,8 +82,12 @@ impl DefenseConfig {
         let d = &self.model;
         if self.schema_version != "1.0.0"
             || d.schema_version != "1.0.0"
-            || d.model_version != "error-avoidance-v1"
-            || d.year != 2024
+            || if input.schema_version == FIELDING_INPUT_VERSION {
+                d.model_version != "full-pa-error-avoidance-v1"
+                    || !matches!(d.year, 2016 | 2024 | 2025)
+            } else {
+                d.model_version != "error-avoidance-v1" || d.year != 2024
+            }
             || d.transition_model_id != model.id
             || d.cells.len() != 24
             || d.minimum_attributed_events != 50
@@ -148,6 +154,8 @@ impl DefenseConfig {
                 let t = original.choices.get(index).ok_or_else(invalid)?;
                 // Only ordinary batter-out, runners-hold may exchange mass with ROE.
                 if t.reach.is_some()
+                    || t.runner_play.is_some()
+                    || t.sacrifice.is_some()
                     || t.destinations[0] != 0
                     || t.rbi.iter().any(|&r| r)
                     || (1..4).any(|b| {
@@ -178,6 +186,8 @@ impl DefenseConfig {
                         .any(|p| p == FIELDING_POSITIONS[usize::from(part.position - 2)])
                     || part.weight == 0
                     || t.reach != Some(ContactReach::Error)
+                    || t.runner_play.is_some()
+                    || t.sacrifice.is_some()
                     || !unique.insert((part.choice_index, part.position))
                 {
                     return Err(invalid());

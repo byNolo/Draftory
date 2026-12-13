@@ -147,42 +147,45 @@ fn missing_observations_remain_neutral_and_defensive_events_replay_exactly() {
 
 #[test]
 fn changed_outcomes_first_diverge_while_opponent_bats_on_both_home_and_away() {
-    let mut season = fixture();
-    season.detail = Detail::Events;
-    for game_index in [0, 1] {
-        let mut witnessed = false;
-        for seed in 0..100 {
-            let mut a = neutral(season.clone()).game_input(game_index).unwrap();
-            a.seed = seed.to_string();
-            let mut b = a.clone();
-            for p in &mut std::sync::Arc::make_mut(b.config.defense.as_mut().unwrap()).assignments {
-                if p.status == "observed" {
-                    p.error_ratio = 0;
+    for mut season in [fixture(), combined()] {
+        season.detail = Detail::Events;
+        for game_index in [0, 1] {
+            let mut witnessed = false;
+            for seed in 0..100 {
+                let mut a = neutral(season.clone()).game_input(game_index).unwrap();
+                a.seed = seed.to_string();
+                let mut b = a.clone();
+                for p in
+                    &mut std::sync::Arc::make_mut(b.config.defense.as_mut().unwrap()).assignments
+                {
+                    if p.status == "observed" {
+                        p.error_ratio = 0;
+                    }
+                }
+                let baseline = simulate_game(a).unwrap();
+                let changed = simulate_game(b).unwrap();
+                if let Some((x, y)) = baseline
+                    .event_log
+                    .unwrap()
+                    .iter()
+                    .zip(changed.event_log.unwrap())
+                    .find(|(x, y)| **x != *y)
+                {
+                    assert_eq!(
+                        x.half,
+                        if game_index == 0 {
+                            Half::Bottom
+                        } else {
+                            Half::Top
+                        }
+                    );
+                    assert_eq!(x.supplied_event, y.supplied_event);
+                    witnessed = true;
+                    break;
                 }
             }
-            let baseline = simulate_game(a).unwrap();
-            let changed = simulate_game(b).unwrap();
-            if let Some((x, y)) = baseline
-                .event_log
-                .unwrap()
-                .iter()
-                .zip(changed.event_log.unwrap())
-                .find(|(x, y)| **x != *y)
-            {
-                assert_eq!(
-                    x.half,
-                    if game_index == 0 {
-                        Half::Bottom
-                    } else {
-                        Half::Top
-                    }
-                );
-                assert_eq!(x.supplied_event, y.supplied_event);
-                witnessed = true;
-                break;
-            }
+            assert!(witnessed);
         }
-        assert!(witnessed);
     }
 }
 
@@ -208,4 +211,77 @@ fn real_defense_repeats_and_events_match_summary_and_new_golden() {
     ))
     .unwrap();
     assert_eq!(actual, golden);
+}
+
+// Synthetic assignment identities and one supported error component per cell.
+// No historical defensive rating is inferred from lineup order.
+fn combined() -> SeasonInput {
+    let mut s: SeasonInput = serde_json::from_str(include_str!(
+        "../../../data/fixtures/sacrifice-season-2024-v1.json"
+    ))
+    .unwrap();
+    let mut d = fixture().config.defense.unwrap();
+    let def = std::sync::Arc::make_mut(&mut d);
+    def.team_id = s.user_team.id.clone();
+    def.model.model_version = "full-pa-error-avoidance-v1".into();
+    let model = s.config.contextual_model.as_ref().unwrap();
+    def.model.transition_model_id = model.id.clone();
+    for (profile, batter) in def.assignments.iter_mut().zip(&s.user_team.lineup) {
+        let p = s
+            .profiles
+            .iter()
+            .find(|p| p.id == batter.profile_id)
+            .unwrap();
+        profile.batting_profile_id = p.id.clone();
+        profile.player_id = p.provenance.as_ref().unwrap().player_id.clone();
+    }
+    for (cell, base) in def.model.cells.iter_mut().zip(&model.cells[48..]) {
+        cell.ordinary_index = base.choices.iter().position(|c| {
+            c.destinations[0] == 0
+                && c.runner_play.is_none()
+                && c.sacrifice.is_none()
+                && c.reach.is_none()
+                && (1..4).all(|i| {
+                    c.destinations[i]
+                        == if cell.base_mask & (1 << (i - 1)) != 0 {
+                            i as u8
+                        } else {
+                            5
+                        }
+                })
+        });
+        cell.components.clear();
+        if let Some((i, c)) = base.choices.iter().enumerate().find(|(_, c)| {
+            c.reach == Some(ContactReach::Error) && c.runner_play.is_none() && c.sacrifice.is_none()
+        }) {
+            cell.components.push(ErrorComponent {
+                choice_index: i,
+                position: 6,
+                weight: c.weight,
+            });
+        }
+    }
+    s.config.defense = Some(d);
+    s.schema_version = "1.4.0".into();
+    s.game_schema_version = FIELDING_INPUT_VERSION.into();
+    s.rules_version = FIELDING_RULES_VERSION.into();
+    s
+}
+
+#[test]
+fn full_pa_neutral_replays_and_rejects_old_mapping() {
+    let mut s = neutral(combined());
+    s.user_team.lineup.rotate_left(3);
+    s.detail = Detail::Events;
+    let actual = simulate_season(s.clone()).unwrap();
+    let mut plain = s.clone();
+    plain.config.defense = None;
+    plain.schema_version = "1.3.0".into();
+    plain.game_schema_version = SACRIFICE_INPUT_VERSION.into();
+    plain.rules_version = SACRIFICE_RULES_VERSION.into();
+    assert_eq!(actual.games, simulate_season(plain).unwrap().games);
+    std::sync::Arc::make_mut(s.config.defense.as_mut().unwrap())
+        .model
+        .model_version = "error-avoidance-v1".into();
+    assert!(s.validate().is_err());
 }

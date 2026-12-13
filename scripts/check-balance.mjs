@@ -1,5 +1,5 @@
 // Run from repository root after building WASM and browser publications.
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import init, {
   simulate_season_summary_json as simulate,
@@ -11,10 +11,14 @@ const avg = (xs) =>
 await init({
   module_or_path: readFileSync('apps/web/src/wasm/sim_wasm_bg.wasm'),
 });
+// Freeze actual legal teams before a model comparison; never change live publications.
+const freeze = process.argv.includes('--freeze');
+const root = 'target/simulation-2/beta';
+if (freeze) mkdirSync(root, { recursive: true });
 const generated = 'apps/web/src/generated';
 for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
   .editions) {
-  if (process.argv[2] && String(year) !== process.argv[2]) continue;
+  if (!freeze && process.argv[2] && String(year) !== process.argv[2]) continue;
   const dir = year === 2016 ? generated : 'data/publications';
   const catalog = read(`${dir}/mlb-draft-${year}-v2.json`);
   assert.equal(catalog.id, catalogId);
@@ -56,7 +60,7 @@ for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
     const wins = [],
       spent = [];
     let forced = 0;
-    for (let i = 1; i <= 100; i++) {
+    for (let i = 1; i <= (freeze ? 10 : 100); i++) {
       let draft = engine.start(String(i));
       while (draft.status === 'drafting') {
         if (strategy === 'reroll' && engine.canReroll(draft)) {
@@ -95,6 +99,13 @@ for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
         })),
         profiles: [...profiles.values()].sort((a, b) => (a.id < b.id ? -1 : 1)),
       };
+      if (freeze) {
+        writeFileSync(
+          `${root}/${year}-${strategy}-${i}.json`,
+          JSON.stringify({ ...input, seed: String(i * 10) }),
+        );
+        continue;
+      }
       for (let j = 0; j < 10; j++) {
         const json = JSON.stringify({ ...input, seed: String(i * 10 + j) });
         const output = simulate(json);
@@ -104,6 +115,7 @@ for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
         wins.push(result.wins);
       }
     }
+    if (freeze) continue;
     console.log(
       JSON.stringify({
         year,

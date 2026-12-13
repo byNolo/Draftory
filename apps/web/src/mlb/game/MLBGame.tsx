@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { PlayerDataClient } from '../../lib/api/player-data';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BrowserPlayerData } from '../browser-data';
 import { SeasonClient } from '../../workers/season-client';
 import type { SeasonSuccess } from '../../workers/protocol';
 import { PilotLoader } from '../pilot-loader';
@@ -20,6 +20,14 @@ import type { OpponentLabel } from './SeasonDashboard';
 import pilot2025Url from '../../../../../data/publications/mlb-pilot-2025-v1.json?url';
 import DefensePanel from './DefensePanel';
 import { loadDefense, withDefense } from '../defense';
+import {
+  isSeasonSeed,
+  parseSave,
+  restoreSave,
+  saveGame,
+  SAVE_KEY,
+  undoPick,
+} from './save';
 
 const randomSeed = () => String(crypto.getRandomValues(new Uint32Array(1))[0]);
 function differentSeed(previous: string) {
@@ -27,9 +35,9 @@ function differentSeed(previous: string) {
   return seed === previous ? String((BigInt(seed) + 1n) % 4294967296n) : seed;
 }
 export default function MLBGame() {
-  const [api] = useState(() => new PlayerDataClient());
-  const [pilot] = useState(() => new PilotLoader());
   const [year, setYear] = useState(2024);
+  const api = useMemo(() => new BrowserPlayerData(year), [year]);
+  const [pilot] = useState(() => new PilotLoader());
   const [pilot2025] = useState(() => new PilotLoader(pilot2025Url));
   const [engine, setEngine] = useState<DraftEngine>();
   const [draft, setDraft] = useState<DraftState>();
@@ -59,12 +67,89 @@ export default function MLBGame() {
   const [notice, setNotice] = useState('');
   const [seed, setSeed] = useState(randomSeed);
   const [seasonSeed, setSeasonSeed] = useState(randomSeed);
+  const savedSeasonSeed = useRef(seasonSeed);
   const [retry, setRetry] = useState(0);
   const revision = useRef(0);
+  const operation = useRef(false);
+  const [restored, setRestored] = useState(false);
   const client = useRef<SeasonClient | null>(null);
   const title = useRef<HTMLElement>(null);
   const busy = phase !== '';
   const complete = draft?.status === 'complete';
+  useEffect(() => {
+    let active = true;
+    async function restore() {
+      let discard = true;
+      let ready = true;
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const saved = parseSave(raw);
+        discard = false;
+        const next = new DraftEngine(await loadCatalog(saved.year));
+        discard = true;
+        const state = restoreSave(next, saved);
+        if (!active) return;
+        setYear(saved.year);
+        setEngine(next);
+        setDraft(state.draft);
+        setBattingOrder(state.order);
+        setSeed(saved.seed);
+        setSeasonSeed(saved.seasonSeed);
+        setDefenseEnabled(saved.defenseEnabled);
+        setNotice(
+          'Your lineup is restored. Simulate to replay your saved season seed.',
+        );
+      } catch {
+        if (!active) return;
+        if (!discard) {
+          ready = false;
+          setError(
+            'Your saved game is safe, but its historical data could not be loaded. Reload to try again.',
+          );
+          return;
+        }
+        setNotice('A saved game could not be restored. Start a new draft.');
+        try {
+          localStorage.removeItem(SAVE_KEY);
+        } catch {
+          /* Storage may be disabled. */
+        }
+      } finally {
+        if (active && ready) setRestored(true);
+      }
+    }
+    void restore();
+    return () => {
+      active = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      if (isSeasonSeed(seasonSeed)) savedSeasonSeed.current = seasonSeed;
+      if (engine && draft)
+        localStorage.setItem(
+          SAVE_KEY,
+          JSON.stringify(
+            saveGame(
+              engine,
+              draft,
+              battingOrder,
+              savedSeasonSeed.current,
+              defenseEnabled,
+            ),
+          ),
+        );
+      else localStorage.removeItem(SAVE_KEY);
+    } catch {
+      queueMicrotask(() =>
+        setNotice(
+          'Browser saving is unavailable. You can keep playing in this tab.',
+        ),
+      );
+    }
+  }, [restored, engine, draft, battingOrder, seasonSeed, defenseEnabled]);
   useEffect(
     () => () => {
       revision.current++;
@@ -74,10 +159,12 @@ export default function MLBGame() {
     [],
   );
   useEffect(() => {
-    if (!engine || !draft || draft.status !== 'drafting') return;
+    if (!engine || !draft) return;
     let active = true;
     Promise.all(
-      draft.offers.map(async (id) => {
+      [
+        ...new Set([...draft.offers, ...draft.history.map((p) => p.playerId)]),
+      ].map(async (id) => {
         const player = engine.player(id);
         return [
           id,
@@ -110,6 +197,8 @@ export default function MLBGame() {
   }, [draft?.history.length, result]);
 
   async function start(chosenSeed = seed, chosenSeasonSeed = randomSeed()) {
+    if (operation.current || !restored) return;
+    operation.current = true;
     const token = ++revision.current;
     setPhase('Opening the clubhouse…');
     setError('');
@@ -129,7 +218,10 @@ export default function MLBGame() {
     } catch (e) {
       if (token === revision.current) setError(String(e));
     } finally {
-      if (token === revision.current) setPhase('');
+      if (token === revision.current) {
+        operation.current = false;
+        setPhase('');
+      }
     }
   }
   function pick(id: string) {
@@ -171,10 +263,12 @@ export default function MLBGame() {
     }
   }
   async function simulate(nextSeed = seasonSeed) {
-    if (!engine || !draft || !complete || busy) return;
+    if (!engine || !draft || !complete || operation.current) return;
+    operation.current = true;
     const token = ++revision.current;
     const started = performance.now();
     setPhase('Loading your nine batting profiles…');
+    setResult(undefined);
     setNotice('');
     setError('');
     try {
@@ -254,11 +348,15 @@ export default function MLBGame() {
         client.current = null;
       }
     } finally {
-      if (token === revision.current) setPhase('');
+      if (token === revision.current) {
+        operation.current = false;
+        setPhase('');
+      }
     }
   }
   function cancel() {
     revision.current++;
+    operation.current = false;
     client.current?.dispose();
     client.current = null;
     setPhase('');
@@ -294,8 +392,12 @@ export default function MLBGame() {
         </a>
         <span className="league-tag">MLB · {year} EDITION</span>
       </header>
-      <main ref={title}>
-        <div className="feedback" aria-live="polite" role="status">
+      <main ref={title} aria-busy={busy || !restored}>
+        <div
+          className={`feedback${busy ? ' is-busy' : ''}`}
+          aria-live="polite"
+          role="status"
+        >
           {phase || notice}
         </div>
         {busy && draft && complete && (
@@ -304,11 +406,16 @@ export default function MLBGame() {
         {error && (
           <div className="error" role="alert">
             <p>{error}</p>
+            {!restored && (
+              <button onClick={() => window.location.reload()}>
+                Retry saved game
+              </button>
+            )}
             {complete && (
               <>
                 <p>
                   If the app was updated, reload the latest version. Reloading
-                  clears this draft.
+                  restores your saved lineup.
                 </p>
                 <button onClick={() => window.location.reload()}>
                   Reload latest app
@@ -353,11 +460,15 @@ export default function MLBGame() {
             </p>
             <button
               className="primary"
-              disabled={busy}
+              disabled={busy || !restored}
               onClick={() => void start()}
             >
               Start your draft <span aria-hidden="true">↗</span>
             </button>
+            <p className="muted">
+              Single-player. No account needed. Your season runs in your
+              browser.
+            </p>
             <div className="how-it-works">
               <article>
                 <b>01</b>
@@ -487,7 +598,7 @@ export default function MLBGame() {
                     />
                   )}
                   {complete && (
-                    <div className="season-actions">
+                    <div className="season-actions" id="next-season">
                       <h3>
                         {result ? 'Run it back' : 'Ready for opening day?'}
                       </h3>
@@ -562,6 +673,27 @@ export default function MLBGame() {
                 </section>
                 <Roster engine={engine} draft={draft} />
               </div>
+              {draft.history.length > 0 && (
+                <div className="undo-pick">
+                  <button
+                    disabled={busy}
+                    onClick={() => {
+                      setDraft(undoPick(engine, draft));
+                      setBattingOrder([]);
+                      setResult(undefined);
+                      setNotice(
+                        'Last pick removed. Choose a replacement from that round.',
+                      );
+                    }}
+                  >
+                    Undo last pick
+                  </button>
+                  <p className="muted">
+                    Return to the previous round to replace a player. Earlier
+                    picks stay on your team.
+                  </p>
+                </div>
+              )}
               {result && (
                 <button
                   disabled={busy}

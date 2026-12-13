@@ -73,6 +73,7 @@ export default function SeasonResults({
         <a href="#season-batting">Player statistics</a>
         <a href="#opponent-summary">By opponent</a>
         <a href="#season-schedule">Game results</a>
+        <a href="#next-season">Play again</a>
       </nav>
       <div className="scoreboard" id="season-overview">
         <p className="eyebrow">
@@ -90,7 +91,7 @@ export default function SeasonResults({
               ? 'Your lineup reached the target.'
               : `${90 - s.wins} more ${s.wins === 89 ? 'win' : 'wins'} needed.`}{' '}
           {((100 * s.wins) / s.games).toFixed(1)}% wins · simulated{' '}
-          {engine.catalog.year} environment
+          {engine.catalog.year} environment · {s.games} games played
         </p>
         <div className="score-metrics">
           <div>
@@ -134,9 +135,14 @@ export default function SeasonResults({
           );
         })}
       </div>
-      <p className="muted">
-        Season seed: {s.seed} · Engine {s.engineVersion}
-      </p>
+      <details className="rules">
+        <summary>Reproduce this season</summary>
+        <p>
+          Season seed: {s.seed} · Engine {s.engineVersion}. Your lineup and seed
+          are saved in this browser when storage is available; simulate again
+          after refreshing to reproduce these results.
+        </p>
+      </details>
       <p className="model-label">
         {result.dashboard?.defenseModelId
           ? 'Experimental error avoidance on'

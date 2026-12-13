@@ -145,39 +145,8 @@ test('season dashboard reconciles games and opponent totals, filters, details an
     );
 });
 async function setup(page: Page) {
-  // Small verified source excerpt in ordinary CI; real D1 is exercised with M6B_IMPORT_SQL.
-  if (!process.env.M6B_IMPORT_SQL)
-    await page.route('**/api/**', async (route) => {
-      const url = new URL(route.request().url());
-      let value: object;
-      if (url.pathname.startsWith('/api/players/')) {
-        const id = decodeURIComponent(url.pathname.split('/').at(-1)!);
-        const player = fixture.players.find((p: { id: string }) => p.id === id);
-        if (!player) {
-          await route.fulfill({
-            status: 404,
-            json: {
-              schemaVersion: '1.0.0',
-              error: {
-                code: 'fixtureOnly',
-                message: 'Outside the verified test excerpt',
-              },
-            },
-          });
-          return;
-        }
-        value = { datasetId: catalog.datasetId, player };
-      } else if (url.pathname === '/api/profiles/batch') {
-        const ids = route.request().postDataJSON().profileIds as string[];
-        value = {
-          datasetId: catalog.datasetId,
-          profiles: ids.map((id) =>
-            fixture.profiles.find((p: { id: string }) => p.id === id),
-          ),
-        };
-      } else value = { dataset: fixture.dataset };
-      await route.fulfill({ json: { schemaVersion: '1.0.0', ...value } });
-    });
+  // Normal gameplay uses the complete verified static publication, never API fixtures.
+  await page.route('**/api/**', (route) => route.abort());
   await page.addInitScript(() => {
     const runs: unknown[] = [];
     (window as unknown as { gameRuns: unknown[] }).gameRuns = runs;
@@ -200,9 +169,23 @@ async function setup(page: Page) {
     };
   });
   await page.goto('/?playtest=1');
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
+  const choose = page.getByRole('button', {
+    name: 'Choose another season',
+    exact: true,
+  });
+  if (await choose.count()) await choose.click();
   await page.getByText('Replay a draft seed', { exact: true }).click();
   await page.getByLabel('Draft seed', { exact: true }).fill('20261027');
   await page.getByRole('button', { name: 'Start your draft' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Who’s your C?', exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('draftory.mlb.game.v1')),
+    )
+    .not.toBeNull();
 }
 async function finish(page: Page, expectedSeed?: string) {
   for (let i = 0; i < 9; i++) {
@@ -654,7 +637,7 @@ test('complete playable flow: historical cards, roster, compact native parity, r
   }
 });
 
-test('a missing WASM asset offers an explicit reload that returns to the latest start screen', async ({
+test('a missing WASM asset offers an explicit reload that restores the lineup', async ({
   page,
 }) => {
   await setup(page);
@@ -670,24 +653,25 @@ test('a missing WASM asset offers an explicit reload that returns to the latest 
     .getByRole('button', { name: 'Simulate 162-game season', exact: true })
     .click();
   await expect(page.getByRole('alert')).toContainText(
-    'Reloading clears this draft',
+    'restores your saved lineup',
   );
   await page.unroute('**/*.wasm');
   await page
     .getByRole('button', { name: 'Reload latest app', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Start your draft' }),
+    page.getByRole('button', { name: 'Simulate 162-game season' }),
   ).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('mobile keyboard flow, loading, retry after API/WASM failures and cancellation', async ({
+test('mobile keyboard flow, loading, retry after static-data/WASM failures and cancellation', async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page);
-  await page.route('**/api/players/**', (route) =>
+  const playerAssets = /\/assets\/[a-f0-9]{64}-[^/]+\.json$/;
+  await page.route(playerAssets, (route) =>
     route.fulfill({
       status: 503,
       json: {
@@ -697,16 +681,13 @@ test('mobile keyboard flow, loading, retry after API/WASM failures and cancellat
     }),
   );
   await page.reload();
-  await page.getByText('Replay a draft seed', { exact: true }).click();
-  await page.getByLabel('Draft seed', { exact: true }).fill('20261027');
-  await page.getByRole('button', { name: 'Start your draft' }).click();
   await expect(page.getByRole('alert')).toContainText(
-    'Temporary player-data outage',
+    'Historical player data could not be loaded',
   );
   await expect(
     page.getByRole('button', { name: 'Draft Will Smith', exact: true }),
   ).toBeDisabled();
-  await page.unroute('**/api/players/**');
+  await page.unroute(playerAssets);
   await page.getByRole('button', { name: 'Retry player statistics' }).click();
   const pick = page.getByRole('button', {
     name: 'Draft Will Smith',
@@ -735,26 +716,7 @@ test('mobile keyboard flow, loading, retry after API/WASM failures and cancellat
         exact: true,
       })
       .click();
-  await page.route('**/api/profiles/batch', (route) =>
-    route.fulfill({
-      status: 503,
-      json: {
-        schemaVersion: '1.0.0',
-        error: {
-          code: 'unavailable',
-          message: 'Profiles temporarily unavailable',
-        },
-      },
-    }),
-  );
-  await page
-    .getByRole('button', { name: 'Simulate 162-game season', exact: true })
-    .click();
-  await expect(page.getByRole('alert')).toContainText(
-    'Profiles temporarily unavailable',
-  );
   await expect(page.getByLabel('Your lineup')).toContainText('9 / 9');
-  await page.unroute('**/api/profiles/batch');
   await page.route('**/*.wasm', (route) => route.abort());
   await page
     .getByRole('button', { name: 'Simulate 162-game season', exact: true })
@@ -807,10 +769,6 @@ test('mobile keyboard flow, loading, retry after API/WASM failures and cancellat
 test('three rerolls replace offers, persist across picks, simulate and reset for a new draft', async ({
   page,
 }) => {
-  test.skip(
-    !process.env.M6B_IMPORT_SQL,
-    'Requires the full player publication for rerolled players',
-  );
   await setup(page);
   let state = engine.start('20261027');
   await expect(page.getByText(/No rerolls/i)).toHaveCount(0);
@@ -911,10 +869,6 @@ test('three rerolls replace offers, persist across picks, simulate and reset for
 test('2025 hitters draft and simulate a full season against 2025 opponents', async ({
   page,
 }) => {
-  test.skip(
-    !process.env.DRAFTORY_2025_IMPORT_SQL,
-    'Requires the 2025 D1 publication',
-  );
   await page.goto('/');
   await page.getByLabel('MLB season').selectOption('2025');
   await page.getByRole('button', { name: 'Start your draft' }).click();

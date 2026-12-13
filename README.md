@@ -11,6 +11,11 @@ simulates a 162-game season in a Rust/WASM Web Worker. Review your record and
 individual batting totals, replay a season or start another draft. Prices and
 the simulation remain experimental; results are not real-world predictions.
 
+Normal gameplay now loads verified static player shards and runs without a backend.
+Draft picks, rerolls, batting order and the season seed resume after a refresh;
+completed results can be reproduced by simulating the saved seed again. Use
+**Undo last pick** to return to the previous round and choose a replacement.
+
 The repository also includes a local Cloudflare Worker player API, a reproducible
 offline Python pipeline and an independently testable native Rust simulator.
 See [the playable game guide](docs/MLB_GAME.md) and
@@ -56,7 +61,7 @@ of all host services. WASM runs through a thin adapter in a dedicated browser We
   (uv can download it automatically).
 
 No Cloudflare account, cloud resources or paid services are required. The
-playable game needs the locally imported verified 2024 publication; diagnostic
+playable build needs the verified 2024 and 2025 publication SQL files; diagnostic
 fixture runs and ordinary CI do not need the raw historical datasets. Lockfiles pin dependencies; use the commands below
 from the repository root unless another directory is shown.
 
@@ -72,11 +77,12 @@ npm run build:pilot
 npm run dev:web
 ```
 
-Open the Vite URL printed in the terminal for the game. First import the verified
-2024 publication following the API instructions below. Open `/dev` for the
-diagnostic harness, whose bundled 162-game fixture works without that import. Rebuild WASM after Rust adapter/core changes.
+Open the Vite URL printed in the terminal for the game. First export both verified
+seasons following [the game guide](docs/MLB_GAME.md); no D1 import or API server is
+needed. The dev/build commands generate ignored static assets from those exports.
+Open `/dev` for the diagnostic harness. Rebuild WASM after Rust adapter/core changes.
 See [browser integration](docs/BROWSER_WASM.md) for parity tests and instrumentation.
-In a second terminal:
+For the optional API-backed developer tools, in a second terminal:
 
 ```sh
 npm run dev:api

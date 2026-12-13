@@ -28,6 +28,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.5'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/raw/lahman-2025
+            data/processed/d1-2024
+            data/processed/d1-2025
+          key: browser-publication-${{ hashFiles('data/pipeline/src/draftory_data/*.py', 'data/pipeline/src/draftory_data/resources/lahman-2025.lock.json') }}
+      - name: Prepare verified static gameplay data
+        working-directory: data/pipeline
+        run: |
+          uv sync --locked
+          uv run draftory-data fetch --source-dir ../raw/lahman-2025
+          uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2024 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2024 --migrations-dir ../../infra/d1/migrations
+          uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2025 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2025 --migrations-dir ../../infra/d1/migrations
       - uses: actions/download-artifact@v4
         with:
           name: simulation-builds
@@ -45,6 +62,9 @@ jobs:
           HOME: /root
       - run: npm run test:api
       - run: npm run test:data-client
+      - run: npm run test:playable
+        env:
+          HOME: /root
       - run: npm run test:integration
         env:
           HOME: /root

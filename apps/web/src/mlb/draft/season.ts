@@ -1,5 +1,6 @@
 import { withOpponents, type OpponentPublication } from '../opponents';
-import { PlayerDataClient, type Player } from '../../lib/api/player-data';
+import type { Player } from '../../lib/api/player-data';
+import type { SeasonData } from '../browser-data';
 import { PilotLoader } from '../pilot-loader';
 import { assembleSeason, canonical, validateDataset } from '../season-input';
 import { DraftEngine, DraftError, type DraftState } from './engine';
@@ -12,7 +13,7 @@ import {
 export async function draftedSeason(
   engine: DraftEngine,
   state: DraftState,
-  api: PlayerDataClient,
+  api: SeasonData,
   shared: PilotLoader,
   seed: string,
   battingOrder: BattingOrder = defaultBattingOrder(state),

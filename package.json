@@ -13,6 +13,8 @@
   },
   "scripts": {
     "build:pilot": "node scripts/build-pilot.mjs",
+    "build:browser-data": "node scripts/build-browser.mjs",
+    "test:playable": "playwright test --config apps/web/playwright.playable.config.ts",
     "test:data-client": "node scripts/build-pilot.mjs && playwright test --config apps/web/playwright.unit.config.ts",
     "test:integration": "playwright test --config apps/web/playwright.integration.config.ts --project chromium --project firefox --project webkit --project mobile-chromium --project mobile-webkit",
     "test:integration:edge": "playwright test --config apps/web/playwright.integration.config.ts --project edge",

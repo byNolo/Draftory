@@ -7,6 +7,7 @@ export default defineConfig({
     '**/game.spec.ts',
     '**/pricing.spec.ts',
     '**/opponents.spec.ts',
+    '**/save.spec.ts',
   ],
   outputDir: '../../target/client-test-results',
   workers: 1,

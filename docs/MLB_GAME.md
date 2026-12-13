@@ -12,12 +12,28 @@ fixture and CSS load in a separate dynamic chunk. A second HTML entry at
 
 ## Run locally
 
-Build WASM with `npm run build:wasm`. Follow the verified 2024 source export and
-local D1 import in [the player API guide](PLAYER_DATA_API.md), then run
-`npm run dev:api` and `npm run dev:web` in separate terminals. Open the Vite URL.
-Rebuild WASM after adapter changes. The game needs the complete published
-526-player dataset; the nine-player synthetic API test publication is insufficient.
-The `/dev` bundled fixture continues to work without an imported database.
+Build WASM with `npm run build:wasm`. Export the existing verified publication
+for both years; no D1 import or API server is required for gameplay:
+
+```sh
+cd data/pipeline
+uv sync --locked
+uv run draftory-data fetch --source-dir ../raw/lahman-2025
+uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2024 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2024 --migrations-dir ../../infra/d1/migrations
+uv run draftory-data export-d1 --source-dir ../raw/lahman-2025 --year 2025 --contact-policy ordinary-out-proxy-v1 --output-dir ../processed/d1-2025 --migrations-dir ../../infra/d1/migrations
+cd ../..
+npm run build:browser-data
+npm run dev:web
+```
+
+The build/dev commands repackage the catalog-pinned SQL into ignored, hashed
+per-player static assets using `draftory_data.browser_publication`. They retain
+all source stints, nullable counts, appearance source rows and original prepared
+profiles. The browser downloads visible/selected players, validates content hashes
+and catalog identity, then uses the existing season adapter and Rust/WASM worker.
+There are 526 profiles for 2024 and 537 for 2025; no demo profiles are substituted.
+Missing source exports fail the playable build with setup instructions. Generated
+datasets remain ignored. The API remains available for `/dev` diagnostics.
 
 Open “Replay a draft seed” before starting to reproduce offers. Default rules
 use 65 fictional credits, nine unique hitters, three protected offers where
@@ -64,7 +80,14 @@ season** changes the seed while preserving the order. **Edit batting order**
 returns to the completed-lineup screen, retaining the current order and seed;
 the displayed previous result is cleared. Cancellation/retry preserves the order.
 Starting a new draft clears it; completing that draft initializes the default.
-Reloading clears the ephemeral session. No database or persistent storage is used.
+Refreshing restores the draft, rerolls, batting order and seed from a versioned
+browser save. Restoration replays the draft against its immutable catalog and
+validates the batting order. Corrupt/incompatible saves recover to a new game;
+temporary catalog-loading errors retain the save for retry. If browser storage
+is disabled, play continues in the current tab. Completed results are not stored:
+simulate the restored seed to reproduce them. No historical dataset is stored in
+the save. **Undo last pick** replays the preceding round, preserving earlier picks,
+its rerolls and the refunded budget so a replacement can be selected.
 Local diagnostic exports include the current order and the result's order snapshot.
 
 Controls have accessible player-specific names, 48px targets, native keyboard
@@ -148,6 +171,7 @@ npm run test:data-client
 # Quick display-stat and balance diagnostics, without the longer existing draft suite:
 npx playwright test --config apps/web/playwright.unit.config.ts game.spec.ts
 npm run build
+npm run test:playable
 npm run test:integration
 npm run test:browser
 ```
@@ -161,11 +185,14 @@ this separates seed variation from roster strength. Neither establishes human en
 Browser tests cover full gameplay, card correctness, budget, lineup, native/WASM
 batting equality, repeat seeds, fresh seasons, new-draft reset, export, keyboard
 focus, mobile layout, touch-target size, API/WASM failures, cancellation and retry.
-Ordinary CI intercepts player/profile responses with a small verified source
-excerpt in `data/fixtures/mlb-game-2024-v1.json`; it still uses real production
-WASM. M8C.2 retains that historical excerpt unchanged, replaying its same offered
-identities under the new catalog's prices/config. The legacy unit replay and
-81–81 simulation golden remain intact. To exercise genuine local D1 without those intercepts:
+The standalone playable suite requires only the static build, blocks API requests
+and checks real historical selections, storage recovery, ordering, exact native/
+WASM output parity, repeated/new seeds, and resets at desktop, 375px mobile and
+tablet widths. The expanded existing game-browser suite also uses static player
+assets. CI prepares these from the same pinned source using the existing pipeline;
+source hashes and catalog SQL digests must match. API integration remains separate.
+M8C.2's historical excerpt remains unchanged for unit comparisons. The legacy
+81–81 golden is preserved. To exercise the developer harness against genuine D1:
 
 ```powershell
 $env:M6B_IMPORT_SQL = 'data/processed/d1-2024/import.sql'

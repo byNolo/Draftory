@@ -37,6 +37,37 @@ button:disabled {
   opacity: 0.55;
   cursor: wait;
 }
+.feedback.is-busy::before {
+  content: '';
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: 0.65rem;
+  border: 2px solid #b3beb3;
+  border-top-color: #193b32;
+  border-radius: 50%;
+  animation: season-busy 0.8s linear infinite;
+}
+@keyframes season-busy {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback.is-busy::before {
+    animation: none;
+  }
+}
+.undo-pick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+.undo-pick p {
+  flex: 1 1 15rem;
+}
 :focus-visible {
   outline: 3px solid #bf522c;
   outline-offset: 4px;

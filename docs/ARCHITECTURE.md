@@ -164,6 +164,16 @@ Follow physical schema design only after inspecting source field coverage and te
 
 ## 5. Cache and payload strategy
 
+**Playable alpha sprint:** ordinary gameplay reads immutable static player shards
+instead of requiring the Worker/D1 API. Python repackages the existing catalog-pinned
+SQL publication without fitting new profiles. React fetches only offered/selected
+shards, verifies their hashes and uses the same typed season assembler; Rust and
+all default model semantics remain unchanged. D1/API access remains in developer
+tools. The versioned local save records identifiers, picks, rerolls, order and seed,
+replaying the draft during restoration rather than trusting serialized draft state.
+See [the gameplay workflow](MLB_GAME.md) and
+[`browser-player-data.schema.json`](../contracts/browser-player-data.schema.json).
+
 1. Static React JS/CSS and WASM: CDN cached with content hashes.
 2. Profile API: compact numerical probability arrays plus IDs and metadata. Transport JSON for the first implementation; consider binary only after measuring.
 3. Download just the draft's visible players as offered. At simulation start fetch selected profiles not already cached.

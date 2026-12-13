@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   worker: { format: 'es' },
   build: {
+    // Player shards must remain lazy downloads, including those below 4 KB.
+    assetsInlineLimit: 0,
     rolldownOptions: {
       input: {
         game: fileURLToPath(new URL('./index.html', import.meta.url)),

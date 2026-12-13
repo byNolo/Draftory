@@ -1,5 +1,11 @@
 # Shared contracts
 
+The playable alpha adds `browser-player-data.schema.json` v1.0.0 for static
+manifest/player shards repackaged from the existing verified publication. It
+reuses dataset and prepared-profile definitions, preserves source-grain stints
+and null values, and changes no simulation input or model semantics. Shard names
+are SHA-256 of canonical JSON; the manifest binds them to the catalog/SQL digest.
+
 M9B.2 adds separate `sacrifice-*` contracts: game input 1.5.0, game/season
 result and season input 1.3.0, full-PA preparation, joint catch/SH/SF metadata,
 and closed compact output schemas with batting projection 1.1.0. See

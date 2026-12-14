@@ -4,6 +4,13 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  ...(mode === 'simulation2'
+    ? {
+        publicDir: fileURLToPath(
+          new URL('../../target/simulation-2/preview/', import.meta.url),
+        ),
+      }
+    : {}),
   worker: { format: 'es' },
   build: {
     // Player shards must remain lazy downloads, including those below 4 KB.

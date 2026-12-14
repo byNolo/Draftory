@@ -1,3 +1,4 @@
+import { previewSkills } from '../simulation2';
 import { useState } from 'react';
 import {
   DraftEngine,
@@ -34,6 +35,10 @@ export function OfferCards({
             s = stats[id];
           const slots = engine.destinations(draft, id);
           const slot = slots.includes(choices[id]) ? choices[id] : target;
+          const skills =
+            import.meta.env.MODE === 'simulation2'
+              ? previewSkills(engine.catalog.year, id, slot)
+              : null;
           const occupant = draft.history.find((p) => p.position === slot);
           return (
             <article className="offer" key={id}>
@@ -72,6 +77,11 @@ export function OfferCards({
                       <b>{s.hr ?? '—'}</b> HR <span>·</span>{' '}
                       <b>{s.pa ?? '—'}</b> historical PA
                     </p>
+                    {skills && (
+                      <span className="sim2-scout">
+                        {skills.field} · Steal attempts {skills.running}
+                      </span>
+                    )}
                     <details>
                       <summary>Stat guide</summary>
                       <p>
@@ -82,6 +92,14 @@ export function OfferCards({
                         SLG · Bases per at-bat
                         <br />
                         PA · Plate appearances
+                        {skills && (
+                          <>
+                            <br />
+                            Fielding compares errors at this position with
+                            league average. Steal attempts include caught
+                            stealing with first base alone occupied.
+                          </>
+                        )}
                       </p>
                       <p>
                         All team stints combined. Every hitter plays the full

@@ -1,3 +1,4 @@
+import { previewSkills } from '../simulation2';
 import { useRef, useState, type PointerEvent } from 'react';
 import type { DraftEngine, DraftState } from '../draft/engine';
 import { rate, type HistoricalBatting } from './batting';
@@ -58,6 +59,10 @@ export default function BattingOrderEditor({
           const player = engine.player(id);
           const pick = draft.history.find((p) => p.playerId === id)!;
           const s = stats[id];
+          const skills =
+            import.meta.env.MODE === 'simulation2'
+              ? previewSkills(engine.catalog.year, id, pick.position)
+              : null;
           const metrics = [
             ['AVG', 'Batting average', rate(s?.avg ?? null)],
             ['OBP', 'On-base percentage', rate(s?.obp ?? null)],
@@ -91,7 +96,7 @@ export default function BattingOrderEditor({
                 <strong>{player.name}</strong>
                 <small>
                   <span className="batting-position">{pick.position}</span>{' '}
-                  {s?.teams.join(' / ')}
+                  {skills ? skills.field : s?.teams.join(' / ')}
                 </small>
               </span>
               <dl
@@ -197,7 +202,9 @@ export default function BattingOrderEditor({
           </p>
           <p>
             SB% displays — when there are no attempts or counts are unknown.
-            Steal attempts are not currently modeled in the simulator.
+            {import.meta.env.MODE === 'simulation2'
+              ? 'The simulation models standalone attempts at second with first occupied alone. Fielding compares errors with the position average.'
+              : 'Steal attempts are not currently modeled in the simulator.'}
           </p>
         </details>
         <button

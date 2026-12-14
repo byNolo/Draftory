@@ -8,9 +8,11 @@ import type { BattingOrder } from '../draft/batting-order';
 function Cells({
   stats,
   sacrifices,
+  running,
 }: {
   stats: BattingLine;
   sacrifices: boolean;
+  running: boolean;
 }) {
   const r = simulatedRates(stats);
   return (
@@ -25,6 +27,12 @@ function Cells({
       <td>{stats.strikeouts}</td>
       <td>{stats.runsBattedIn}</td>
       <td>{stats.runs}</td>
+      {running && (
+        <>
+          <td>{stats.stolenBases ?? 0}</td>
+          <td>{stats.caughtStealing ?? 0}</td>
+        </>
+      )}
       {sacrifices && (
         <>
           <td>{stats.sacrificeHits ?? 0}</td>
@@ -64,7 +72,7 @@ export default function SeasonResults({
   const clinchOpponent = result.opponents?.find(
     (team) => team.id === clincher?.opponentId,
   );
-  if (!b || !['1.0.0', '1.1.0'].includes(b.schemaVersion))
+  if (!b || !['1.0.0', '1.1.0', '1.2.0'].includes(b.schemaVersion))
     throw new Error('Missing batting projection.');
   const rows = order.map((id) => {
     const pick = draft.history.find((p) => p.playerId === id)!;
@@ -142,15 +150,22 @@ export default function SeasonResults({
               ['Slugger', 'homeRuns', 'HR'],
               ['Hits leader', 'hits', 'H'],
               ['Run producer', 'runsBattedIn', 'RBI'],
+              ...(b.schemaVersion === '1.2.0'
+                ? [['Steals leader', 'stolenBases', 'SB'] as const]
+                : []),
             ] as const
           ).map(([title, field, unit]) => {
             const values = rows.map(({ stats }) => {
-              if (field !== 'ops') return stats[field];
+              if (field !== 'ops') return stats[field] ?? 0;
               const { obp, slg } = simulatedRates(stats);
               return obp === null || slg === null ? -Infinity : obp + slg;
             });
             const best = Math.max(...values);
-            if (!Number.isFinite(best)) return null;
+            if (
+              !Number.isFinite(best) ||
+              (field === 'stolenBases' && best === 0)
+            )
+              return null;
             return (
               <article key={field}>
                 <div>
@@ -204,7 +219,9 @@ export default function SeasonResults({
       </div>
       <p className="model-label">
         {result.dashboard?.defenseModelId
-          ? 'Experimental error avoidance on'
+          ? b.schemaVersion === '1.2.0'
+            ? 'Infield error avoidance · Steals of second'
+            : 'Experimental error avoidance on'
           : 'Your defense: neutral'}{' '}
         · Opponent defense: neutral · Standardized pitching
       </p>
@@ -234,7 +251,8 @@ export default function SeasonResults({
                 'SO',
                 'RBI',
                 'R',
-                ...(b.schemaVersion === '1.1.0' ? ['SH', 'SF'] : []),
+                ...(b.schemaVersion === '1.2.0' ? ['SB', 'CS'] : []),
+                ...(b.schemaVersion !== '1.0.0' ? ['SH', 'SF'] : []),
                 'AVG',
                 'OBP',
                 'SLG',
@@ -255,7 +273,11 @@ export default function SeasonResults({
                     {position} · {pick.price} credits
                   </small>
                 </th>
-                <Cells stats={stats} sacrifices={b.schemaVersion === '1.1.0'} />
+                <Cells
+                  stats={stats}
+                  running={b.schemaVersion === '1.2.0'}
+                  sacrifices={b.schemaVersion !== '1.0.0'}
+                />
               </tr>
             ))}
           </tbody>
@@ -264,7 +286,8 @@ export default function SeasonResults({
               <th scope="row">Team totals</th>
               <Cells
                 stats={b.totals}
-                sacrifices={b.schemaVersion === '1.1.0'}
+                running={b.schemaVersion === '1.2.0'}
+                sacrifices={b.schemaVersion !== '1.0.0'}
               />
             </tr>
           </tfoot>

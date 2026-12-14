@@ -9,7 +9,7 @@ import {
 } from '../lib/api/player-data';
 import { SessionCache } from '../lib/api/session-cache';
 import { hash } from './season-input';
-import { loadCatalog } from './draft/catalog';
+import { loadPublishedCatalog } from './draft/catalog';
 import { historicalBatting } from './game/batting';
 
 // Vite emits content-addressed static assets; only visible/selected players load.
@@ -70,7 +70,7 @@ export class BrowserPlayerData implements SeasonData {
   private publication(id: string) {
     return this.cache.get(`manifest:${id}`, async () => {
       // Resolve the catalog first; never silently substitute another dataset.
-      const catalog = await loadCatalog(this.year);
+      const catalog = await loadPublishedCatalog(this.year);
       if (catalog.datasetId !== id)
         throw new DataError('datasetMismatch', 'Unknown historical season.');
       const root = `./browser-${catalog.year}`;

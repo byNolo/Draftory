@@ -1,7 +1,10 @@
 import { RULES, REROLL_RULES, type DraftState } from '../draft/engine';
 import { edition } from '../editions';
 
-export const PREVIOUS_KEY = 'draftory.mlb.previous.v1';
+export const PREVIOUS_KEY =
+  import.meta.env?.MODE === 'simulation2'
+    ? 'draftory.mlb.sim2.previous.v1'
+    : 'draftory.mlb.previous.v1';
 export type Attempt = {
   challenge: string;
   wins: number;
@@ -16,6 +19,7 @@ export function challengeId(
 ) {
   return JSON.stringify([
     edition(year),
+    ...(import.meta.env?.MODE === 'simulation2' ? [draft.catalogId] : []),
     RULES,
     REROLL_RULES,
     draft.rngVersion,

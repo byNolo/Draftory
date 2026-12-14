@@ -10,7 +10,10 @@ import {
   type BattingOrder,
 } from '../draft/batting-order';
 
-export const SAVE_KEY = 'draftory.mlb.game.v1';
+export const SAVE_KEY =
+  import.meta.env?.MODE === 'simulation2'
+    ? 'draftory.mlb.sim2.v1'
+    : 'draftory.mlb.game.v1';
 export interface SavedGame {
   schemaVersion: '1.0.0' | '1.1.0';
   layouts?: (Position[] | null)[];

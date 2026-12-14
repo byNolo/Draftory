@@ -20,6 +20,7 @@ import {
 import BattingOrderEditor from './BattingOrderEditor';
 import { historicalBatting, type HistoricalBatting } from './batting';
 import SeasonReveal from './SeasonReveal';
+import { previewSeason } from '../simulation2';
 import SeasonResults from './SeasonResults';
 import Diamond from './Diamond';
 import { OfferCards } from './DraftBoard';
@@ -345,7 +346,11 @@ export default function MLBGame() {
       if (token !== revision.current) return;
       setPhase('Simulating 162 games…');
       const value = await client.current.simulate(
-        JSON.stringify(input),
+        JSON.stringify(
+          import.meta.env.MODE === 'simulation2'
+            ? previewSeason(year, draft, order, nextSeed)
+            : input,
+        ),
         'dashboard',
       );
       if (token !== revision.current) return;
@@ -355,7 +360,8 @@ export default function MLBGame() {
         value.dashboard.schemaVersion !== '1.0.0' ||
         value.dashboard.games.length !== 162 ||
         !b ||
-        b.schemaVersion !== '1.0.0' ||
+        b.schemaVersion !==
+          (import.meta.env.MODE === 'simulation2' ? '1.2.0' : '1.0.0') ||
         b.batters.length !== 9 ||
         input.userTeam.lineup.some(
           (p) => !b.batters.some((s) => s.batterId === p.id),
@@ -462,6 +468,7 @@ export default function MLBGame() {
           <span>Draftory</span>
         </a>
         <span className="league-tag">
+          {import.meta.env.MODE === 'simulation2' && 'Sim 2.0 · '}
           {draft ? `MLB · ${year}` : 'MLB Edition'}
         </span>
       </header>

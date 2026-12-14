@@ -1,3 +1,4 @@
+import { previewCatalog } from '../simulation2';
 import { edition } from '../editions';
 import url2016 from '../../generated/mlb-draft-2016-v2.json?url';
 import url from '../../../../../data/publications/mlb-draft-2024-v2.json?url';
@@ -47,11 +48,18 @@ export async function parseCatalog(
       throw new DraftError('Catalog eligibility differs from observed games');
   return engine.catalog;
 }
-export async function loadCatalog(year = 2024): Promise<Catalog> {
+export async function loadPublishedCatalog(year = 2024): Promise<Catalog> {
   const response = await fetch(
     year === 2016 ? url2016 : year === 2025 ? url2025 : url,
   );
   if (!response.ok)
     throw new DraftError(`Offer catalog unavailable (${response.status})`);
   return parseCatalog(await response.json(), year);
+}
+
+export async function loadCatalog(year = 2024): Promise<Catalog> {
+  const original = await loadPublishedCatalog(year);
+  return import.meta.env.MODE === 'simulation2'
+    ? previewCatalog(original)
+    : original;
 }

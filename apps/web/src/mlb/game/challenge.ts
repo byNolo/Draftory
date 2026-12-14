@@ -1,5 +1,5 @@
 import { RULES, REROLL_RULES, type DraftState } from '../draft/engine';
-import { edition } from '../editions';
+import { edition, isArchiveYear } from '../editions';
 
 export const PREVIOUS_KEY =
   import.meta.env?.MODE === 'simulation2'
@@ -18,7 +18,7 @@ export function challengeId(
   defense: boolean,
 ) {
   return JSON.stringify([
-    edition(year),
+    isArchiveYear(year) ? { year } : edition(year),
     ...(import.meta.env?.MODE === 'simulation2'
       ? [draft.catalogId, 'opportunity-nine-inning-v1', 'full-league-162-v1']
       : []),

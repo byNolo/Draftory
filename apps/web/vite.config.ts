@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { defineConfig } from 'vite';
+import eras from '../../contracts/mlb-eras-v1.json' with { type: 'json' };
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 
 export default defineConfig(({ mode }) => {
   const files =
     mode === 'simulation2'
-      ? [2016, 2024, 2025].map((year) => {
+      ? eras.years.map((year) => {
           const source = readFileSync(
             new URL(
               '../../target/simulation-2/league/sim2-' + year + '.json',

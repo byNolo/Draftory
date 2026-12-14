@@ -1,4 +1,4 @@
-import { editions } from '../editions';
+import { editions, playableYears } from '../editions';
 import {
   DraftEngine,
   POSITIONS,
@@ -40,7 +40,7 @@ export function parseSave(raw: string): SavedGame {
   if (
     !s ||
     (s.schemaVersion !== '1.0.0' && s.schemaVersion !== '1.1.0') ||
-    !editions.some((e) => e.year === s.year) ||
+    !playableYears.includes(s.year) ||
     typeof s.catalogId !== 'string' ||
     !isSeasonSeed(s.seed) ||
     BigInt(s.seed) > 4294967295n ||

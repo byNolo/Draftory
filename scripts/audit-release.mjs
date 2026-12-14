@@ -17,11 +17,19 @@ const editions = JSON.parse(
 ).editions;
 const sim2 = json.filter((n) => n.startsWith('sim2-'));
 if (process.argv.includes('--simulation2') || sim2.length) {
-  assert.equal(sim2.length, editions.length);
-  for (const { year, catalogId } of editions) {
+  const years = JSON.parse(readFileSync('contracts/mlb-eras-v1.json')).years;
+  const hashes = JSON.parse(readFileSync('contracts/mlb-era-hashes-v1.json'));
+  assert.equal(sim2.length, years.length);
+  for (const year of years) {
+    const legacy = editions.find((e) => e.year === year);
     const file = sim2.find((n) => n.startsWith('sim2-' + year + '-'));
     assert(file);
     const bytes = read(file);
+    assert.equal(
+      createHash('sha256').update(bytes).digest('hex'),
+      hashes[year],
+      'Unverified season ' + year,
+    );
     assert.equal(
       file,
       'sim2-' +
@@ -31,7 +39,30 @@ if (process.argv.includes('--simulation2') || sim2.length) {
         '.json',
     );
     const bundle = JSON.parse(bytes);
-    assert.equal(bundle.catalogId, catalogId);
+    if (legacy) assert.equal(bundle.catalogId, legacy.catalogId);
+    else {
+      assert.equal(bundle.source.year, year);
+      assert.equal(bundle.template.config.defense.model.year, year);
+      assert.equal(bundle.template.userTeam.id, 'draft:' + year);
+      for (const p of bundle.catalog.players) {
+        const player = bundle.history[p.id];
+        assert(
+          player.id === p.id &&
+            player.year === year &&
+            player.profileId === p.profileId,
+        );
+        assert(
+          player.stints.length &&
+            player.stints.every((s) =>
+              bundle.opponentLabels.some(
+                (team) => team.id === 'representative:' + year + ':' + s.teamId,
+              ),
+            ),
+        );
+        assert.equal(bundle.profiles[p.id].provenance.playerId, p.id);
+        assert.equal(bundle.profiles[p.id].sampleOpportunities, p.pa);
+      }
+    }
     assert.equal(bundle.catalog.defaultBudget, 65);
     assert.equal(bundle.catalog.pricingPolicy, 'mlb-2.1-season-rank-v1');
     assert(
@@ -117,4 +148,4 @@ for (const file of names) {
 }
 // Vite emits this asset from an internal static import even after tree shaking.
 writeFileSync(root + '/.assetsignore', '/assets/defense-2024-*.json\n');
-console.log('Verified MLB beta for', editions.map((e) => e.year).join(', '));
+console.log('Verified MLB beta for', sim2.length || editions.length, 'seasons');

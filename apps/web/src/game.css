@@ -1201,3 +1201,26 @@
   font-size: 0.76rem;
   color: #cee1da;
 }
+
+.decades {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0 0 1rem;
+  width: fit-content;
+  border-bottom: 1px solid #bdc8bb;
+}
+.decades button {
+  background: transparent;
+  color: #476057;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.65rem 0.15rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.decades button[aria-pressed='true'] {
+  color: #a34324;
+  border-color: currentColor;
+}

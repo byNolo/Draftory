@@ -1,4 +1,5 @@
-import { object, type Player } from '../../lib/api/player-data';
+import type { BattingSource } from '../simulation2';
+import { object } from '../../lib/api/player-data';
 import type { BattingLine } from '../../workers/protocol';
 import type { DraftPlayer } from '../draft/engine';
 
@@ -34,7 +35,7 @@ export interface HistoricalBatting {
 }
 // Sum source-grain stints once. Unknown is never silently replaced by zero.
 export function historicalBatting(
-  player: Player,
+  player: BattingSource,
   expected: DraftPlayer,
   year: number,
 ): HistoricalBatting {

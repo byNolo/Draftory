@@ -21,13 +21,17 @@ import {
 import BattingOrderEditor from './BattingOrderEditor';
 import { historicalBatting, type HistoricalBatting } from './batting';
 import SeasonReveal from './SeasonReveal';
-import { leagueOpponents, previewSeason } from '../simulation2';
+import {
+  archivedBatting,
+  leagueOpponents,
+  previewSeason,
+} from '../simulation2';
 import SeasonResults from './SeasonResults';
 import Diamond from './Diamond';
 import { OfferCards } from './DraftBoard';
 import { loadOpponents } from '../opponent-loader';
 import type { OpponentLabel } from './SeasonDashboard';
-import { editions } from '../editions';
+import { playableYears } from '../editions';
 import {
   challengeId,
   PREVIOUS_KEY,
@@ -54,8 +58,14 @@ function differentSeed(previous: string) {
   return seed === previous ? String((BigInt(seed) + 1n) % 4294967296n) : seed;
 }
 const sim2 = import.meta.env.MODE === 'simulation2';
+const decades = [
+  ...new Set(playableYears.map((y) => Math.floor(y / 10) * 10)),
+].map((start) => ({
+  start,
+  years: playableYears.filter((y) => y >= start && y < start + 10),
+}));
 export default function MLBGame() {
-  const [year, setYear] = useState(editions[0].year);
+  const [year, setYear] = useState(playableYears[0]);
   const api = useMemo(() => new BrowserPlayerData(year), [year]);
   const pilot = useMemo(
     () =>
@@ -229,7 +239,8 @@ export default function MLBGame() {
         return [
           id,
           historicalBatting(
-            await api.player(engine.catalog.datasetId, id),
+            archivedBatting(engine.catalog.year, id) ??
+              (await api.player(engine.catalog.datasetId, id)),
             player,
             engine.catalog.year,
           ),
@@ -593,6 +604,25 @@ export default function MLBGame() {
                 Pick real MLB hitters with {PLAYTEST_BUDGET} credits. Set your
                 lineup and simulate 162 games.
               </p>
+              {sim2 && (
+                <div
+                  className="decades"
+                  role="group"
+                  aria-label="Jump to decade"
+                >
+                  {decades.map(({ start, years }) => (
+                    <button
+                      key={start}
+                      type="button"
+                      disabled={busy}
+                      aria-pressed={year >= start && year < start + 10}
+                      onClick={() => setYear(years[0])}
+                    >
+                      {start}s
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="launch">
                 <label>
                   <span className="sr-only">MLB season</span>
@@ -601,11 +631,21 @@ export default function MLBGame() {
                     disabled={busy}
                     onChange={(e) => setYear(Number(e.target.value))}
                   >
-                    {editions.map((e) => (
-                      <option key={e.year} value={e.year}>
-                        {e.year} MLB
-                      </option>
-                    ))}
+                    {sim2
+                      ? decades.map(({ start, years }) => (
+                          <optgroup key={start} label={start + 's'}>
+                            {years.map((y) => (
+                              <option key={y} value={y}>
+                                {y} MLB
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))
+                      : playableYears.map((y) => (
+                          <option key={y} value={y}>
+                            {y} MLB
+                          </option>
+                        ))}
                   </select>
                 </label>
                 <button
@@ -616,6 +656,12 @@ export default function MLBGame() {
                   Start your draft <span aria-hidden="true">→</span>
                 </button>
               </div>
+              {year === 2020 && (
+                <p className="muted">
+                  2020 stats come from a 60-game season. Your team still plays
+                  162.
+                </p>
+              )}
               {!sim2 && year === 2016 && (
                 <p className="muted">
                   2016 throwback · Harder draft, modern rules

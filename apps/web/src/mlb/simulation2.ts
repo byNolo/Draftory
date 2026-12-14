@@ -1,3 +1,4 @@
+import type { Player } from '../lib/api/player-data';
 import type { Catalog, DraftState, Position } from './draft/engine';
 import type { SeasonInput } from './season-input';
 
@@ -19,9 +20,15 @@ interface Skills {
   range: number[];
   catcher: number;
 }
+export type BattingSource = Pick<
+  Player,
+  'id' | 'profileId' | 'year' | 'stints'
+>;
 interface Bundle {
+  history?: Record<string, BattingSource>;
   leagueId?: string;
   opponentLabels?: { id: string; name: string; abbreviation: string }[];
+  source?: { year: number };
   skills?: Record<string, Skills>;
   catalog: Catalog;
   catalogId: string;
@@ -33,8 +40,23 @@ interface Bundle {
 
 declare const __MLB_BUNDLES__: Record<number, string>;
 const editions = new Map<number, Bundle>();
-export async function previewCatalog(original: Catalog) {
-  const year = original.year;
+export function archivedBatting(year: number, id: string) {
+  const data = editions.get(year);
+  const player = data?.history?.[id];
+  if (!player) return undefined;
+  return {
+    ...player,
+    stints: player.stints.map((stint) => ({
+      ...stint,
+      teamName:
+        data?.opponentLabels?.find(
+          (t) => t.id === 'representative:' + year + ':' + stint.teamId,
+        )?.name ?? stint.teamId,
+    })),
+  };
+}
+export async function previewCatalog(year: number, original?: Catalog) {
+  if (!__MLB_BUNDLES__[year]) throw new Error('Unknown edition');
   const response = await fetch(__MLB_BUNDLES__[year]);
   if (!response.ok) throw new Error('Simulation 2.1 data unavailable');
   const bundle: Bundle = await response.json();
@@ -58,27 +80,44 @@ export async function previewCatalog(original: Catalog) {
     )
   )
     throw new Error('Incomplete MLB schedule');
+  if (!original) {
+    if (
+      bundle.catalog.year !== year ||
+      bundle.source?.year !== year ||
+      bundle.catalog.players.some((p) => {
+        const card = bundle.history?.[p.id];
+        return (
+          !card ||
+          card.year !== year ||
+          card.id !== p.id ||
+          card.profileId !== p.profileId
+        );
+      })
+    )
+      throw new Error('Mismatched historical season');
+  }
   return registerPreview(original, bundle);
 }
 
-export function registerPreview(original: Catalog, bundle: Bundle) {
-  const year = original.year;
+export function registerPreview(original: Catalog | undefined, bundle: Bundle) {
   const catalog = bundle.catalog;
   if (
-    bundle.catalogId !== original.id ||
-    catalog.year !== year ||
-    catalog.datasetId !== original.datasetId ||
-    catalog.players.length !== original.players.length ||
-    catalog.players.some(
-      (p, i) =>
-        p.id !== original.players[i].id ||
-        p.profileId !== original.players[i].profileId ||
-        !bundle.profiles[p.id] ||
-        !bundle.running[p.id],
-    )
+    (original &&
+      (bundle.catalogId !== original.id ||
+        catalog.year !== original.year ||
+        catalog.datasetId !== original.datasetId ||
+        catalog.players.length !== original.players.length ||
+        catalog.players.some(
+          (p, i) =>
+            p.id !== original.players[i].id ||
+            p.profileId !== original.players[i].profileId,
+        ))) ||
+    (!original && !bundle.history) ||
+    catalog.players.some((p) => !bundle.profiles[p.id] || !bundle.running[p.id])
   )
     throw new Error('Incompatible Simulation 2.1 data');
-  editions.set(year, bundle);
+  editions.clear();
+  editions.set(catalog.year, bundle);
   return catalog;
 }
 

@@ -20,7 +20,7 @@ const groups = [
       [
         0,
         'Historical hitting',
-        'Each hitter’s season shapes their chances of a hit, walk, strikeout or hit by pitch.',
+        'Pick a season from 2000 through 2025. Each hitter’s stats from that year shape their chances of a hit, walk, strikeout or hit by pitch.',
       ],
       [
         0,

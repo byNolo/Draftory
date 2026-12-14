@@ -87,7 +87,9 @@ test('public surface excludes developer routes, tools and API', async ({
   await expect(page.getByLabel('MLB season')).toHaveValue('2025');
   await expect(page.getByText(/playtest|debug|seed|harness/i)).toHaveCount(0);
 });
-for (const { year } of editions)
+const releaseYears = editions.map((e) => e.year);
+if (sim2) releaseYears.push(2020, 2011, 2000);
+for (const year of releaseYears)
   test(`${year} public draft, native parity and comparison`, async ({
     page,
   }, info) => {
@@ -104,7 +106,18 @@ for (const { year } of editions)
       };
     });
     await page.goto('/?playtest=1');
+    if (sim2) {
+      const picker = page.getByLabel('MLB season');
+      await expect(picker.locator('option')).toHaveCount(26);
+      const decade = Math.floor(year / 10) * 10;
+      await page
+        .getByRole('button', { name: decade + 's', exact: true })
+        .click();
+      await expect(picker).toHaveValue(String(Math.min(2025, decade + 9)));
+    }
     await page.getByLabel('MLB season').selectOption(String(year));
+    if (year === 2020)
+      await expect(page.getByText(/60-game season/)).toBeVisible();
     await page.getByText('Start your draft').click();
     await expect(page.locator('.pick-button').first()).toBeEnabled();
     await expect(page.getByText(/playtest|debug|seed|harness/i)).toHaveCount(0);
@@ -113,6 +126,15 @@ for (const { year } of editions)
         (u) => u.includes('/players-') && !u.includes('players-' + year),
       ),
     ).toEqual([]);
+    if (sim2 && !editions.some((e) => e.year === year)) {
+      await page.reload();
+      await expect(page.locator('.pick-button').first()).toBeEnabled();
+      expect(
+        urls.filter(
+          (u) => /sim2-\d{4}-/.test(u) && !u.includes('sim2-' + year + '-'),
+        ),
+      ).toEqual([]);
+    }
     await play(page);
     if (sim2) {
       const score = await page.locator('.scoreboard h2').innerText();
@@ -315,4 +337,31 @@ if (sim2)
     expect(
       await page.evaluate(() => localStorage.getItem('draftory.mlb.sim2.v1')),
     ).toBe('legacy');
+  });
+
+if (sim2)
+  test('all historical seasons open and switch without stale offers', async ({
+    page,
+  }, info) => {
+    test.setTimeout(180000);
+    await page.goto('/');
+    const picker = page.getByLabel('MLB season');
+    await page.screenshot({
+      path: 'target/era-picker-' + info.project.name + '.png',
+      scale: 'css',
+    });
+    const years = Array.from({ length: 26 }, (_, i) => 2025 - i);
+    for (const year of years) {
+      await picker.selectOption(String(year));
+      await page.getByText('Start your draft').click();
+      await expect(page.locator('.pick-button').first()).toBeEnabled({
+        timeout: 15000,
+      });
+      await expect(page.locator('.offer .slash').first()).toBeVisible();
+      await expect(page.locator('.draft-heading .eyebrow')).toContainText(
+        year + ' MLB',
+      );
+      await page.getByRole('button', { name: 'Change season' }).click();
+      await expect(picker).toHaveValue(String(year));
+    }
   });

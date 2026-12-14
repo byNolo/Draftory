@@ -1,5 +1,5 @@
 import { previewCatalog } from '../simulation2';
-import { edition } from '../editions';
+import { edition, isArchiveYear } from '../editions';
 import url2016 from '../../generated/mlb-draft-2016-v2.json?url';
 import url from '../../../../../data/publications/mlb-draft-2024-v2.json?url';
 import url2025 from '../../../../../data/publications/mlb-draft-2025-v2.json?url';
@@ -58,8 +58,9 @@ export async function loadPublishedCatalog(year = 2024): Promise<Catalog> {
 }
 
 export async function loadCatalog(year = 2024): Promise<Catalog> {
+  if (isArchiveYear(year)) return previewCatalog(year);
   const original = await loadPublishedCatalog(year);
   return import.meta.env.MODE === 'simulation2'
-    ? previewCatalog(original)
+    ? previewCatalog(year, original)
     : original;
 }

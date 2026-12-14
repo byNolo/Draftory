@@ -18,7 +18,7 @@ const editions = JSON.parse(
 const sim2 = json.filter((n) => n.startsWith('sim2-'));
 if (process.argv.includes('--simulation2') || sim2.length) {
   const years = JSON.parse(readFileSync('contracts/mlb-eras-v1.json')).years;
-  const hashes = JSON.parse(readFileSync('contracts/mlb-era-hashes-v1.json'));
+  const hashes = JSON.parse(readFileSync('contracts/mlb-staff-hashes-v1.json'));
   assert.equal(sim2.length, years.length);
   for (const year of years) {
     const legacy = editions.find((e) => e.year === year);
@@ -78,10 +78,21 @@ if (process.argv.includes('--simulation2') || sim2.length) {
     assert.equal(bundle.template.schemaVersion, '1.6.0');
     assert.equal(bundle.template.modelVersion, 'full-league-162-v1');
     assert.equal(bundle.template.games, 162);
+    assert.equal(bundle.template.pitchingEnvironment.mode, 'opponentStaffV1');
+    assert.equal(bundle.template.userTeam.environment.staff, undefined);
     assert.equal(new Set(bundle.opponentLabels.map((t) => t.id)).size, 30);
     assert.equal(bundle.template.opponents.length, 30);
     bundle.template.opponents.forEach((team, i) => {
       const label = bundle.opponentLabels[i];
+      assert(label.staffCounts.pa > 0);
+      for (const key of ['strikeout', 'walk', 'homeRun']) {
+        const multiplier = team.environment.staff[key];
+        assert(
+          Number.isInteger(multiplier) &&
+            multiplier >= 500000 &&
+            multiplier <= 1500000,
+        );
+      }
       assert(
         team.id.startsWith('representative:' + year + ':') &&
           team.id === label.id &&

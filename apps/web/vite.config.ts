@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
       ? eras.years.map((year) => {
           const source = readFileSync(
             new URL(
-              '../../target/simulation-2/league/sim2-' + year + '.json',
+              '../../target/simulation-2/pitching/sim2-' + year + '.json',
               import.meta.url,
             ),
           );

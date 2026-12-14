@@ -1,3 +1,4 @@
+import type { OpponentLabel } from './game/SeasonDashboard';
 import type { Player } from '../lib/api/player-data';
 import type { Catalog, DraftState, Position } from './draft/engine';
 import type { SeasonInput } from './season-input';
@@ -27,7 +28,7 @@ export type BattingSource = Pick<
 interface Bundle {
   history?: Record<string, BattingSource>;
   leagueId?: string;
-  opponentLabels?: { id: string; name: string; abbreviation: string }[];
+  opponentLabels?: OpponentLabel[];
   source?: { year: number };
   skills?: Record<string, Skills>;
   catalog: Catalog;
@@ -58,7 +59,7 @@ export function archivedBatting(year: number, id: string) {
 export async function previewCatalog(year: number, original?: Catalog) {
   if (!__MLB_BUNDLES__[year]) throw new Error('Unknown edition');
   const response = await fetch(__MLB_BUNDLES__[year]);
-  if (!response.ok) throw new Error('Simulation 2.1 data unavailable');
+  if (!response.ok) throw new Error('Simulation 2.2 data unavailable');
   const bundle: Bundle = await response.json();
   if (
     bundle.catalog.pricingPolicy !== 'mlb-2.1-season-rank-v1' ||
@@ -72,6 +73,7 @@ export async function previewCatalog(year: number, original?: Catalog) {
     throw new Error('Missing player abilities');
   if (
     !bundle.leagueId ||
+    bundle.template.pitchingEnvironment.mode !== 'opponentStaffV1' ||
     bundle.template.modelVersion !== 'full-league-162-v1' ||
     bundle.template.opponents.length !== 30 ||
     bundle.opponentLabels?.length !== 30 ||
@@ -115,7 +117,7 @@ export function registerPreview(original: Catalog | undefined, bundle: Bundle) {
     (!original && !bundle.history) ||
     catalog.players.some((p) => !bundle.profiles[p.id] || !bundle.running[p.id])
   )
-    throw new Error('Incompatible Simulation 2.1 data');
+    throw new Error('Incompatible Simulation 2.2 data');
   editions.clear();
   editions.set(catalog.year, bundle);
   return catalog;

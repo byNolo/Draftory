@@ -425,11 +425,13 @@ export default function MLBGame() {
         errorAvoidance: defenseEnabled,
         assemblyMs,
         opponentPublicationId: opponents.id,
-        opponents: opponents.opponents.map(({ id, name, abbreviation }) => ({
-          id,
-          name,
-          abbreviation,
-        })),
+        opponents: sim2
+          ? leagueOpponents(year).opponents
+          : opponents.opponents.map(({ id, name, abbreviation }) => ({
+              id,
+              name,
+              abbreviation,
+            })),
         ...(defense
           ? {
               defense: {
@@ -594,7 +596,7 @@ export default function MLBGame() {
           <section className="welcome">
             <div className="welcome-copy">
               <p className="kicker">
-                {sim2 ? 'MLB · Simulation 2.1' : 'Season challenge'}
+                {sim2 ? 'MLB · Simulation 2.2' : 'Season challenge'}
               </p>
               <h1>
                 Draft your nine.
@@ -806,7 +808,7 @@ export default function MLBGame() {
                   <div className="opening">
                     <span>
                       Fixed lineups · {sim2 ? '30 opponents' : 'Nine opponents'}{' '}
-                      · Standard pitching
+                      · {sim2 ? 'Team pitching' : 'Standard pitching'}
                     </span>
                     <button
                       className="primary"
@@ -859,7 +861,11 @@ export default function MLBGame() {
                             <h3>Ready for opening day?</h3>
                             <p>
                               Face {sim2 ? 'all 30' : 'nine'} {year} teams with
-                              fixed lineups and standard pitching.
+                              fixed lineups and{' '}
+                              {sim2
+                                ? 'pitching based on each team’s season'
+                                : 'standard pitching'}
+                              .
                             </p>
                           </>
                         )}

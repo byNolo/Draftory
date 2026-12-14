@@ -155,6 +155,18 @@ for (const year of releaseYears)
       expect(input.schemaVersion).toBe('1.6.0');
       expect(input.modelVersion).toBe('full-league-162-v1');
       expect(input.opponents).toHaveLength(30);
+      expect(input.pitchingEnvironment.mode).toBe('opponentStaffV1');
+      expect(input.userTeam.environment.staff).toBeUndefined();
+      expect(input.opponents[0].environment.staff.strikeout).toBeGreaterThan(0);
+      await page
+        .getByRole('button', { name: 'View game 1', exact: true })
+        .click();
+      await expect(page.locator('.game-detail')).toContainText(
+        year + ' pitching',
+      );
+      await expect(page.locator('.game-detail')).toContainText(
+        'home runs allowed',
+      );
       const clubs = page.locator('#opponent-summary tbody tr');
       await expect(clubs).toHaveCount(30);
       expect(await clubs.locator('th').allTextContents()).not.toContainEqual(
@@ -302,6 +314,9 @@ if (sim2)
       localStorage.setItem('draftory.mlb.sim2.v1', 'legacy'),
     );
     await page.goto('/#simulation-status');
+    await expect(
+      page.getByText('Opponent pitching', { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText(/65 credits in every season/)).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'Simulation status' }),

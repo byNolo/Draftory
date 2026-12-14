@@ -1,6 +1,8 @@
 # MLB seasons from 2000 to 2025
 
-The Simulation 2.1 beta lists 26 seasons in three decades. Draft and simulate a single year at a time. The original 2016, 2024 and 2025 catalogs keep their IDs, prices and browser saves. For additional years the browser loads historical batting stints and simulation data together in one content-hashed file when a draft begins. It discards the previous season bundle on a successful switch.
+The Simulation 2.2 beta lists 26 seasons in three decades. Draft and simulate a single year at a time. The original 2016, 2024 and 2025 catalogs keep their IDs, prices and browser saves. For additional years the browser loads historical batting stints and simulation data together in one content-hashed file when a draft begins. It discards the previous season bundle on a successful switch.
+
+See [opponent pitching](PITCHING.md) for the validation and replay comparison. The balance table below records the original league-average controls.
 
 ## What carries across eras
 
@@ -31,6 +33,10 @@ foreach ($year in 2025..2000) {
 }
 Remove-Item Env:ERA_YEAR, Env:BALANCE_POOL
 node scripts/era-report.mjs --verify
+# Build the opponent pitching profiles after verifying the league-average controls.
+$years = 2000..2025
+python -m draftory_data.pitching @years
+python -m draftory_data.pitching
 npm run build:beta2
 npm run check:release
 $env:DRAFTORY_SIMULATION = '2'

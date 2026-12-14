@@ -108,9 +108,14 @@ const groups = [
         'Each opponent’s team fielding record can affect singles with the bases empty. Individual opponent fielders use average error and throwing rates.',
       ],
       [
+        0,
+        'Opponent pitching',
+        'Each staff’s strikeouts, walks and home runs allowed change your hitters’ chances. Smaller samples count less. Your team pitches at the league average for that year.',
+      ],
+      [
         2,
         'Individual pitchers',
-        'Both teams face league-average pitching. There are no rotations, bullpens or pitching changes.',
+        'Each opponent uses one team rating for the entire game. There are no rotations, bullpens or pitching changes.',
       ],
     ],
   ],
@@ -159,7 +164,7 @@ export default function SimulationStatus() {
   return (
     <main className="sim-guide">
       <div className="guide-head">
-        <p className="kicker">MLB · Simulation 2.1</p>
+        <p className="kicker">MLB · Simulation 2.2</p>
         <h1 id="sim-heading" tabIndex={-1}>
           Simulation <em>status</em>
         </h1>

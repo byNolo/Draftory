@@ -232,7 +232,10 @@ export default function SeasonResults({
         {b.schemaVersion === '1.3.0'
           ? 'Opponent team defense'
           : 'Opponent defense: neutral'}{' '}
-        · Standardized pitching
+        ·{' '}
+        {b.schemaVersion === '1.3.0'
+          ? 'Opponent pitching by team'
+          : 'Standardized pitching'}
       </p>
       <h3 id="season-batting">Season batting</h3>
 

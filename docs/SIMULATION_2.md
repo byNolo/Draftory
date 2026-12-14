@@ -141,7 +141,7 @@ The table gives the sum of held-back reductions in squared probability error, fo
 
 ## Simulation 2.1 beta release
 
-After generating the comparison files, [30-club bundles](SCHEDULE_AUDIT.md#full-league-release) and [additional editions](MLB_ERAS.md), run these commands from PowerShell. The build emits three content-hashed bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
+After generating the comparison files, [30-club bundles](SCHEDULE_AUDIT.md#full-league-release) and [additional editions](MLB_ERAS.md), run these commands from PowerShell. Include the [Simulation 2.2 staff profiles](PITCHING.md) before building. The build emits 26 content-hashed season bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
 
 ```powershell
 npm run build:beta2
@@ -150,7 +150,7 @@ $env:DRAFTORY_SIMULATION = '2'
 npm run test:release
 ```
 
-Use the [MLB release procedure](MLB_BETA.md#review-and-release) for deployment and hosted verification. The original build:release command regenerates the older comparison build in the same folder. Always run build:beta2 last before verifying a Simulation 2.1 candidate. The Simulation 2.0 Cloudflare version was 2e8b99b2-c930-4ad6-8540-6e19c5cc6c1e.
+Use the [MLB release procedure](MLB_BETA.md#review-and-release) for deployment and hosted verification. The original build:release command regenerates the older comparison build in the same folder. Always run build:beta2 last before verifying a Simulation 2.2 candidate. The Simulation 2.0 Cloudflare version was 2e8b99b2-c930-4ad6-8540-6e19c5cc6c1e.
 
 Update SimulationStatus.tsx with any change to playable rules. The guide at [Simulation status](https://draftory-mlb.draftory.workers.dev/#simulation-status) ships in the simulation2 build. It preserves the mounted game during navigation. The older beta's draft and comparison records use separate keys because price and eligibility checks depend on the original catalog.
 

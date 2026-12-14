@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SeasonDashboard as Dashboard } from '../../workers/protocol';
 
-export type OpponentLabel = { id: string; name: string; abbreviation: string };
+export type OpponentLabel = {
+  id: string;
+  name: string;
+  abbreviation: string;
+  staffCounts?: { k: number; walk: number; hr: number; pa: number };
+};
 export default function SeasonDashboard({
   dashboard: d,
   year,
@@ -27,6 +32,7 @@ export default function SeasonDashboard({
       (outcome === 'all' || g.won === (outcome === 'wins')),
   );
   const game = d.games.find((g) => g.gameNumber === selected);
+  const staff = game && names.get(game.opponentId)?.staffCounts;
   const last = d.games.at(-1)!;
   const path =
     'M 30 155 ' +
@@ -235,6 +241,13 @@ export default function SeasonDashboard({
               Game {game.gameNumber} · {game.userHome ? 'vs' : 'at'}{' '}
               {label(game.opponentId)}
             </h4>
+            {staff && (
+              <p className="muted">
+                {year} pitching · {((100 * staff.k) / staff.pa).toFixed(1)}%
+                strikeouts · {((100 * staff.walk) / staff.pa).toFixed(1)}% walks
+                · {((100 * staff.hr) / staff.pa).toFixed(1)}% home runs allowed
+              </p>
+            )}
             <p>
               <strong>
                 {game.won ? 'Win' : 'Loss'} {game.score[0]}–{game.score[1]}

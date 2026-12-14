@@ -20,7 +20,12 @@ export function challengeId(
   return JSON.stringify([
     isArchiveYear(year) ? { year } : edition(year),
     ...(import.meta.env?.MODE === 'simulation2'
-      ? [draft.catalogId, 'opportunity-nine-inning-v1', 'full-league-162-v1']
+      ? [
+          draft.catalogId,
+          'opportunity-nine-inning-v1',
+          'full-league-162-v1',
+          'opponentStaffV1',
+        ]
       : []),
     RULES,
     REROLL_RULES,

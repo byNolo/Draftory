@@ -1,0 +1,162 @@
+// From repo root after building the local Simulation 2.0 preview and release balance example.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawn, fork } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import assert from 'node:assert/strict';
+import {
+  DEFAULTS,
+  DraftEngine,
+  POSITIONS,
+  openPositions,
+} from '../apps/web/src/mlb/draft/engine.ts';
+import {
+  registerPreview,
+  previewSeason,
+} from '../apps/web/src/mlb/simulation2.ts';
+
+const root = 'target/simulation-2';
+const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const budgets = [60, 65, 70, 75, 80];
+const generated = 'apps/web/src/generated';
+const count = 85;
+async function run(budget) {
+  const child = spawn('target/release/examples/balance', [], {
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  const done = once(child, 'close');
+  const rows = [];
+  let index = 0;
+  createInterface({ input: child.stdout }).on('line', (line) => {
+    const wins = JSON.parse(line);
+    assert.equal(wins.length, 10);
+    rows[index++].wins = wins;
+  });
+  for (const year of [2025, 2024, 2016]) {
+    const bundle = read(root + '/preview/sim2-' + year + '.json');
+    const catalog = registerPreview(
+      read(
+        (year === 2016 ? generated : 'data/publications') +
+          '/mlb-draft-' +
+          year +
+          '-v2.json',
+      ),
+      bundle,
+    );
+    const engine = new DraftEngine(catalog, { ...DEFAULTS, budget });
+    const dir = generated + '/browser-' + year + '/';
+    const stats = new Map(
+      Object.entries(read(dir + 'manifest.json').players).map(([id, key]) => {
+        const total = (k) =>
+          readPlayer.stints.reduce((n, s) => n + s.counts[k], 0);
+        const readPlayer = read(dir + key + '.json').player;
+        const hits = total('H'),
+          free = total('BB') + total('HBP'),
+          ab = total('AB');
+        const obp = (hits + free) / (ab + free + total('SF'));
+        const slg =
+          (hits + total('2B') + 2 * total('3B') + 3 * total('HR')) / ab;
+        assert(Number.isFinite(obp + slg));
+        return [id, { obp, slg, ops: obp + slg }];
+      }),
+    );
+    const ops = (id) => stats.get(id).ops;
+    const defense = (id, pos) =>
+      1 - (bundle.field[id][pos]?.errorRatio ?? 1000000) / 1000000;
+    for (let seed = 1; seed <= count; seed++) {
+      for (const strategy of ['first', 'ops', 'value']) {
+        let d = engine.start(String(seed)),
+          forced = 0;
+        while (d.status === 'drafting') {
+          const slots = openPositions(d);
+          const allowance = d.remainingBudget / slots.length;
+          const score = (id) => {
+            if (strategy === 'first') return 0;
+            if (strategy === 'ops') return ops(id);
+            const p = engine.player(id);
+            const flexible = p.positions.filter(
+              (pos) => slots.includes(pos) && pos !== 'DH',
+            ).length;
+            return (
+              ops(id) +
+              0.04 * defense(id, slots[0]) +
+              0.005 * Math.max(0, flexible - 1) -
+              (slots.length === 1 ? 0 : 0.01 * Math.max(0, p.price - allowance))
+            );
+          };
+          forced += Number(d.offers.length === 1);
+          d = engine.select(
+            d,
+            [...d.offers].sort((a, b) => score(b) - score(a))[0],
+          );
+        }
+        if (strategy === 'value') {
+          // Take improving legal swaps, keeping the same nine hitters.
+          for (const { playerId: id } of d.history) {
+            const from = d.history.find((p) => p.playerId === id).position;
+            const gain = (to) => {
+              const other = d.history.find((p) => p.position === to).playerId;
+              return (
+                defense(id, to) +
+                defense(other, from) -
+                defense(id, from) -
+                defense(other, to)
+              );
+            };
+            const best = engine
+              .destinations(d, id)
+              .sort((a, b) => gain(b) - gain(a))[0];
+            if (best && gain(best) > 0) d = engine.move(d, id, best);
+          }
+        }
+        const lineup = POSITIONS.map(
+          (pos) => d.history.find((p) => p.position === pos).playerId,
+        );
+        assert.equal(new Set(lineup).size, 9);
+        assert(d.remainingBudget >= 0);
+        for (const policy of strategy === 'value'
+          ? ['value', 'ordered']
+          : [strategy]) {
+          const order = [...lineup];
+          if (policy === 'ordered') {
+            order.sort((a, b) => ops(b) - ops(a));
+            const lead = order
+              .slice(0, 5)
+              .sort((a, b) => stats.get(b).obp - stats.get(a).obp)[0];
+            order.splice(order.indexOf(lead), 1);
+            order.unshift(lead);
+            const power = order
+              .slice(2, 5)
+              .sort((a, b) => stats.get(b).slg - stats.get(a).slg)[0];
+            order.splice(order.indexOf(power), 1);
+            order.splice(3, 0, power);
+          }
+          rows.push({
+            year,
+            budget,
+            seed,
+            policy,
+            forced,
+            spent: budget - d.remainingBudget,
+          });
+          const input = previewSeason(year, d, order, String(seed * 10));
+          if (!child.stdin.write(JSON.stringify(input) + '\n'))
+            await once(child.stdin, 'drain');
+        }
+      }
+    }
+    console.log(year, budget, index * 10);
+  }
+  child.stdin.end();
+  assert.equal((await done)[0], 0);
+  assert.equal(index, 3 * 4 * count);
+  writeFileSync(root + '/pass-' + budget + '.json', JSON.stringify(rows));
+}
+if (process.argv[2]) await run(Number(process.argv[2]));
+else
+  await Promise.all(
+    budgets.map(async (b) => {
+      const [code] = await once(fork(process.argv[1], [String(b)]), 'exit');
+      assert.equal(code, 0);
+    }),
+  );

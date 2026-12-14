@@ -372,3 +372,30 @@ fn neutral_opportunities_replay_and_versions_are_isolated() {
     fast.user_team.lineup[0].skills.as_mut().unwrap().advance = 150_001;
     assert!(fast.validate().is_err());
 }
+
+#[test]
+fn range_is_specific_to_the_assigned_position() {
+    let mut s = skilled();
+    let neutral = simulate_season(s.clone()).unwrap();
+    let id = s.config.defense.as_ref().unwrap().assignments[4]
+        .batting_profile_id
+        .clone();
+    let ss = s
+        .user_team
+        .lineup
+        .iter()
+        .position(|b| b.profile_id == id)
+        .unwrap();
+    s.user_team.lineup[ss].skills.as_mut().unwrap().range[1] = 10000;
+    assert_eq!(neutral.games, simulate_season(s.clone()).unwrap().games);
+    s.user_team.lineup[ss].skills.as_mut().unwrap().range[3] = 10000;
+    assert_ne!(neutral.games, simulate_season(s.clone()).unwrap().games);
+    let d = std::sync::Arc::make_mut(s.config.defense.as_mut().unwrap());
+    let (left, right) = d.assignments.split_at_mut(4);
+    std::mem::swap(
+        &mut left[1].batting_profile_id,
+        &mut right[0].batting_profile_id,
+    );
+    std::mem::swap(&mut left[1].player_id, &mut right[0].player_id);
+    assert_eq!(neutral.games, simulate_season(s).unwrap().games);
+}

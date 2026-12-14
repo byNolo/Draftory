@@ -94,3 +94,76 @@ pub(crate) fn advancement(
         (ticket as i32) < sum
     })
 }
+
+use crate::{ContextualModel, GameInput, PlateAppearance, SplitMix64};
+
+/// Contributions are already weighted by the zone's share of eligible contact.
+/// Assign by profile identity, never by batting slot.
+pub(crate) fn assigned(input: &GameInput) -> (i32, i32) {
+    let d = input.config.defense.as_ref().expect("validated defense");
+    let team = if input.teams.away.id == d.team_id {
+        &input.teams.away
+    } else {
+        &input.teams.home
+    };
+    let mut range = 0;
+    let mut catcher = 0;
+    for (slot, p) in d.assignments.iter().enumerate() {
+        let skills = team
+            .lineup
+            .iter()
+            .find(|b| b.profile_id == p.batting_profile_id)
+            .and_then(|b| b.skills.as_ref())
+            .expect("validated fielder");
+        if slot == 0 {
+            catcher = skills.catcher;
+        } else {
+            range += skills.range[slot - 1];
+        }
+    }
+    (range, catcher)
+}
+
+/// Only clean singles and ordinary outs with nobody on can trade places.
+/// Keep errors, extra-base hits, and runners thrown out stretching hits intact.
+pub(crate) fn convert(
+    model: &ContextualModel,
+    cell: &TransitionCell,
+    index: usize,
+    shift: i32,
+    weights: (u32, u32),
+    rng: &mut SplitMix64,
+) -> Option<(PlateAppearance, usize)> {
+    if shift == 0 || cell.base_mask != 0 {
+        return None;
+    }
+    let (from, to, kind, event, source) = match (cell.event, shift > 0) {
+        (ContextEvent::Single, true) => (
+            1,
+            0,
+            ContextEvent::OtherContact,
+            PlateAppearance::OtherContact,
+            weights.0,
+        ),
+        (ContextEvent::OtherContact, false) => (
+            0,
+            1,
+            ContextEvent::Single,
+            PlateAppearance::Single,
+            weights.1,
+        ),
+        _ => return None,
+    };
+    let c = &cell.choices[index];
+    if c.destinations[0] != from || c.reach.is_some() || source == 0 {
+        return None;
+    }
+    let target = model
+        .cell(kind, cell.outs, 0)
+        .choices
+        .iter()
+        .position(|x| x.destinations[0] == to && x.reach.is_none() && x.weight > 0)?;
+    (u64::from(rng.ticket()) * u64::from(source)
+        < u64::from(shift.unsigned_abs()) * u64::from(weights.0 + weights.1))
+    .then_some((event, target))
+}

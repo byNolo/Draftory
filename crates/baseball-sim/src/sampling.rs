@@ -175,6 +175,13 @@ pub(crate) fn simulate_game_prepared(
     let running = skills || input.schema_version == crate::RUNNING_INPUT_VERSION;
     let mut attempts =
         SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5342_322d_4353_3201);
+    let (range, _catcher) = if skills {
+        crate::skills::assigned(&input)
+    } else {
+        (0, 0)
+    };
+    let mut field_draw =
+        SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5241_4e47_4500_0001);
     let mut game = Game::from_validated(input);
     while game.snapshot().status == GameStatus::InProgress {
         if running
@@ -213,6 +220,18 @@ pub(crate) fn simulate_game_prepared(
                             .expect("validated transition distribution")
                     })
             };
+            let shift = if defensive_side == Some(side) {
+                range
+            } else {
+                0
+            };
+            let weights = (
+                distribution.cumulative[0],
+                WEIGHT_SCALE - distribution.cumulative[7],
+            );
+            let (event, index) =
+                crate::skills::convert(model, cell, index, shift, weights, &mut field_draw)
+                    .unwrap_or((event, index));
             game.apply_contextual_event(event, index)?;
         } else {
             game.apply_event(event)?;

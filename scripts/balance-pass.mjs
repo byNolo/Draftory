@@ -24,7 +24,9 @@ assert(
   ['preview', 'skills', 'repriced', 'remeasured', 'lighter'].includes(pool),
 );
 const generated = 'apps/web/src/generated';
-const era = Number(process.env.ERA_YEAR);
+const era = Number(process.argv[3] ?? process.env.ERA_YEAR);
+const staff = process.env.STAFF_COMPARE === '1';
+if (staff) assert(era);
 const audit = era ? 'league' : process.env.SCHEDULE_AUDIT;
 if (era) assert(read('contracts/mlb-eras-v1.json').years.includes(era));
 if (audit)
@@ -55,7 +57,7 @@ async function run(budget) {
     const bundle = read(
       root +
         '/' +
-        (audit === 'league' ? 'league' : pool) +
+        (staff ? 'pitching' : audit === 'league' ? 'league' : pool) +
         '/sim2-' +
         year +
         '.json',
@@ -259,7 +261,10 @@ async function run(budget) {
   assert.equal(index, (era ? 1 : 3) * (audit ? 1 : 4) * count);
   writeFileSync(
     audit
-      ? root + '/schedule-' + (era || audit) + '.json'
+      ? root +
+          (staff ? '/staff-pass-' : '/schedule-') +
+          (era || audit) +
+          '.json'
       : root +
           '/pass-' +
           (pool === 'preview' ? '' : pool + '-') +

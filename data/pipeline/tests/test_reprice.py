@@ -1,0 +1,31 @@
+from fractions import Fraction
+
+import pytest
+
+from draftory_data.reprice import LIGHTER, centered, quotes
+from draftory_data.source import DataError
+
+
+def test_prices_are_relative_monotone_and_ties_share_a_price():
+    values = {str(i): Fraction(i) for i in range(101)}
+    costs = quotes(values)
+    assert list(costs.values()) == sorted(costs.values())
+    assert (costs["0"], costs["50"], costs["90"], costs["100"]) == (1, 4, 10, 30)
+    live = quotes(values, LIGHTER)
+    assert list(live.values()) == sorted(live.values())
+    assert (live["0"], live["50"], live["93"], live["100"]) == (1, 4, 9, 30)
+    assert costs == quotes({k: 2 * v - 1000 for k, v in reversed(values.items())})
+    assert quotes({"a": 1, "b": 1}) == {"a": 4, "b": 4}
+
+
+def test_shared_roster_effects_cancel_and_missing_positions_fail():
+    players = [dict(id="a", positions=["DH"]), dict(id="b", positions=["SS", "2B", "DH"])]
+    trials = [f"{s}-{i}" for s in ("first", "cheapest", "ops") for i in range(1, 9)]
+    data = {
+        "a": [(t, "DH", i) for i, t in enumerate(trials)],
+        "b": [(t, "SS" if i % 2 else "2B", i + 4) for i, t in enumerate(trials)],
+    }
+    assert centered(players, data) == {"a": -2, "b": 2}
+    data["b"] = [(t, "SS", d) for t, _, d in data["b"]]
+    with pytest.raises(DataError):
+        centered(players, data)

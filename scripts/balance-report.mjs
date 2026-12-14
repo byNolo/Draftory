@@ -2,9 +2,17 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const budgets = [60, 65, 70, 75, 80];
+const pool = process.env.BALANCE_POOL ?? 'preview';
+assert(['preview', 'skills', 'repriced', 'remeasured'].includes(pool));
 const rows = budgets.flatMap((b) => {
   const data = JSON.parse(
-    readFileSync('target/simulation-2/pass-' + b + '.json', 'utf8'),
+    readFileSync(
+      'target/simulation-2/pass-' +
+        (pool === 'preview' ? '' : pool + '-') +
+        b +
+        '.json',
+      'utf8',
+    ),
   );
   assert(data.every((x) => x.budget === b));
   return data;

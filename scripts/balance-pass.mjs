@@ -1,4 +1,5 @@
-// From repo root after building the local Simulation 2.0 preview and release balance example.
+// From repo root with the release balance example. BALANCE_POOL selects
+// the archived 2.0 preview, current 2.1 skills or a repriced comparison.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawn, fork } from 'node:child_process';
 import { once } from 'node:events';
@@ -18,6 +19,8 @@ import {
 const root = 'target/simulation-2';
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const budgets = [60, 65, 70, 75, 80];
+const pool = process.env.BALANCE_POOL ?? 'preview';
+assert(['preview', 'skills', 'repriced', 'remeasured'].includes(pool));
 const generated = 'apps/web/src/generated';
 const count = 85;
 async function run(budget) {
@@ -33,7 +36,7 @@ async function run(budget) {
     rows[index++].wins = wins;
   });
   for (const year of [2025, 2024, 2016]) {
-    const bundle = read(root + '/preview/sim2-' + year + '.json');
+    const bundle = read(root + '/' + pool + '/sim2-' + year + '.json');
     const catalog = registerPreview(
       read(
         (year === 2016 ? generated : 'data/publications') +
@@ -61,8 +64,25 @@ async function run(budget) {
       }),
     );
     const ops = (id) => stats.get(id).ops;
-    const defense = (id, pos) =>
-      1 - (bundle.field[id][pos]?.errorRatio ?? 1000000) / 1000000;
+    // Scouting heuristic only. Never consult a simulated outcome to select a hitter.
+    const defense = (id, pos) => {
+      const error =
+        1 - (bundle.field[id][pos]?.errorRatio ?? 1000000) / 1000000;
+      if (!bundle.skills) return error;
+      const skill = bundle.skills[id];
+      const zone = ['1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'].indexOf(pos);
+      return (
+        error +
+        (pos === 'C'
+          ? skill.catcher / 400000
+          : (skill.range[zone] ?? 0) / 10000)
+      );
+    };
+    const running = (id) =>
+      bundle.skills
+        ? bundle.skills[id].advance / 10000000 +
+          (bundle.running[id].sb - 2 * bundle.running[id].cs) / 10000000
+        : 0;
     for (let seed = 1; seed <= count; seed++) {
       for (const strategy of ['first', 'ops', 'value']) {
         let d = engine.start(String(seed)),
@@ -79,6 +99,7 @@ async function run(budget) {
             ).length;
             return (
               ops(id) +
+              running(id) +
               0.04 * defense(id, slots[0]) +
               0.005 * Math.max(0, flexible - 1) -
               (slots.length === 1 ? 0 : 0.01 * Math.max(0, p.price - allowance))
@@ -131,6 +152,17 @@ async function run(budget) {
             order.splice(order.indexOf(power), 1);
             order.splice(3, 0, power);
           }
+          if (bundle.skills) {
+            assert.deepEqual(
+              engine.replay(
+                d.seed,
+                d.history.map((p) => p.playerId),
+                d.rerollRounds,
+                d.history.map((p) => p.layout),
+              ),
+              d,
+            );
+          }
           rows.push({
             year,
             budget,
@@ -150,10 +182,16 @@ async function run(budget) {
   child.stdin.end();
   assert.equal((await done)[0], 0);
   assert.equal(index, 3 * 4 * count);
-  writeFileSync(root + '/pass-' + budget + '.json', JSON.stringify(rows));
+  writeFileSync(
+    root + '/pass-' + (pool === 'preview' ? '' : pool + '-') + budget + '.json',
+    JSON.stringify(rows),
+  );
 }
-if (process.argv[2]) await run(Number(process.argv[2]));
-else
+if (process.argv[2]) {
+  const budget = Number(process.argv[2]);
+  assert(budgets.includes(budget));
+  await run(budget);
+} else
   await Promise.all(
     budgets.map(async (b) => {
       const [code] = await once(fork(process.argv[1], [String(b)]), 'exit');

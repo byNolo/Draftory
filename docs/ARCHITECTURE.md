@@ -3,6 +3,23 @@
 **Version:** 0.1 (2026-10-25)  
 **Status:** Proposed implementation baseline; document deviations as decisions are tested.
 
+## MLB beta decision · 2026-12-14
+
+**Keep static season data and browser simulation for casual play.** Draftory is a casual baseball simulator. Players can draft and replay seasons without a database round trip or server compute for each game. The API and D1 sections below describe the original architecture and remain relevant to the alpha and developer tools.
+
+### How delivery changed
+
+- **October 2026.** The playable alpha fetched player records, dataset metadata and the selected lineup’s batting profiles through the Worker API backed by D1 (commit `40e0e68`). A browser Web Worker ran the Rust/WASM simulation.
+- **November 20.** The alpha deployment record lists static profiles for 526 players in 2024 and 537 in 2025. The Worker retained its D1 binding. The release record covers signed-out access checks only, so it does not confirm authenticated gameplay traffic.
+- **December 12.** Commit `f6b0cfc` recorded the switch from `PlayerDataClient` to `BrowserPlayerData`. The [MLB release plan](MLB_RELEASE_PLAN.md) separated the public game from the alpha. Commit `adac723` introduced [draftory-mlb](../wrangler.mlb.json) with static assets and no D1 binding.
+- **Simulation 2.2.** Python prepares [season data](MLB_ERAS.md) offline. The [web build](../apps/web/vite.config.ts) packages a content-hashed JSON bundle per year. The [browser](../apps/web/src/mlb/simulation2.ts) fetches the selected season, runs Rust/WASM locally and keeps drafts in browser storage.
+
+### Trade-offs and when to revisit
+
+Players can inspect downloaded ratings and probabilities. Updating these files requires a new publication. An API could control which records are served, but any values sent to the browser remain visible. Local results are suitable for personal play and carry no independent verification.
+
+Revisit storage if players need cross-device saves. Revisit server-side validation and deterministic replay before introducing competitive rankings or prizes. If ratings must stay private, the calculations that use them must also stay on the server. None of these changes is required for the current game.
+
 ## 1. Design goals
 
 - Run ordinary baseball simulations in browsers (including mobile) without scaling per-user simulation CPU on the backend.

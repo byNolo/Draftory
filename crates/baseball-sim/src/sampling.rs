@@ -94,6 +94,28 @@ impl OutcomeDistribution {
         Ok(Self { cumulative })
     }
 
+    fn facing(self, staff: crate::Staff) -> Self {
+        // Scale each original interval, then round cumulative boundaries so
+        // the last one remains exactly WEIGHT_SCALE and zeros stay impossible.
+        let mut totals = [0_u64; 9];
+        let mut previous = 0;
+        let mut total = 0;
+        for (i, limit) in self.cumulative.into_iter().enumerate() {
+            let factor = match i {
+                3 => staff.home_run,
+                4 => staff.walk,
+                6 => staff.strikeout,
+                _ => WEIGHT_SCALE,
+            };
+            total += u64::from(limit - previous) * u64::from(factor);
+            totals[i] = total;
+            previous = limit;
+        }
+        Self {
+            cumulative: totals.map(|n| ((n * u64::from(WEIGHT_SCALE) + total / 2) / total) as u32),
+        }
+    }
+
     pub fn sample_index(&self, rng: &mut SplitMix64) -> usize {
         let ticket = rng.ticket();
         self.cumulative
@@ -142,7 +164,7 @@ pub(crate) fn simulate_game_prepared(
         .iter()
         .map(|p| OutcomeDistribution::new(&p.weights))
         .collect::<Result<_, _>>()?;
-    let ordered: [[OutcomeDistribution; 9]; 2] =
+    let mut ordered: [[OutcomeDistribution; 9]; 2] =
         [&input.teams.away, &input.teams.home].map(|team| {
             std::array::from_fn(|i| {
                 let index = input
@@ -153,6 +175,11 @@ pub(crate) fn simulate_game_prepared(
                 distributions[index]
             })
         });
+    for (side, pitching) in [&input.teams.home, &input.teams.away].iter().enumerate() {
+        if let Some(staff) = pitching.environment.as_ref().and_then(|e| e.staff) {
+            ordered[side] = ordered[side].map(|d| d.facing(staff));
+        }
+    }
     let mut rng = SplitMix64::new(input.seed.parse().expect("validated seed"));
     let context_model = input.config.contextual_model.clone();
     let defensive_side = input

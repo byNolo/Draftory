@@ -73,7 +73,7 @@
           "$ref": "https://draftory.example/contracts/simulation-input.schema.json#/$defs/id"
         },
         "mode": {
-          "const": "leagueAverage"
+          "enum": ["leagueAverage", "opponentStaffV1"]
         }
       }
     },
@@ -230,6 +230,28 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "staff": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strikeout", "walk", "homeRun"],
+              "properties": {
+                "strikeout": {
+                  "type": "integer",
+                  "minimum": 500000,
+                  "maximum": 1500000
+                },
+                "walk": {
+                  "type": "integer",
+                  "minimum": 500000,
+                  "maximum": 1500000
+                },
+                "homeRun": {
+                  "type": "integer",
+                  "minimum": 500000,
+                  "maximum": 1500000
+                }
+              }
+            },
             "opponentRange": {
               "type": "integer",
               "minimum": -25000,

@@ -96,6 +96,7 @@ pub struct PitchingEnvironment {
 pub enum PitchingMode {
     ScriptedNeutral,
     LeagueAverage,
+    OpponentStaffV1,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -379,7 +380,8 @@ impl GameInput {
         let sampled = self.schema_version != INPUT_SCHEMA_VERSION;
         if sampled {
             if self.sampling.as_ref().map(|s| s.rng_version.as_str()) != Some(crate::RNG_VERSION)
-                || self.pitching_environment.mode != PitchingMode::LeagueAverage
+                || !(self.pitching_environment.mode == PitchingMode::LeagueAverage
+                    || (skills && self.pitching_environment.mode == PitchingMode::OpponentStaffV1))
             {
                 return Err(invalid(
                     "Sampled v1.1 input requires supported RNG and league-average context",
@@ -488,6 +490,15 @@ impl GameInput {
         }
         let mut batter_ids = BTreeSet::new();
         for team in [&self.teams.away, &self.teams.home] {
+            let staff_required = self.pitching_environment.mode == PitchingMode::OpponentStaffV1
+                && self
+                    .config
+                    .defense
+                    .as_ref()
+                    .is_some_and(|d| d.team_id != team.id);
+            if team.environment.as_ref().and_then(|e| e.staff).is_some() != staff_required {
+                return Err(invalid("Expected staff ratings only on the opponent"));
+            }
             for batter in &team.lineup {
                 if skills != team.environment.is_some()
                     || team.environment.as_ref().is_some_and(|e| !e.valid())

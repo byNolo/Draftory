@@ -16,11 +16,22 @@ pub struct Skills {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Environment {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub staff: Option<Staff>,
     pub opponent_range: i32,
     pub pickoff_first: u32,
     pub pickoff_second: u32,
     pub steal_third: u32,
     pub caught_third: u32,
+}
+
+/// Season-relative odds in parts per million, against remaining outcomes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Staff {
+    pub strikeout: u32,
+    pub walk: u32,
+    pub home_run: u32,
 }
 
 impl Skills {
@@ -32,7 +43,11 @@ impl Skills {
 }
 impl Environment {
     pub(crate) fn valid(&self) -> bool {
-        self.opponent_range.unsigned_abs() <= 25_000
+        self.staff.is_none_or(|s| {
+            [s.strikeout, s.walk, s.home_run]
+                .iter()
+                .all(|v| (500_000..=1_500_000).contains(v))
+        }) && self.opponent_range.unsigned_abs() <= 25_000
             && self.pickoff_first <= 10_000
             && self.pickoff_second <= 10_000
             && self.steal_third <= 30_000

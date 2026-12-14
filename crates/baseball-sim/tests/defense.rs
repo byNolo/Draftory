@@ -484,3 +484,45 @@ fn historical_fielding_accepts_supported_years_and_rejects_mixed_editions() {
         assert!(s.validate().is_err());
     }
 }
+
+#[test]
+fn opposing_staff_is_versioned_directional_and_repeatable() {
+    let mut s = skilled();
+    let baseline = simulate_season(s.clone()).unwrap();
+    let neutral = Staff {
+        strikeout: 1_000_000,
+        walk: 1_000_000,
+        home_run: 1_000_000,
+    };
+    s.pitching_environment.mode = PitchingMode::OpponentStaffV1;
+    assert!(s.validate().is_err());
+    for t in &mut s.opponents {
+        t.environment.as_mut().unwrap().staff = Some(neutral);
+    }
+    assert_eq!(simulate_season(s.clone()).unwrap().games, baseline.games);
+    s.user_team.environment.as_mut().unwrap().staff = Some(neutral);
+    assert!(s.validate().is_err());
+    s.user_team.environment.as_mut().unwrap().staff = None;
+    for t in &mut s.opponents {
+        t.environment.as_mut().unwrap().staff = Some(Staff {
+            strikeout: 1_500_000,
+            walk: 500_000,
+            home_run: 500_000,
+        });
+    }
+    let strong = simulate_season(s.clone()).unwrap();
+    assert!(strong.runs_scored < baseline.runs_scored);
+    assert_eq!(simulate_season(s.clone()).unwrap().games, strong.games);
+    s.opponents[0]
+        .environment
+        .as_mut()
+        .unwrap()
+        .staff
+        .as_mut()
+        .unwrap()
+        .walk = 0;
+    assert!(s.validate().is_err());
+    s.opponents[0].environment.as_mut().unwrap().staff = Some(neutral);
+    s.pitching_environment.mode = PitchingMode::LeagueAverage;
+    assert!(s.validate().is_err());
+}

@@ -20,6 +20,7 @@ const fields = [
   'groundedIntoDoublePlays',
   'stolenBases',
   'caughtStealing',
+  'pickedOff',
   'sacrificeHits',
   'sacrificeFlies',
 ];

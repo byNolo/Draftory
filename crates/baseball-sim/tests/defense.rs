@@ -434,3 +434,38 @@ fn extra_running_and_opponents_are_deterministic_and_conserve_outs() {
         }
     }
 }
+
+#[test]
+fn only_the_assigned_catcher_changes_the_outcome_of_attempts() {
+    let mut s = skilled();
+    let id = s.config.defense.as_ref().unwrap().assignments[0]
+        .batting_profile_id
+        .clone();
+    for opp in &mut s.opponents {
+        for b in &mut opp.lineup {
+            let rates = b.running.as_mut().unwrap();
+            rates.sb = 400000;
+            rates.cs = 100000;
+        }
+    }
+    let baseline = simulate_season(s.clone()).unwrap();
+    for b in &mut s.user_team.lineup {
+        if b.profile_id != id {
+            b.skills.as_mut().unwrap().catcher = 100000;
+        }
+    }
+    assert_eq!(baseline.games, simulate_season(s.clone()).unwrap().games);
+    for b in &mut s.user_team.lineup {
+        b.skills.as_mut().unwrap().catcher = 100000;
+    }
+    let improved = simulate_season(s).unwrap();
+    let count = |result: &SeasonResult| {
+        result
+            .games
+            .iter()
+            .enumerate()
+            .map(|(i, g)| g.teams[1 - i % 2].totals.caught_stealing)
+            .sum::<u32>()
+    };
+    assert!(count(&improved) > count(&baseline));
+}

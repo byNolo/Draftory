@@ -1,23 +1,31 @@
 // Run after balance-pass.mjs. Pair on offer seed, clustering all ten replays.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-const budgets = [60, 65, 70, 75, 80];
+const compare = process.argv.includes('--prices');
+const budgets = compare ? [65] : [60, 65, 70, 75, 80];
 const pool = process.env.BALANCE_POOL ?? 'preview';
-assert(['preview', 'skills', 'repriced', 'remeasured'].includes(pool));
-const rows = budgets.flatMap((b) => {
-  const data = JSON.parse(
-    readFileSync(
-      'target/simulation-2/pass-' +
-        (pool === 'preview' ? '' : pool + '-') +
-        b +
-        '.json',
-      'utf8',
-    ),
-  );
-  assert(data.every((x) => x.budget === b));
-  return data;
-});
-assert.equal(rows.length, 5100);
+assert(
+  ['preview', 'skills', 'repriced', 'remeasured', 'lighter'].includes(pool),
+);
+function readPool(pool) {
+  return budgets.flatMap((b) => {
+    const data = JSON.parse(
+      readFileSync(
+        'target/simulation-2/pass-' +
+          (pool === 'preview' ? '' : pool + '-') +
+          b +
+          '.json',
+        'utf8',
+      ),
+    );
+    assert(data.every((x) => x.budget === b));
+    return data;
+  });
+}
+const rows = readPool(pool);
+const baseline = compare ? readPool('skills') : rows;
+for (const dataset of [rows, baseline])
+  assert.equal(dataset.length, budgets.length * 1020);
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const variance = (a) => {
   const m = mean(a);
@@ -25,8 +33,8 @@ const variance = (a) => {
 };
 const fmt = (x) => x.toFixed(2);
 const policies = ['first', 'ops', 'value', 'ordered'];
-function group(year, budget, policy) {
-  const g = rows
+function group(year, budget, policy, dataset = rows) {
+  const g = dataset
     .filter(
       (r) => r.year === year && r.budget === budget && r.policy === policy,
     )
@@ -49,7 +57,8 @@ function paired(a, b) {
   );
 }
 console.log(
-  'year budget policy spent forced wins 82% 90% 95% 100% max withinSD betweenSD vs65',
+  'year budget policy spent forced wins 82% 90% 95% 100% max withinSD betweenSD ' +
+    (compare ? 'vsOldPrices' : 'vs65'),
 );
 for (const year of [2025, 2024, 2016]) {
   for (const budget of budgets)
@@ -74,7 +83,7 @@ for (const year of [2025, 2024, 2016]) {
         Math.max(...wins),
         fmt(Math.sqrt(within)),
         fmt(Math.sqrt(between)),
-        paired(g, group(year, 65, policy)),
+        paired(g, group(year, 65, policy, baseline)),
       );
     }
   for (const [a, b] of [

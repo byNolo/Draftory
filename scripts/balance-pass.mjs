@@ -20,7 +20,9 @@ const root = 'target/simulation-2';
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const budgets = [60, 65, 70, 75, 80];
 const pool = process.env.BALANCE_POOL ?? 'preview';
-assert(['preview', 'skills', 'repriced', 'remeasured'].includes(pool));
+assert(
+  ['preview', 'skills', 'repriced', 'remeasured', 'lighter'].includes(pool),
+);
 const generated = 'apps/web/src/generated';
 const count = 85;
 async function run(budget) {

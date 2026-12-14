@@ -11,7 +11,9 @@ mod defense;
 mod game;
 mod sampling;
 mod season;
+mod skills;
 mod stats;
+pub use skills::*;
 
 pub use bases::{BasePlay, Bases, Runner, ScoringRunner, resolve_bases};
 pub use contextual::*;

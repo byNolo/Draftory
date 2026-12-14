@@ -512,7 +512,12 @@ impl Game {
             GameStatus::Final => {}
         }
         Ok(GameResult {
-            schema_version: if self.input.schema_version == crate::RUNNING_INPUT_VERSION {
+            schema_version: if self.input.schema_version == crate::SKILL_INPUT_VERSION {
+                "1.5.0"
+            } else if matches!(
+                self.input.schema_version.as_str(),
+                crate::RUNNING_INPUT_VERSION
+            ) {
                 "1.4.0"
             } else if matches!(
                 self.input.schema_version.as_str(),

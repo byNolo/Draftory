@@ -127,6 +127,7 @@ pub(crate) fn simulate_game_prepared(
         crate::DEFENSE_INPUT_VERSION,
         crate::FIELDING_INPUT_VERSION,
         crate::RUNNING_INPUT_VERSION,
+        crate::SKILL_INPUT_VERSION,
         crate::RUNNER_INPUT_VERSION,
         crate::SACRIFICE_INPUT_VERSION,
     ]
@@ -169,7 +170,9 @@ pub(crate) fn simulate_game_prepared(
         None
     };
     let defensive_model = prepared.or(owned_defense.as_ref());
-    let running = input.schema_version == crate::RUNNING_INPUT_VERSION;
+    let skills = input.schema_version == crate::SKILL_INPUT_VERSION;
+    let teams = skills.then(|| [input.teams.away.clone(), input.teams.home.clone()]);
+    let running = skills || input.schema_version == crate::RUNNING_INPUT_VERSION;
     let mut attempts =
         SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5342_322d_4353_3201);
     let mut game = Game::from_validated(input);
@@ -196,14 +199,19 @@ pub(crate) fn simulate_game_prepared(
                 0
             } else {
                 let ticket = rng.ticket();
-                let mut cumulative = 0;
-                cell.choices
-                    .iter()
-                    .position(|c| {
-                        cumulative += c.weight;
-                        ticket < cumulative
+                teams
+                    .as_ref()
+                    .and_then(|t| crate::skills::advancement(cell, &state.bases, &t[side], ticket))
+                    .unwrap_or_else(|| {
+                        let mut cumulative = 0;
+                        cell.choices
+                            .iter()
+                            .position(|c| {
+                                cumulative += c.weight;
+                                ticket < cumulative
+                            })
+                            .expect("validated transition distribution")
                     })
-                    .expect("validated transition distribution")
             };
             game.apply_contextual_event(event, index)?;
         } else {

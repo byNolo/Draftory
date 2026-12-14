@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://draftory.example/contracts/skills-stats.schema.json",
+  "$defs": {
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plateAppearances",
+        "atBats",
+        "hits",
+        "singles",
+        "doubles",
+        "triples",
+        "homeRuns",
+        "walks",
+        "intentionalWalks",
+        "hitByPitch",
+        "strikeouts",
+        "runs",
+        "runsBattedIn"
+      ],
+      "properties": {
+        "plateAppearances": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "atBats": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "hits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "singles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "doubles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "triples": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "homeRuns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "walks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "intentionalWalks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "hitByPitch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "strikeouts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "runsBattedIn": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "groundedIntoDoublePlays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "reachedOnError": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "fieldersChoices": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sacrificeHits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sacrificeFlies": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "stolenBases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "caughtStealing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pickedOff": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "teamBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teamId", "totals", "outsRecorded", "leftOnBase", "batters"],
+      "properties": {
+        "teamId": {
+          "$ref": "simulation-input.schema.json#/$defs/id"
+        },
+        "totals": {
+          "$ref": "https://draftory.example/contracts/skills-stats.schema.json#/$defs/stats"
+        },
+        "outsRecorded": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "leftOnBase": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "batters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["batterId", "stats"],
+            "properties": {
+              "batterId": {
+                "$ref": "simulation-input.schema.json#/$defs/id"
+              },
+              "stats": {
+                "$ref": "https://draftory.example/contracts/skills-stats.schema.json#/$defs/stats"
+              }
+            }
+          },
+          "minItems": 9,
+          "maxItems": 9
+        }
+      }
+    }
+  }
+}

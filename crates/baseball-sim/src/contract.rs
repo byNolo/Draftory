@@ -108,6 +108,12 @@ pub struct Teams {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Team {
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub environment: Option<crate::Environment>,
     pub id: String,
     pub lineup: [Batter; 9],
 }
@@ -115,6 +121,12 @@ pub struct Team {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Batter {
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub skills: Option<crate::Skills>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub running: Option<RunningRates>,
     pub id: String,
@@ -271,6 +283,7 @@ impl GameInput {
             crate::DEFENSE_INPUT_VERSION,
             crate::FIELDING_INPUT_VERSION,
             RUNNING_INPUT_VERSION,
+            crate::SKILL_INPUT_VERSION,
             crate::RUNNER_INPUT_VERSION,
             crate::SACRIFICE_INPUT_VERSION,
         ]
@@ -278,7 +291,8 @@ impl GameInput {
         {
             return Err(invalid("Unsupported input schema or rules version"));
         }
-        let running = self.schema_version == RUNNING_INPUT_VERSION;
+        let skills = self.schema_version == crate::SKILL_INPUT_VERSION;
+        let running = skills || self.schema_version == RUNNING_INPUT_VERSION;
         if running && self.detail != Detail::Summary {
             return Err(invalid("Running requires summary detail"));
         }
@@ -295,7 +309,9 @@ impl GameInput {
         }
         if contextual {
             if self.rules_version
-                != if running {
+                != if skills {
+                    crate::SKILL_RULES_VERSION
+                } else if running {
                     RUNNING_RULES_VERSION
                 } else if combined {
                     crate::FIELDING_RULES_VERSION
@@ -473,6 +489,13 @@ impl GameInput {
         let mut batter_ids = BTreeSet::new();
         for team in [&self.teams.away, &self.teams.home] {
             for batter in &team.lineup {
+                if skills != team.environment.is_some()
+                    || team.environment.as_ref().is_some_and(|e| !e.valid())
+                    || skills != batter.skills.is_some()
+                    || batter.skills.as_ref().is_some_and(|s| !s.valid())
+                {
+                    return Err(invalid("Invalid or incompatible opportunity model"));
+                }
                 if running != batter.running.is_some()
                     || batter.running.as_ref().is_some_and(|r| {
                         u64::from(r.sb) + u64::from(r.cs) > u64::from(WEIGHT_SCALE)

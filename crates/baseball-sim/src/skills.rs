@@ -1,0 +1,96 @@
+//! Simulation 2.1. Only transfer probability between supported, legal alternatives.
+use crate::{Bases, ContextEvent, Team, TransitionCell, WEIGHT_SCALE};
+use serde::{Deserialize, Serialize};
+
+pub const SKILL_INPUT_VERSION: &str = "1.8.0";
+pub const SKILL_RULES_VERSION: &str = "opportunity-nine-inning-v1";
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Skills {
+    pub advance: i32,
+    pub range: [i32; 7],
+    pub catcher: i32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Environment {
+    pub opponent_range: i32,
+    pub pickoff_first: u32,
+    pub pickoff_second: u32,
+    pub steal_third: u32,
+    pub caught_third: u32,
+}
+
+impl Skills {
+    pub(crate) fn valid(&self) -> bool {
+        self.advance.unsigned_abs() <= 150_000
+            && self.range.iter().all(|x| x.unsigned_abs() <= 10_000)
+            && self.catcher.unsigned_abs() <= 100_000
+    }
+}
+impl Environment {
+    pub(crate) fn valid(&self) -> bool {
+        self.opponent_range.unsigned_abs() <= 25_000
+            && self.pickoff_first <= 10_000
+            && self.pickoff_second <= 10_000
+            && self.steal_third <= 30_000
+            && self.caught_third <= 10_000
+    }
+}
+
+fn pair(cell: &TransitionCell, base: usize, hit: u8, delta: i32) -> Option<(usize, usize, i32)> {
+    let hold = hit + base as u8;
+    if hold > 3 || delta == 0 {
+        return None;
+    }
+    let index = |dest| {
+        cell.choices
+            .iter()
+            .position(|t| t.destinations[0] == hit && t.destinations[base] == dest)
+    };
+    let (a, b) = (index(hold)?, index(hold + 1)?);
+    let (slow, fast) = (cell.choices[a].weight, cell.choices[b].weight);
+    let shift = (i64::from(delta) * i64::from(slow + fast) / i64::from(WEIGHT_SCALE)) as i32;
+    Some((a, b, shift.clamp(-(fast as i32), slow as i32)))
+}
+
+pub(crate) fn advancement(
+    cell: &TransitionCell,
+    bases: &Bases,
+    team: &Team,
+    ticket: u32,
+) -> Option<usize> {
+    let base = match cell.base_mask {
+        1 => 1,
+        2 => 2,
+        _ => return None,
+    };
+    let hit = match cell.event {
+        ContextEvent::Single => 1,
+        ContextEvent::Double => 2,
+        _ => return None,
+    };
+    let id = &bases[base - 1].as_ref()?.batter_id;
+    let delta = team
+        .lineup
+        .iter()
+        .find(|b| &b.id == id)?
+        .skills
+        .as_ref()?
+        .advance;
+    let (a, b, shift) = pair(cell, base, hit, delta)?;
+    let mut sum = 0;
+    cell.choices.iter().enumerate().position(|(i, c)| {
+        sum += c.weight as i32
+            + if i == a {
+                -shift
+            } else if i == b {
+                shift
+            } else {
+                0
+            };
+        (ticket as i32) < sum
+    })
+}

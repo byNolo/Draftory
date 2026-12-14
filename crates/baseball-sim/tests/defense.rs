@@ -336,3 +336,39 @@ fn second_base_attempts_replay_and_conserve_outs() {
     bad.user_team.lineup[0].running = None;
     assert!(bad.validate().is_err());
 }
+
+fn skilled() -> SeasonInput {
+    let mut s = running(40_000, 10_000);
+    s.schema_version = "1.6.0".into();
+    s.game_schema_version = SKILL_INPUT_VERSION.into();
+    s.rules_version = SKILL_RULES_VERSION.into();
+    s.games = 40;
+    for t in std::iter::once(&mut s.user_team).chain(s.opponents.iter_mut()) {
+        t.environment = Some(Environment::default());
+        for b in &mut t.lineup {
+            b.skills = Some(Skills::default());
+        }
+    }
+    s
+}
+#[test]
+fn neutral_opportunities_replay_and_versions_are_isolated() {
+    let s = skilled();
+    let mut old = running(40_000, 10_000);
+    old.games = s.games;
+    let new = simulate_season(s.clone()).unwrap();
+    assert_eq!(new.games, simulate_season(old.clone()).unwrap().games);
+    assert_eq!(new, simulate_season(s.clone()).unwrap());
+    old.user_team.environment = Some(Environment::default());
+    assert!(old.validate().is_err());
+    let mut bad = s.clone();
+    bad.opponents[0].lineup[0].skills = None;
+    assert!(bad.validate().is_err());
+    let mut fast = s;
+    for b in &mut fast.user_team.lineup {
+        b.skills.as_mut().unwrap().advance = 150_000;
+    }
+    assert_ne!(new.games, simulate_season(fast.clone()).unwrap().games);
+    fast.user_team.lineup[0].skills.as_mut().unwrap().advance = 150_001;
+    assert!(fast.validate().is_err());
+}

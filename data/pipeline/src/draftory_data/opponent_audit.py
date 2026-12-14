@@ -12,8 +12,7 @@ from .tables import read_table
 from .valuation import ROOT
 
 
-def build(year, batting, names):
-    bundle = load(FOLDER / f"lighter/sim2-{year}.json")
+def rosters(year, batting, bundle):
     d = load(FOLDER / f"opportunities-{year}.json")
     rates = estimate(d["rows"]["opponent"], "opponent")[0]
     counts = d["counts"]
@@ -35,6 +34,12 @@ def build(year, batting, names):
                 )
             )
         teams.append(dict(id=tid, environment=environment, lineup=lineup))
+    return teams
+
+
+def build(year, batting, names):
+    bundle = load(FOLDER / f"lighter/sim2-{year}.json")
+    teams = rosters(year, batting, bundle)
     selected = [t for t in teams if t["id"].split(":")[-1] in TEAM_IDS]
     if len(teams) != 30 or selected != bundle["template"]["opponents"]:
         raise DataError("Check reconstructed opponents against release")

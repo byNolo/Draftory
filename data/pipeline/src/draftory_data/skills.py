@@ -113,19 +113,23 @@ def main():
     passed = {skill for skill in POLICY if supported(data, skill)}
     if not ENABLED.issubset(passed):
         raise DataError(f"Review failed opportunity checks: {ENABLED - passed}")
+    crosswalk = player_crosswalk()
+    for year in (2016, 2024, 2025):
+        prepare(year, data[year], crosswalk)
+        paired_inputs(year)
+
+
+def player_crosswalk():
     source = ROOT / "data/raw/lahman-2025"
     verify_source(source)
     with (source / "People.csv").open(encoding="utf-8-sig", newline="") as stream:
         people = list(csv.DictReader(stream))
     ids = Counter(p["retroID"] for p in people)
-    crosswalk = {
+    return {
         "lahman:" + p["playerID"]: p["retroID"]
         for p in people
         if p["retroID"] and ids[p["retroID"]] == 1
     }
-    for year in (2016, 2024, 2025):
-        prepare(year, data[year], crosswalk)
-        paired_inputs(year)
 
 
 if __name__ == "__main__":

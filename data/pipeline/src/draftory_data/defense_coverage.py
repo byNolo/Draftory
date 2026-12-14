@@ -60,7 +60,7 @@ def verify_weights(model, observations, supported, maxima):
     return len(allocated)
 
 
-def main(export=None):
+def main(export=None, catalogs=None):
     source = ROOT / "data/raw/lahman-2025"
     verify_source(source)
     retro = ROOT / "data/raw/retrosheet-m4"
@@ -86,9 +86,13 @@ def main(export=None):
         {name: list(read_table(source, name)) for name in ("Fielding.csv", "FieldingOFsplit.csv")}
     )
     lookup = {(line.player, line.year, line.position): line for line in lines}
-    for year in (2025, 2024, 2016):
+    for year in (2025, 2024, 2016) if catalogs is None else catalogs:
         folder = ROOT / ("apps/web/src/generated" if year == 2016 else "data/publications")
-        catalog = json.loads((folder / f"mlb-draft-{year}-v2.json").read_bytes())
+        catalog = (
+            json.loads((folder / f"mlb-draft-{year}-v2.json").read_bytes())
+            if catalogs is None
+            else catalogs[year]
+        )
         maxima = dict.fromkeys(supported, SCALE)
         for pos in supported:
             reference = baseline(lines, year, pos)

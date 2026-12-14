@@ -26,7 +26,7 @@ POLICY = {
 POSITIONS = ["", "", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"]
 
 
-def plays(year):
+def archive(year):
     resource = files("draftory_data").joinpath("resources")
     locks = json.loads(resource.joinpath("running.lock.json").read_bytes())
     locks += json.loads(resource.joinpath("opportunities.lock.json").read_bytes())
@@ -42,10 +42,16 @@ def plays(year):
             ]
             if item["name"] == f"{year}plays.zip"
         ]
+    locks += json.loads(resource.joinpath("eras.lock.json").read_bytes())
     lock = next(item for item in locks if item["year"] == year)
     path = folder / f"{year}plays.zip"
     if path.stat().st_size != lock["sizeBytes"] or digest(path) != lock["sha256"]:
         raise DataError("Unverified opportunity source")
+    return folder, path, lock
+
+
+def plays(year):
+    folder, path, _ = archive(year)
     yield from zip_rows(folder, path.name, f"{year}plays.csv", headers=True)
 
 
@@ -68,7 +74,8 @@ def advance(r, base):
     return True if r["br3_post"] == runner and r["runs"] == "0" else None
 
 
-def extract(year):
+def extract(year, collect_running=False):
+    running = defaultdict(Counter)
     rows = defaultdict(Counter)
     counts = Counter()
 
@@ -85,6 +92,8 @@ def extract(year):
         outs = r["outs_pre"]
         if base == 1:
             kind = event(r)
+            if collect_running and kind:
+                running[r["br1_pre"]][kind] += 1
             if kind in ("sb", "cs"):
                 add("catcher", r["f2"], outs, kind == "cs")
         if base in (1, 2):
@@ -150,6 +159,7 @@ def extract(year):
         FOLDER / f"opportunities-{year}.json",
         dict(
             counts=counts,
+            **({"running": running} if collect_running else {}),
             rows={key: [[*row, n] for row, n in records.items()] for key, records in rows.items()},
         ),
     )

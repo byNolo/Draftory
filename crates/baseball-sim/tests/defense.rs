@@ -399,3 +399,38 @@ fn range_is_specific_to_the_assigned_position() {
     std::mem::swap(&mut left[1].player_id, &mut right[0].player_id);
     assert_eq!(neutral.games, simulate_season(s).unwrap().games);
 }
+
+#[test]
+fn extra_running_and_opponents_are_deterministic_and_conserve_outs() {
+    let mut s = skilled();
+    s.games = 162;
+    let old = simulate_season(s.clone()).unwrap();
+    for opp in &mut s.opponents {
+        opp.environment.as_mut().unwrap().opponent_range = 25000;
+    }
+    assert_ne!(old.games, simulate_season(s.clone()).unwrap().games);
+    let env = s.user_team.environment.as_mut().unwrap();
+    env.steal_third = 30000;
+    env.caught_third = 10000;
+    env.pickoff_first = 10000;
+    env.pickoff_second = 10000;
+    for b in &mut s.user_team.lineup {
+        b.skills.as_mut().unwrap().catcher = 100000;
+        let rates = b.running.as_mut().unwrap();
+        rates.sb = 0;
+        rates.cs = 0;
+    }
+    let result = simulate_season(s.clone()).unwrap();
+    assert_eq!(result, simulate_season(s).unwrap());
+    assert!(result.team.totals.picked_off > 0);
+    assert!(result.team.totals.stolen_bases > 0);
+    assert!(result.team.totals.caught_stealing > 0);
+    for game in result.games {
+        for team in game.teams {
+            assert_eq!(
+                team.totals.plate_appearances,
+                team.totals.runs + team.left_on_base + team.outs_recorded
+            );
+        }
+    }
+}

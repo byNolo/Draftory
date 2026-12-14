@@ -428,10 +428,14 @@ impl Game {
     }
 
     // A standalone running play consumes no PA and never advances the batting cursor.
-    pub(crate) fn try_second(&mut self, ticket: u32) -> bool {
-        let [Some(runner), None, None] = &self.state.bases else {
-            return false;
-        };
+    pub(crate) fn running_play(
+        &mut self,
+        base: usize,
+        ticket: u32,
+        pickoff_ticket: u32,
+        catcher: i32,
+    ) -> bool {
+        let runner = self.state.bases[base].as_ref().expect("runner alone");
         let side = self.state.half.batting_side();
         let lineup = &self.input.team(side).lineup;
         let slot = lineup
@@ -443,12 +447,32 @@ impl Game {
             .as_ref()
             .expect("validated running profile");
         let team = side.index();
-        if ticket < rates.sb {
-            self.state.bases[1] = self.state.bases[0].take();
+        let env = self.input.team(side).environment.as_ref();
+        let (sb, cs, po) = if base == 0 {
+            (rates.sb, rates.cs, env.map_or(0, |e| e.pickoff_first))
+        } else {
+            let e = env.expect("third requires opportunity model");
+            (e.steal_third, e.caught_third, e.pickoff_second)
+        };
+        let picked = pickoff_ticket < po;
+        let attempts = sb + cs;
+        // A catcher's effect changes the split, never the attempt rate.
+        let adjustment = if base == 0 {
+            i64::from(catcher) * i64::from(attempts) / 1_000_000
+        } else {
+            0
+        };
+        let safe = (i64::from(sb) - adjustment).clamp(0, i64::from(attempts)) as u32;
+        if !picked && ticket < safe {
+            self.state.bases[base + 1] = self.state.bases[base].take();
             self.stats[team][slot].stolen_bases += 1;
-        } else if ticket < rates.sb + rates.cs {
-            self.state.bases[0] = None;
-            self.stats[team][slot].caught_stealing += 1;
+        } else if picked || ticket < attempts {
+            self.state.bases[base] = None;
+            if picked {
+                self.stats[team][slot].picked_off += 1;
+            } else {
+                self.stats[team][slot].caught_stealing += 1;
+            }
             self.outs_recorded[team] += 1;
             self.state.outs += 1;
             if self.state.outs == 3 {

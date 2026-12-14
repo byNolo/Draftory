@@ -14,6 +14,8 @@ pub struct StatLine {
     #[serde(default, skip_serializing_if = "is_zero")]
     pub caught_stealing: u32,
     #[serde(default, skip_serializing_if = "is_zero")]
+    pub picked_off: u32,
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub sacrifice_flies: u32,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub sacrifice_hits: u32,
@@ -72,6 +74,7 @@ impl StatLine {
     pub(crate) fn add(&mut self, other: &Self) {
         self.stolen_bases += other.stolen_bases;
         self.caught_stealing += other.caught_stealing;
+        self.picked_off += other.picked_off;
         self.sacrifice_flies += other.sacrifice_flies;
         self.sacrifice_hits += other.sacrifice_hits;
         self.grounded_into_double_plays += other.grounded_into_double_plays;

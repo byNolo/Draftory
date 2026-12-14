@@ -175,20 +175,35 @@ pub(crate) fn simulate_game_prepared(
     let running = skills || input.schema_version == crate::RUNNING_INPUT_VERSION;
     let mut attempts =
         SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5342_322d_4353_3201);
-    let (range, _catcher) = if skills {
+    let (range, catcher) = if skills {
         crate::skills::assigned(&input)
     } else {
         (0, 0)
     };
     let mut field_draw =
         SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5241_4e47_4500_0001);
+    let mut extra =
+        SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5255_4e4e_4552_0001);
     let mut game = Game::from_validated(input);
     while game.snapshot().status == GameStatus::InProgress {
-        if running
-            && crate::base_mask(&game.snapshot().bases) == 1
-            && game.try_second(attempts.ticket())
-        {
-            continue;
+        if running {
+            let state = game.snapshot();
+            let mask = crate::base_mask(&state.bases);
+            if mask == 1 || (skills && mask == 2) {
+                let arm = if defensive_side == Some(state.half.batting_side().index()) {
+                    catcher
+                } else {
+                    0
+                };
+                let ticket = if mask == 1 {
+                    attempts.ticket()
+                } else {
+                    extra.ticket()
+                };
+                if game.running_play(usize::from(mask - 1), ticket, extra.ticket(), arm) {
+                    continue;
+                }
+            }
         }
         let state = game.snapshot();
         let side = state.half.batting_side().index();
@@ -223,7 +238,10 @@ pub(crate) fn simulate_game_prepared(
             let shift = if defensive_side == Some(side) {
                 range
             } else {
-                0
+                teams
+                    .as_ref()
+                    .and_then(|t| t[1 - side].environment.as_ref())
+                    .map_or(0, |e| e.opponent_range)
             };
             let weights = (
                 distribution.cumulative[0],

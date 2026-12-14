@@ -736,9 +736,6 @@
     display: flex;
     flex-direction: column;
   }
-  section[aria-label='Player offers'] > .muted {
-    margin: 0 0 10px;
-  }
   .offer-actions,
   .offer-actions.reroll-active {
     order: -1;

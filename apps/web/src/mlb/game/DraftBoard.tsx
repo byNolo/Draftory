@@ -28,7 +28,6 @@ export function OfferCards({
   const available = engine.canReroll(draft);
   return (
     <>
-      <p className="muted">{engine.catalog.year} historical batting</p>
       <div className="offers">
         {draft.offers.map((id) => {
           const p = engine.player(id),

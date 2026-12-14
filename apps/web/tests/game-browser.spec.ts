@@ -878,7 +878,9 @@ test('2025 hitters draft and simulate a full season against 2025 opponents', asy
   await page.goto('/');
   await page.getByLabel('MLB season').selectOption('2025');
   await page.getByRole('button', { name: 'Start your draft' }).click();
-  await expect(page.getByText(/2025 historical batting/)).toBeVisible();
+  await expect(page.locator('.league-tag')).toContainText('2025');
+  await expect(page.locator('.offers')).toBeVisible();
+  await expect(page.getByText(/historical batting/i)).toHaveCount(0);
   for (let round = 0; round < 9; round++) {
     await expect(page.getByText(`Round ${round + 1} of 9`)).toBeVisible();
     await page
@@ -897,5 +899,7 @@ test('2025 hitters draft and simulate a full season against 2025 opponents', asy
   await page.getByRole('button', { name: 'Change season' }).click();
   await page.getByLabel('MLB season').selectOption('2024');
   await page.getByRole('button', { name: 'Start your draft' }).click();
-  await expect(page.getByText(/2024 historical batting/)).toBeVisible();
+  await expect(page.locator('.league-tag')).toContainText('2024');
+  await expect(page.locator('.offers')).toBeVisible();
+  await expect(page.getByText(/historical batting/i)).toHaveCount(0);
 });

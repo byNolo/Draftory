@@ -189,7 +189,9 @@ test('2025 selection and corrupted save recover without backend services', async
   await expect(page.getByRole('status')).toContainText('could not be restored');
   await page.getByLabel('MLB season').selectOption('2025');
   await page.getByRole('button', { name: 'Start your draft' }).click();
-  await expect(page.getByText(/2025 historical batting/)).toBeVisible();
+  await expect(page.locator('.league-tag')).toContainText('2025');
+  await expect(page.locator('.offers')).toBeVisible();
+  await expect(page.getByText(/historical batting/i)).toHaveCount(0);
   await finishDraft(page);
   await page
     .getByRole('button', { name: 'Simulate 162-game season', exact: true })

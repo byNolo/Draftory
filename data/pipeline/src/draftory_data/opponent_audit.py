@@ -1,17 +1,18 @@
-"""Reconstruct all clubs for offline schedule sensitivity checks only."""
+"""Build full league releases and the corresponding audit rosters."""
 
 from .calibration import write
 from .fielding import FOLDER
 from .opponents import TEAM_IDS, select_players
 from .opportunities import estimate
 from .sim2 import load
+from .simulation import identity
 from .skills import ppm
 from .source import DataError, verify_source
 from .tables import read_table
 from .valuation import ROOT
 
 
-def build(year, batting):
+def build(year, batting, names):
     bundle = load(FOLDER / f"lighter/sim2-{year}.json")
     d = load(FOLDER / f"opportunities-{year}.json")
     rates = estimate(d["rows"]["opponent"], "opponent")[0]
@@ -38,11 +39,26 @@ def build(year, batting):
     if len(teams) != 30 or selected != bundle["template"]["opponents"]:
         raise DataError("Check reconstructed opponents against release")
     write(FOLDER / f"audit-{year}.json", teams)
+    labels = []
+    for team in teams:
+        row = names[year, team["id"].split(":")[-1]]
+        labels.append(dict(id=team["id"], name=row["name"], abbreviation=row["teamIDBR"]))
+    template = bundle["template"]
+    template.update(modelVersion="full-league-162-v1", opponents=teams)
+    used = {b["profileId"] for t in [template["userTeam"], *teams] for b in t["lineup"]}
+    by_id = {p["id"]: p for p in bundle["profiles"].values()}
+    template["profiles"] = [by_id[key] for key in sorted(used)]
+    bundle["opponentLabels"] = labels
+    bundle["leagueId"] = identity(
+        dict(teams=teams, labels=labels, schedule=template["modelVersion"]), "league"
+    )
+    write(FOLDER / f"league/sim2-{year}.json", bundle)
 
 
 if __name__ == "__main__":
     source = ROOT / "data/raw/lahman-2025"
     verify_source(source)
     rows = list(read_table(source, "Batting.csv"))
+    names = {(r["yearID"], r["teamID"]): r for _, r in read_table(source, "Teams.csv")}
     for edition in (2016, 2024, 2025):
-        build(edition, rows)
+        build(edition, rows, names)

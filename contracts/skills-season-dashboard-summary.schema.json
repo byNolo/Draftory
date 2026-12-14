@@ -91,7 +91,7 @@
           "const": "1.0.0"
         },
         "scheduleVersion": {
-          "const": "round-robin-season-v1"
+          "enum": ["round-robin-season-v1", "full-league-162-v1"]
         },
         "seedDerivationVersion": {
           "const": "splitmix64-index-v1"

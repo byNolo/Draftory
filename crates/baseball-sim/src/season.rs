@@ -76,8 +76,26 @@ pub fn season_game_seed(seed: u64, index: u16) -> u64 {
     SplitMix64::new(seed.wrapping_add(u64::from(index).wrapping_mul(0x9e3779b97f4a7c15))).next_u64()
 }
 
+const FULL_LEAGUE: &str = "full-league-162-v1";
+
+fn league_slot(seed: u64, index: usize) -> usize {
+    // Two home/away pairs per club, then one game each. Twelve clubs
+    // get a sixth game with the opposite venue from their fifth.
+    let slot = match index {
+        0..120 => (index / 2) % 30,
+        120..150 => index - 120,
+        _ => (index - 150) ^ 1,
+    };
+    let mut order: [usize; 30] = std::array::from_fn(|i| i);
+    let mut rng = SplitMix64::new(seed ^ 0x5343_4845_4455_4c45);
+    for i in (1..30).rev() {
+        order.swap(i, (rng.next_u64() % (i as u64 + 1)) as usize);
+    }
+    order[slot]
+}
+
 impl SeasonInput {
-    /// Stable opponent order by ID; paired away/home games against each opponent.
+    /// Canonical team order keeps schedules independent of storage order.
     pub fn game_input(&self, index: u16) -> Result<GameInput, SeasonError> {
         if index >= self.games || self.opponents.is_empty() {
             return Err(SeasonError::InvalidInput(
@@ -90,7 +108,15 @@ impl SeasonInput {
             .map_err(|_| SeasonError::InvalidInput("Seed must be a decimal u64".into()))?;
         let mut opponents: Vec<_> = self.opponents.iter().collect();
         opponents.sort_by(|a, b| a.id.cmp(&b.id));
-        let opponent = opponents[(usize::from(index) / 2) % opponents.len()];
+        let slot = if self.model_version == FULL_LEAGUE {
+            if opponents.len() != 30 || index >= 162 {
+                return Err(SeasonError::InvalidInput("Invalid full league".into()));
+            }
+            league_slot(seed, usize::from(index))
+        } else {
+            (usize::from(index) / 2) % opponents.len()
+        };
+        let opponent = opponents[slot];
         let teams = if index % 2 == 0 {
             Teams {
                 away: self.user_team.clone(),
@@ -153,7 +179,11 @@ impl SeasonInput {
             || self.schema_version == "1.1.0"
                 && self.config.defense.is_some()
                 && self.game_schema_version == crate::DEFENSE_INPUT_VERSION)
-            || self.model_version != SEASON_MODEL_VERSION
+            || !(self.model_version == SEASON_MODEL_VERSION
+                || (self.model_version == FULL_LEAGUE
+                    && self.schema_version == "1.6.0"
+                    && self.games == 162
+                    && self.opponents.len() == 30))
             || self.seed_derivation_version != SEED_DERIVATION_VERSION
             || self.games == 0
             || self.games > 1000
@@ -351,4 +381,18 @@ pub fn simulate_season(input: SeasonInput) -> Result<SeasonResult, SeasonError> 
         games,
         input,
     })
+}
+
+#[test]
+fn full_league_balances_every_club_and_venue() {
+    for seed in [0, 1, 42, u64::MAX] {
+        let mut counts = [[0; 2]; 30];
+        for i in 0..162 {
+            counts[league_slot(seed, i)][i % 2] += 1;
+        }
+        assert_eq!(counts.iter().filter(|c| **c == [3, 3]).count(), 12);
+        assert_eq!(counts.iter().filter(|c| **c == [2, 3]).count(), 9);
+        assert_eq!(counts.iter().filter(|c| **c == [3, 2]).count(), 9);
+    }
+    assert_ne!(league_slot(0, 0), league_slot(1, 0));
 }

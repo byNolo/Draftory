@@ -25,7 +25,7 @@
       "const": "1.6.0"
     },
     "modelVersion": {
-      "const": "round-robin-season-v1"
+      "enum": ["round-robin-season-v1", "full-league-162-v1"]
     },
     "seedDerivationVersion": {
       "const": "splitmix64-index-v1"

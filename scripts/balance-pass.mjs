@@ -27,7 +27,7 @@ const generated = 'apps/web/src/generated';
 const audit = process.env.SCHEDULE_AUDIT;
 if (audit)
   assert(
-    ['live', 'rotate', 'equal'].includes(audit) &&
+    ['live', 'rotate', 'equal', 'league'].includes(audit) &&
       pool === 'lighter' &&
       process.argv[2] === '65',
   );
@@ -50,7 +50,14 @@ async function run(budget) {
     else rows[index++].wins = wins;
   });
   for (const year of [2025, 2024, 2016]) {
-    const bundle = read(root + '/' + pool + '/sim2-' + year + '.json');
+    const bundle = read(
+      root +
+        '/' +
+        (audit === 'league' ? 'league' : pool) +
+        '/sim2-' +
+        year +
+        '.json',
+    );
     const reference =
       audit === 'equal'
         ? Object.values(read(root + '/lighter/sim2-2025.json').profiles)[0]

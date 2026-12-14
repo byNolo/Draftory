@@ -12,7 +12,13 @@ for (const year of [2025, 2024, 2016]) {
       };
     });
     await page.goto('/');
-    await page.getByLabel('MLB season').selectOption(String(year));
+    await page
+      .getByRole('button', {
+        name: Math.floor(year / 10) * 10 + 's',
+        exact: true,
+      })
+      .click();
+    await page.getByRole('radio', { name: String(year) }).check();
     await page.getByText('Start your draft').click();
     const pick = page.locator('.pick-button').first();
     await expect(pick).toBeEnabled({ timeout: 20000 });

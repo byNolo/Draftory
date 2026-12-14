@@ -66,6 +66,7 @@ const decades = [
 }));
 export default function MLBGame() {
   const [year, setYear] = useState(playableYears[0]);
+  const activeYears = decades.find((d) => d.years.includes(year))!.years;
   const api = useMemo(() => new BrowserPlayerData(year), [year]);
   const pilot = useMemo(
     () =>
@@ -616,38 +617,53 @@ export default function MLBGame() {
                       type="button"
                       disabled={busy}
                       aria-pressed={year >= start && year < start + 10}
-                      onClick={() => setYear(years[0])}
+                      onClick={() => {
+                        if (!years.includes(year)) setYear(years[0]);
+                      }}
                     >
                       {start}s
                     </button>
                   ))}
                 </div>
               )}
-              <div className="launch">
-                <label>
-                  <span className="sr-only">MLB season</span>
-                  <select
-                    value={year}
-                    disabled={busy}
-                    onChange={(e) => setYear(Number(e.target.value))}
-                  >
-                    {sim2
-                      ? decades.map(({ start, years }) => (
-                          <optgroup key={start} label={start + 's'}>
-                            {years.map((y) => (
-                              <option key={y} value={y}>
-                                {y} MLB
-                              </option>
-                            ))}
-                          </optgroup>
-                        ))
-                      : playableYears.map((y) => (
-                          <option key={y} value={y}>
-                            {y} MLB
-                          </option>
-                        ))}
-                  </select>
-                </label>
+              {sim2 && (
+                <div
+                  className="year-grid"
+                  role="radiogroup"
+                  aria-label="MLB season"
+                >
+                  {activeYears.map((y) => (
+                    <label key={y}>
+                      <input
+                        type="radio"
+                        name="season"
+                        value={y}
+                        checked={year === y}
+                        disabled={busy}
+                        onChange={() => setYear(y)}
+                      />
+                      <span>{y}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              <div className={sim2 ? 'launch season-start' : 'launch'}>
+                {!sim2 && (
+                  <label>
+                    <span className="sr-only">MLB season</span>
+                    <select
+                      value={year}
+                      disabled={busy}
+                      onChange={(e) => setYear(Number(e.target.value))}
+                    >
+                      {playableYears.map((y) => (
+                        <option key={y} value={y}>
+                          {y} MLB
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <button
                   className="primary"
                   disabled={busy || !restored}

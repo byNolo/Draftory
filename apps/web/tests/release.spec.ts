@@ -84,7 +84,9 @@ test('public surface excludes developer routes, tools and API', async ({
     'wasm-unsafe-eval',
   );
   expect(response?.headers()['x-robots-tag']).toContain('noindex');
-  await expect(page.getByLabel('MLB season')).toHaveValue('2025');
+  if (sim2)
+    await expect(page.getByRole('radio', { name: '2025' })).toBeChecked();
+  else await expect(page.getByLabel('MLB season')).toHaveValue('2025');
   await expect(page.getByText(/playtest|debug|seed|harness/i)).toHaveCount(0);
 });
 const releaseYears = editions.map((e) => e.year);
@@ -107,15 +109,15 @@ for (const year of releaseYears)
     });
     await page.goto('/?playtest=1');
     if (sim2) {
-      const picker = page.getByLabel('MLB season');
-      await expect(picker.locator('option')).toHaveCount(26);
       const decade = Math.floor(year / 10) * 10;
       await page
         .getByRole('button', { name: decade + 's', exact: true })
         .click();
-      await expect(picker).toHaveValue(String(Math.min(2025, decade + 9)));
-    }
-    await page.getByLabel('MLB season').selectOption(String(year));
+      await expect(page.getByRole('radio')).toHaveCount(
+        decade === 2020 ? 6 : 10,
+      );
+      await page.getByRole('radio', { name: String(year) }).check();
+    } else await page.getByLabel('MLB season').selectOption(String(year));
     if (year === 2020)
       await expect(page.getByText(/60-game season/)).toBeVisible();
     await page.getByText('Start your draft').click();
@@ -345,14 +347,24 @@ if (sim2)
   }, info) => {
     test.setTimeout(180000);
     await page.goto('/');
-    const picker = page.getByLabel('MLB season');
+    await page.getByRole('radio', { name: '2025' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('radio', { name: '2024' })).toBeChecked();
+    await page.getByRole('radio', { name: '2025' }).check();
     await page.screenshot({
       path: 'target/era-picker-' + info.project.name + '.png',
       scale: 'css',
     });
     const years = Array.from({ length: 26 }, (_, i) => 2025 - i);
     for (const year of years) {
-      await picker.selectOption(String(year));
+      await page
+        .getByRole('button', {
+          name: Math.floor(year / 10) * 10 + 's',
+          exact: true,
+        })
+        .click();
+      const picker = page.getByRole('radio', { name: String(year) });
+      await picker.check();
       await page.getByText('Start your draft').click();
       await expect(page.locator('.pick-button').first()).toBeEnabled({
         timeout: 15000,
@@ -362,6 +374,6 @@ if (sim2)
         year + ' MLB',
       );
       await page.getByRole('button', { name: 'Change season' }).click();
-      await expect(picker).toHaveValue(String(year));
+      await expect(picker).toBeChecked();
     }
   });

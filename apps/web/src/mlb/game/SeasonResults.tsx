@@ -9,10 +9,12 @@ function Cells({
   stats,
   sacrifices,
   running,
+  pickoffs,
 }: {
   stats: BattingLine;
   sacrifices: boolean;
   running: boolean;
+  pickoffs: boolean;
 }) {
   const r = simulatedRates(stats);
   return (
@@ -33,6 +35,7 @@ function Cells({
           <td>{stats.caughtStealing ?? 0}</td>
         </>
       )}
+      {pickoffs && <td>{stats.pickedOff ?? 0}</td>}
       {sacrifices && (
         <>
           <td>{stats.sacrificeHits ?? 0}</td>
@@ -72,7 +75,7 @@ export default function SeasonResults({
   const clinchOpponent = result.opponents?.find(
     (team) => team.id === clincher?.opponentId,
   );
-  if (!b || !['1.0.0', '1.1.0', '1.2.0'].includes(b.schemaVersion))
+  if (!b || !['1.0.0', '1.1.0', '1.2.0', '1.3.0'].includes(b.schemaVersion))
     throw new Error('Missing batting projection.');
   const rows = order.map((id) => {
     const pick = draft.history.find((p) => p.playerId === id)!;
@@ -150,7 +153,7 @@ export default function SeasonResults({
               ['Slugger', 'homeRuns', 'HR'],
               ['Hits leader', 'hits', 'H'],
               ['Run producer', 'runsBattedIn', 'RBI'],
-              ...(b.schemaVersion === '1.2.0'
+              ...(['1.2.0', '1.3.0'].includes(b.schemaVersion)
                 ? [['Steals leader', 'stolenBases', 'SB'] as const]
                 : []),
             ] as const
@@ -219,11 +222,17 @@ export default function SeasonResults({
       </div>
       <p className="model-label">
         {result.dashboard?.defenseModelId
-          ? b.schemaVersion === '1.2.0'
-            ? 'Infield error avoidance · Steals of second'
+          ? ['1.2.0', '1.3.0'].includes(b.schemaVersion)
+            ? b.schemaVersion === '1.3.0'
+              ? 'Position-specific fielding · Baserunning'
+              : 'Infield error avoidance · Steals of second'
             : 'Experimental error avoidance on'
           : 'Your defense: neutral'}{' '}
-        · Opponent defense: neutral · Standardized pitching
+        ·{' '}
+        {b.schemaVersion === '1.3.0'
+          ? 'Opponent team defense'
+          : 'Opponent defense: neutral'}{' '}
+        · Standardized pitching
       </p>
       <h3 id="season-batting">Season batting</h3>
 
@@ -251,7 +260,10 @@ export default function SeasonResults({
                 'SO',
                 'RBI',
                 'R',
-                ...(b.schemaVersion === '1.2.0' ? ['SB', 'CS'] : []),
+                ...(['1.2.0', '1.3.0'].includes(b.schemaVersion)
+                  ? ['SB', 'CS']
+                  : []),
+                ...(b.schemaVersion === '1.3.0' ? ['Picked off'] : []),
                 ...(b.schemaVersion !== '1.0.0' ? ['SH', 'SF'] : []),
                 'AVG',
                 'OBP',
@@ -275,7 +287,8 @@ export default function SeasonResults({
                 </th>
                 <Cells
                   stats={stats}
-                  running={b.schemaVersion === '1.2.0'}
+                  pickoffs={b.schemaVersion === '1.3.0'}
+                  running={['1.2.0', '1.3.0'].includes(b.schemaVersion)}
                   sacrifices={b.schemaVersion !== '1.0.0'}
                 />
               </tr>
@@ -286,7 +299,8 @@ export default function SeasonResults({
               <th scope="row">Team totals</th>
               <Cells
                 stats={b.totals}
-                running={b.schemaVersion === '1.2.0'}
+                pickoffs={b.schemaVersion === '1.3.0'}
+                running={['1.2.0', '1.3.0'].includes(b.schemaVersion)}
                 sacrifices={b.schemaVersion !== '1.0.0'}
               />
             </tr>

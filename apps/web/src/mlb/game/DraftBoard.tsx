@@ -79,7 +79,9 @@ export function OfferCards({
                     </p>
                     {skills && (
                       <span className="sim2-scout">
-                        {skills.field} · Steal attempts {skills.running}
+                        {skills.field}
+                        <br />
+                        {skills.advance} · Steal attempts {skills.running}
                       </span>
                     )}
                     <details>
@@ -95,9 +97,11 @@ export function OfferCards({
                         {skills && (
                           <>
                             <br />
-                            Fielding compares errors at this position with
-                            league average. Steal attempts include caught
-                            stealing with first base alone occupied.
+                            Range measures how often a fielder turns balls into
+                            outs at this position. Running reflects extra bases
+                            on hits. Limited samples use average rates. Steal
+                            attempts include caught stealing with first base
+                            alone occupied.
                           </>
                         )}
                       </p>

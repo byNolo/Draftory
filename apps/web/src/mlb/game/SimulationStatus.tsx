@@ -50,14 +50,18 @@ const groups = [
       [
         1,
         'Stealing bases',
-        'Both teams can steal second or get caught when first is the only occupied base. Runners with limited data use league averages.',
+        'A lone runner can steal second or third, or get caught. Attempts at third use league averages. There are no double steals or steals of home.',
       ],
       [
-        2,
-        'Individual speed',
-        'On a single, a speedy runner has the same chance to score from second as a slower teammate.',
+        1,
+        'Individual baserunning',
+        'A lone runner’s history affects going first to third on a single and scoring from second on a single or first on a double. Limited samples use average rates.',
       ],
-      [2, 'Pickoffs', 'Pitchers can’t catch a runner leading off.'],
+      [
+        1,
+        'Pickoffs',
+        'A lone runner can be picked off first or second. The odds come from that season’s league averages.',
+      ],
     ],
   ],
   [
@@ -74,9 +78,29 @@ const groups = [
         'At first, second, third and shortstop, your player’s record can change the risk of an error. Limited data and opponent fielders use average rates.',
       ],
       [
+        1,
+        'Infield and outfield range',
+        'With the bases empty, a good defender can turn a single into an out. A player’s range at shortstop can differ from their range at second base. Limited data gives an average result.',
+      ],
+      [
+        1,
+        'Catcher throwing',
+        'Your catcher can change how often a runner gets caught stealing second.',
+      ],
+      [
         2,
-        'Range and throwing arms',
-        'Great fielders don’t reach more balls or throw out more runners. Catcher skill doesn’t affect steals.',
+        'Outfield arms',
+        'Individual throwing arms don’t affect runners taking extra bases.',
+      ],
+      [
+        2,
+        'Turning two',
+        'Double plays happen, but the particular infielders you choose don’t change the chance of turning two.',
+      ],
+      [
+        1,
+        'Opponent defense',
+        'Each opponent’s team fielding record can affect singles with the bases empty. Individual opponent fielders use average error and throwing rates.',
       ],
       [
         2,
@@ -130,7 +154,7 @@ export default function SimulationStatus() {
   return (
     <main className="sim-guide">
       <div className="guide-head">
-        <p className="kicker">MLB · Simulation 2.0</p>
+        <p className="kicker">MLB · Simulation 2.1</p>
         <h1 id="sim-heading" tabIndex={-1}>
           Simulation <em>status</em>
         </h1>

@@ -34,7 +34,7 @@ if (process.argv.includes('--simulation2') || sim2.length) {
     assert.equal(bundle.catalogId, catalogId);
     assert.equal(bundle.catalog.defaultBudget, 65);
     assert.equal(bundle.catalog.year, year);
-    assert.equal(bundle.template.schemaVersion, '1.5.0');
+    assert.equal(bundle.template.schemaVersion, '1.6.0');
     expected.add(file);
   }
 }

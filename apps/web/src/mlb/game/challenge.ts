@@ -19,7 +19,9 @@ export function challengeId(
 ) {
   return JSON.stringify([
     edition(year),
-    ...(import.meta.env?.MODE === 'simulation2' ? [draft.catalogId] : []),
+    ...(import.meta.env?.MODE === 'simulation2'
+      ? [draft.catalogId, 'opportunity-nine-inning-v1']
+      : []),
     RULES,
     REROLL_RULES,
     draft.rngVersion,

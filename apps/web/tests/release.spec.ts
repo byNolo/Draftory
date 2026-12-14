@@ -127,7 +127,12 @@ for (const { year } of editions)
     const input = await page.evaluate(() =>
       JSON.parse((window as unknown as { season: string }).season),
     );
-    if (sim2) expect(input.schemaVersion).toBe('1.5.0');
+    if (sim2) {
+      expect(input.schemaVersion).toBe('1.6.0');
+      await expect(
+        page.getByRole('columnheader', { name: 'Picked off' }),
+      ).toBeVisible();
+    }
     const native = sim2 ? nativeDashboard(input) : nativeResult(input);
     expect(input.userTeam.id).toBe('draft:' + year);
     await expect(page.locator('.scoreboard h2')).toHaveText(
@@ -196,6 +201,15 @@ test('assign a second catcher at DH, swap, refresh and keep batting order', asyn
   const credits = await page.getByTestId('game-budget').textContent();
   const cards = await page.locator('.offer h2').allTextContents();
   await at('DH').click();
+  if (sim2) {
+    await expect(page.locator('.field-options')).toContainText('DH');
+    await expect(page.locator('.field-options')).toContainText('C');
+    await fits();
+    await page.screenshot({
+      path: 'target/swap-' + info.project.name + '.png',
+      scale: 'css',
+    });
+  }
   await expect(at('C')).toHaveAccessibleName('Swap to C with ' + second);
   await at('C').click();
   await expect(at('C')).toHaveAttribute('title', name);

@@ -1,3 +1,4 @@
+import { previewSkills } from '../simulation2';
 import { useState } from 'react';
 import {
   openPositions,
@@ -26,6 +27,7 @@ export default function Diamond({
   const [selected, setSelected] = useState<string>();
   const active = draft.history.find((p) => p.playerId === selected);
   const legal = active ? engine.destinations(draft, active.playerId) : [];
+  const show = import.meta.env.MODE === 'simulation2';
   const target = openPositions(draft)[0];
   const filled = draft.history.length;
   function choose(pos: Position) {
@@ -131,6 +133,45 @@ export default function Diamond({
                 ? 'Choose a highlighted position.'
                 : 'No legal move right now.'}
             </span>
+            {show && (
+              <ul className="field-options">
+                {[
+                  active.position,
+                  ...legal.filter((pos) => pos !== active.position),
+                ].map((pos) => {
+                  const other = draft.history.find(
+                    (p) => p.position === pos && p.playerId !== active.playerId,
+                  );
+                  const skill = previewSkills(
+                    engine.catalog.year,
+                    active.playerId,
+                    pos,
+                  );
+                  return (
+                    <li key={pos}>
+                      <b>
+                        {pos}
+                        {pos === active.position ? ' · Now' : ''}
+                      </b>
+                      <span>{pos === 'DH' ? 'No fielding' : skill?.field}</span>
+                      {other && (
+                        <small>
+                          {shortName(engine.player(other.playerId).name)} →{' '}
+                          {active.position} ·{' '}
+                          {active.position === 'DH'
+                            ? 'No fielding'
+                            : previewSkills(
+                                engine.catalog.year,
+                                other.playerId,
+                                active.position,
+                              )?.field}
+                        </small>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             <button
               className="cancel-move"
               onClick={() => setSelected(undefined)}

@@ -14,7 +14,13 @@ interface Fielding {
   errorRatio: number;
   status: string;
 }
+interface Skills {
+  advance: number;
+  range: number[];
+  catcher: number;
+}
 interface Bundle {
+  skills?: Record<string, Skills>;
   catalog: Catalog;
   catalogId: string;
   profiles: Record<string, SeasonInput['profiles'][number]>;
@@ -28,8 +34,13 @@ const editions = new Map<number, Bundle>();
 export async function previewCatalog(original: Catalog) {
   const year = original.year;
   const response = await fetch(__MLB_BUNDLES__[year]);
-  if (!response.ok) throw new Error('Simulation 2.0 data unavailable');
+  if (!response.ok) throw new Error('Simulation 2.1 data unavailable');
   const bundle: Bundle = await response.json();
+  if (
+    !bundle.skills ||
+    bundle.catalog.players.some((p) => !bundle.skills?.[p.id])
+  )
+    throw new Error('Missing player abilities');
   return registerPreview(original, bundle);
 }
 
@@ -49,7 +60,7 @@ export function registerPreview(original: Catalog, bundle: Bundle) {
         !bundle.running[p.id],
     )
   )
-    throw new Error('Incompatible Simulation 2.0 data');
+    throw new Error('Incompatible Simulation 2.1 data');
   editions.set(year, bundle);
   return catalog;
 }
@@ -59,17 +70,40 @@ export function previewSkills(year: number, id: string, pos: Position) {
   if (!data) return null;
   const field = data.field[id][pos];
   const running = data.running[id];
+  const skills = data.skills?.[id];
+  const index = ['1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'].indexOf(pos);
+  const range = skills?.range[index] ?? 0;
+  const arm = skills?.catcher ?? 0;
+  const advance = skills?.advance ?? 0;
+  const coverage =
+    pos === 'C'
+      ? arm > 0
+        ? 'Strong arm'
+        : arm < 0
+          ? 'Weaker arm'
+          : 'Average arm'
+      : range > 0
+        ? 'Plus range'
+        : range < 0
+          ? 'Less range'
+          : 'Average range';
   return {
+    advance:
+      advance > 0
+        ? 'Takes extra bases'
+        : advance < 0
+          ? 'Holds more often'
+          : 'Average running',
     field:
       pos === 'DH'
         ? 'DH'
         : field?.status !== 'observed'
-          ? 'Neutral'
+          ? coverage
           : field.errorRatio < 1000000
-            ? 'Fewer errors'
+            ? coverage + ' · Fewer errors'
             : field.errorRatio > 1000000
-              ? 'More errors'
-              : 'Neutral',
+              ? coverage + ' · More errors'
+              : coverage,
     running: running.observed
       ? ((100 * (running.sb + running.cs)) / 1000000).toFixed(1) + '%'
       : 'League avg',
@@ -103,6 +137,7 @@ export function previewSeason(
     id: 'draft:' + year + ':' + id,
     profileId: data.profiles[id].id,
     running: data.running[id],
+    skills: data.skills?.[id],
   }));
   const used = new Set(
     [lineup, ...template.opponents.map((t) => t.lineup)]
@@ -113,7 +148,7 @@ export function previewSeason(
     ...template,
     seed,
     config: { ...template.config, defense: { ...defense, assignments } },
-    userTeam: { id: template.userTeam.id, lineup },
+    userTeam: { ...template.userTeam, lineup },
     profiles: Object.values(data.profiles)
       .filter((p) => used.has(p.id))
       .sort((a, b) => (a.id < b.id ? -1 : 1)),

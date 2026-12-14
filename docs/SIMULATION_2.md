@@ -87,14 +87,53 @@ target/release/examples/value_drafts 2024
 target/release/examples/value_drafts 2016
 python -m draftory_data.sim2 --prices
 node --experimental-strip-types scripts/check-balance.mjs --simulation2
+```
+
+The preview uses port 4330 on loopback and separate save and challenge keys. Stop it before running browser tests. Generated bundles and assets stay under target/simulation-2. The public beta uses the same mode and a separate release folder.
+
+## Simulation 2.1 opportunities
+
+The new path uses season 1.6.0, game 1.8.0, result 1.5.0 and batting 1.3.0. It preserves 2.0 prices, budget, saved lineups and prior input contracts. Challenges include the new rules version. Generated bundles live in target/simulation-2/skills. The 2.0 preview files remain inputs to the offline conversion.
+
+With the 2.0 data above, also place the official 2021 plays archive pinned in opportunities.lock.json in data/raw/retrosheet-running. Use the verified 2022 and 2023 archives in data/raw/retrosheet-m4. Run from the root before building the browser preview or beta.
+
+```sh
+python -m draftory_data.opportunities 2016 2022 2023 2024 2025 2021
+python -m draftory_data.opportunities
+python -m draftory_data.skills
+node scripts/measure-drafts.mjs paired --native
+node --experimental-strip-types scripts/check-infield.mjs
 npm run build:simulation2
 npm run test:simulation2
 npm run preview:simulation2
 ```
 
-The preview uses port 4330 on loopback and separate save and challenge keys. Stop it before running browser tests. Generated bundles and assets stay under target/simulation-2. The public beta uses the same mode and a separate release folder.
+The 150 frozen seasons matched across native and WASM with 75.08 wins in 2025, 74.66 in 2024 and 72.18 in 2016. These use the original comparison drafts. Pricing and difficulty have not been recalibrated for 2.1.
 
-## Simulation 2.0 beta release
+With average errors, fixed hitters and fixed order, legal position swaps involving Oswald Peraza (2025 SS to 2B), Nicky Lopez (2024 SS to 2B) and Jose Reyes (2016 SS to 3B) changed runs allowed in 10, 6 and 8 of ten paired replays respectively. These examples deliberately select different coverage ratings to verify the mechanic. They do not estimate the average benefit of swapping.
+
+### What the data supports
+
+Each regular-season play with full coverage stays with its entire game. CRC32 of game ID modulo three reserves one bucket for testing. Learn each year's comparison rates on the other two buckets, ignoring contexts with fewer than 20 observations. Estimate the subject's excess successes over expectation divided by sample size plus prior opportunities. Apply a cap and use zero for sparse or ambiguous cases. Refit passing effects on the full edition for gameplay.
+
+The table gives the sum of held-back reductions in squared probability error, followed by the gain divided by the root sum of squared subject-season gains. This is a screening measure. It does not establish causality or independence across years. Require a ratio above 1.96 and positive improvement on the separate 2021 evaluation. The six-year screen is pooled, and individual editions sometimes regress.
+
+| Effect                  | Minimum | Prior | Cap (points) | Gain   | Ratio | Decision |
+| ----------------------- | ------- | ----- | ------------ | ------ | ----- | -------- |
+| Extra bases             | 10      | 40    | 15           | 9.108  | 4.02  | Use      |
+| Infield range           | 50      | 400   | 5            | 4.016  | 3.55  | Use      |
+| Outfield range          | 50      | 400   | 5            | 1.679  | 2.92  | Use      |
+| Outfield arms           | 15      | 100   | 10           | 1.920  | 1.57  | Neutral  |
+| Catcher throwing        | 15      | 80    | 10           | 4.229  | 3.31  | Use      |
+| Individual double plays | 20      | 150   | 8            | -0.719 | -1.05 | Neutral  |
+| Opponent team range     | 300     | 1500  | 2.5          | 3.509  | 2.78  | Use      |
+
+- Advancement compares a lone runner holding or taking an extra base by hit, starting base, outs and first fielder. Shift only between the two safe outcomes, preserving other outcomes and the hitter's destination. This measures advancement decisions and ability together.
+- Estimate range on clean singles and ordinary outs with nobody on. Compare similar locations, contact type and batter handedness. Use unambiguous position zones on grounders for infielders and flies or liners for outfielders. Weight each position by its share of eligible contact. Rust finds the player assigned to that position by profile identity. Opponent effects use their team record across the same zones. These are estimates of fielding outcomes including positioning and team context.
+- Catcher throwing changes the split between success and failure on attempts at second, keeping the attempt rate fixed. Pitchers and runner mix can affect these estimates. Use season-wide rates for a lone runner stealing third and standalone pickoffs at first or second. Count pickoffs separately from caught stealing. A third out ends the half without advancing the batting order.
+- No distinct effect for outfield throwing or turning double plays. Ordinary advancement outs and double plays still occur. Retain neutral treatment until new independent evidence supports an individual effect.
+
+## Simulation 2.1 beta release
 
 After generating the comparison files, run these commands from PowerShell. The build emits three content-hashed bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
 
@@ -105,8 +144,8 @@ $env:DRAFTORY_SIMULATION = '2'
 npm run test:release
 ```
 
-Use the [MLB release procedure](MLB_BETA.md#review-and-release) for deployment and hosted verification. The original build:release command regenerates the older comparison build in the same folder. Always run build:beta2 last before verifying a Simulation 2.0 candidate. The previous Cloudflare version was 457559cf-6d37-48d5-bd6f-57fc8da43b0c.
+Use the [MLB release procedure](MLB_BETA.md#review-and-release) for deployment and hosted verification. The original build:release command regenerates the older comparison build in the same folder. Always run build:beta2 last before verifying a Simulation 2.1 candidate. The Simulation 2.0 Cloudflare version was 2e8b99b2-c930-4ad6-8540-6e19c5cc6c1e.
 
-Update SimulationStatus.tsx with any change to playable rules. The guide at [Simulation status](https://draftory-mlb.draftory.workers.dev/#simulation-status) ships only in Simulation 2.0. It preserves the mounted game during navigation. The older beta's draft and comparison records use separate keys because price and eligibility checks depend on the original catalog.
+Update SimulationStatus.tsx with any change to playable rules. The guide at [Simulation status](https://draftory-mlb.draftory.workers.dev/#simulation-status) ships in the simulation2 build. It preserves the mounted game during navigation. The older beta's draft and comparison records use separate keys because price and eligibility checks depend on the original catalog.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at [www.retrosheet.org](https://www.retrosheet.org/). See [data credits](DATA_ATTRIBUTION.md).

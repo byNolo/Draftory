@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { nativeDashboard } from './helpers';
 
 for (const year of [2025, 2024, 2016]) {
-  test('Simulation 2.0 ' + year, async ({ page }, info) => {
+  test('Simulation 2.1 ' + year, async ({ page }, info) => {
     await page.addInitScript(() => {
       const send = Worker.prototype.postMessage;
       Worker.prototype.postMessage = function (message, ...args: unknown[]) {
@@ -39,7 +39,7 @@ for (const year of [2025, 2024, 2016]) {
       JSON.parse((window as unknown as { season: string }).season),
     );
     const result = nativeDashboard(input);
-    expect(input.schemaVersion).toBe('1.5.0');
+    expect(input.schemaVersion).toBe('1.6.0');
     expect(input.config.defense.assignments[0].battingProfileId).toBe(
       input.userTeam.lineup[8].profileId,
     );

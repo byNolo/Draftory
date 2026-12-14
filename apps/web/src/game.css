@@ -1182,3 +1182,25 @@
     grid-column: 1/-1;
   }
 }
+
+.field-options {
+  list-style: none;
+  padding: 0;
+  margin: 8px -68px 0 0;
+}
+.field-options li {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 3px 6px;
+  border-top: 1px solid #ffffff38;
+  padding: 7px 0;
+  line-height: 1.35;
+}
+.field-options b {
+  color: #ffe4a6;
+}
+.field-options small {
+  grid-column: 2;
+  font-size: 0.76rem;
+  color: #cee1da;
+}

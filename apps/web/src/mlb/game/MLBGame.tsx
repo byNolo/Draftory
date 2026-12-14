@@ -136,7 +136,7 @@ export default function MLBGame() {
         if (!raw) {
           if (sim2 && localStorage.getItem('draftory.mlb.game.v1'))
             setNotice(
-              'Simulation 2.0 uses new prices. Start a fresh draft to play. Your earlier draft is saved separately.',
+              'Simulation 2.1 uses new prices. Start a fresh draft to play. Your earlier draft is saved separately.',
             );
           return;
         }
@@ -383,7 +383,7 @@ export default function MLBGame() {
         value.dashboard.games.length !== 162 ||
         !b ||
         b.schemaVersion !==
-          (import.meta.env.MODE === 'simulation2' ? '1.2.0' : '1.0.0') ||
+          (import.meta.env.MODE === 'simulation2' ? '1.3.0' : '1.0.0') ||
         b.batters.length !== 9 ||
         input.userTeam.lineup.some(
           (p) => !b.batters.some((s) => s.batterId === p.id),
@@ -568,7 +568,7 @@ export default function MLBGame() {
           <section className="welcome">
             <div className="welcome-copy">
               <p className="kicker">
-                {sim2 ? 'MLB · Simulation 2.0' : 'Season challenge'}
+                {sim2 ? 'MLB · Simulation 2.1' : 'Season challenge'}
               </p>
               <h1>
                 Draft your nine.

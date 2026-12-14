@@ -1,3 +1,4 @@
+import SimulationStatus from './SimulationStatus';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserPlayerData } from '../browser-data';
 import { SeasonClient } from '../../workers/season-client';
@@ -52,6 +53,7 @@ function differentSeed(previous: string) {
   const seed = randomSeed();
   return seed === previous ? String((BigInt(seed) + 1n) % 4294967296n) : seed;
 }
+const sim2 = import.meta.env.MODE === 'simulation2';
 export default function MLBGame() {
   const [year, setYear] = useState(editions[0].year);
   const api = useMemo(() => new BrowserPlayerData(year), [year]);
@@ -103,6 +105,20 @@ export default function MLBGame() {
   const [seasonSeed, setSeasonSeed] = useState(randomSeed);
   const savedSeasonSeed = useRef(seasonSeed);
   const [retry, setRetry] = useState(0);
+  const [guide, setGuide] = useState(
+    sim2 && location.hash === '#simulation-status',
+  );
+  useEffect(() => {
+    if (!sim2) return;
+    function navigate() {
+      const show = location.hash === '#simulation-status';
+      setGuide(show);
+      if (!show && !location.hash)
+        document.getElementById('guide-link')?.focus();
+    }
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
   const revision = useRef(0);
   const operation = useRef(false);
   const [restored, setRestored] = useState(false);
@@ -117,7 +133,13 @@ export default function MLBGame() {
       let ready = true;
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return;
+        if (!raw) {
+          if (sim2 && localStorage.getItem('draftory.mlb.game.v1'))
+            setNotice(
+              'Simulation 2.0 uses new prices. Start a fresh draft to play. Your earlier draft is saved separately.',
+            );
+          return;
+        }
         const saved = parseSave(raw);
         discard = false;
         const next = new DraftEngine(await loadCatalog(saved.year));
@@ -456,7 +478,11 @@ export default function MLBGame() {
   return (
     <div className="game">
       <header className="masthead">
-        <a className="wordmark" href="/" aria-label="Draftory home">
+        <a
+          className="wordmark"
+          href={guide ? '#' : '/'}
+          aria-label="Draftory home"
+        >
           <svg width="38" height="40" viewBox="0 0 40 42" aria-hidden="true">
             <path d="M1 1h38v24L20 41 1 25Z" fill="#153f36" />
             <path
@@ -467,12 +493,22 @@ export default function MLBGame() {
           </svg>
           <span>Draftory</span>
         </a>
-        <span className="league-tag">
-          {import.meta.env.MODE === 'simulation2' && 'Sim 2.0 · '}
-          {draft ? `MLB · ${year}` : 'MLB Edition'}
-        </span>
+        {sim2 ? (
+          <a
+            id="guide-link"
+            className="guide-link"
+            href={guide ? '#' : '#simulation-status'}
+          >
+            {guide ? '← Back to game' : 'Simulation status'}
+          </a>
+        ) : (
+          <span className="league-tag">
+            {draft ? `MLB · ${year}` : 'MLB Edition'}
+          </span>
+        )}
       </header>
-      <main ref={title} aria-busy={busy || !restored}>
+      {guide && <SimulationStatus />}
+      <main hidden={guide} ref={title} aria-busy={busy || !restored}>
         <div
           className={`feedback${busy ? ' is-busy' : /unavailable|could not|restored|cancelled/i.test(notice) ? ' warning' : ''}`}
           aria-live="polite"
@@ -531,7 +567,9 @@ export default function MLBGame() {
         ) : !draft ? (
           <section className="welcome">
             <div className="welcome-copy">
-              <p className="kicker">Season challenge</p>
+              <p className="kicker">
+                {sim2 ? 'MLB · Simulation 2.0' : 'Season challenge'}
+              </p>
               <h1>
                 Draft your nine.
                 <br />
@@ -597,6 +635,7 @@ export default function MLBGame() {
                   <div className="draft-heading">
                     <div>
                       <p className="eyebrow">
+                        {sim2 && year + ' MLB · '}
                         {complete
                           ? 'Your starting nine'
                           : `Round ${draft.history.length + 1} of 9`}

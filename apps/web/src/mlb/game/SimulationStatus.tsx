@@ -1,0 +1,182 @@
+import { useEffect, useState } from 'react';
+import './simulation-status.css';
+
+const labels = [
+  'Implemented',
+  'Partially implemented',
+  'Not implemented',
+  'Not planned',
+] as const;
+const symbols = ['✓', '◐', '○', '–'];
+const groups = [
+  [
+    'Batting & lineup',
+    [
+      [
+        0,
+        'Historical hitting',
+        'Each hitter’s season shapes their chances of a hit, walk, strikeout or hit by pitch.',
+      ],
+      [
+        0,
+        'Batting order',
+        'The lineup rolls over between innings. Batters near the top usually get more trips to the plate.',
+      ],
+      [
+        0,
+        'Situational hitting',
+        'Outs and runners on base affect double plays, sacrifices and fielder’s choices.',
+      ],
+      [
+        2,
+        'Lefty and righty matchups',
+        'A batter’s chances stay the same against left-handed and right-handed pitching.',
+      ],
+      [
+        3,
+        'Pitch by pitch',
+        'Each trip to the plate resolves in one play. Balls and strikes aren’t tracked separately.',
+      ],
+    ],
+  ],
+  [
+    'Running the bases',
+    [
+      [
+        0,
+        'Taking extra bases',
+        'The hit, occupied bases and outs help decide whether a runner advances, scores or gets thrown out.',
+      ],
+      [
+        1,
+        'Stealing bases',
+        'Both teams can steal second or get caught when first is the only occupied base. Runners with limited data use league averages.',
+      ],
+      [
+        2,
+        'Individual speed',
+        'On a single, a speedy runner has the same chance to score from second as a slower teammate.',
+      ],
+      [2, 'Pickoffs', 'Pitchers can’t catch a runner leading off.'],
+    ],
+  ],
+  [
+    'Fielding & pitching',
+    [
+      [
+        0,
+        'Position eligibility',
+        'Use a player at any eligible spot. Switching fielders keeps your batting order intact.',
+      ],
+      [
+        1,
+        'Defensive errors',
+        'At first, second, third and shortstop, your player’s record can change the risk of an error. Limited data and opponent fielders use average rates.',
+      ],
+      [
+        2,
+        'Range and throwing arms',
+        'Great fielders don’t reach more balls or throw out more runners. Catcher skill doesn’t affect steals.',
+      ],
+      [
+        2,
+        'Individual pitchers',
+        'Both teams face league-average pitching. There are no rotations, bullpens or pitching changes.',
+      ],
+    ],
+  ],
+  [
+    'Playing a season',
+    [
+      [
+        0,
+        '162 games',
+        'Play 81 at home and 81 away. Each game runs inning by inning, including walk-offs and extra innings.',
+      ],
+      [
+        1,
+        'MLB opponents',
+        'Face nine teams from your chosen year, 18 times each. Their lineups differ. The schedule is built for Draftory.',
+      ],
+      [
+        0,
+        'Stats and awards',
+        'Your record, batting totals and team awards come from the plays in your season.',
+      ],
+      [2, 'Playoffs', 'The season ends after game 162.'],
+      [3, 'Ballpark factors', 'The same hit has the same odds in every park.'],
+      [3, 'Weather', 'Wind, temperature and rain won’t change the outcome.'],
+    ],
+  ],
+] as const;
+
+export default function SimulationStatus() {
+  const [filter, setFilter] = useState(-1);
+  useEffect(() => {
+    const old = document.title;
+    document.title = 'Simulation status · Draftory';
+    document.getElementById('sim-heading')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    return () => {
+      document.title = old;
+    };
+  }, []);
+  const total = groups.reduce(
+    (sum, [, rows]) =>
+      sum +
+      rows.filter(([status]) => filter === -1 || filter === status).length,
+    0,
+  );
+  return (
+    <main className="sim-guide">
+      <div className="guide-head">
+        <p className="kicker">MLB · Simulation 2.0</p>
+        <h1 id="sim-heading" tabIndex={-1}>
+          Simulation <em>status</em>
+        </h1>
+        <p>
+          What affects your 162 games? See how your picks, lineup and fielding
+          decisions play out.
+        </p>
+      </div>
+      <div className="guide-filters" role="group" aria-label="Filter by status">
+        {['All', ...labels].map((label, i) => (
+          <button
+            key={label}
+            aria-pressed={filter === i - 1}
+            onClick={() => setFilter(i - 1)}
+          >
+            {i > 0 && <span aria-hidden="true">{symbols[i - 1]}</span>}
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="guide-count" aria-live="polite">
+        {total} features · {filter === -1 ? 'All statuses' : labels[filter]}
+      </p>
+      {groups.map(([title, rows]) => {
+        const visible = rows.filter(([s]) => filter === -1 || s === filter);
+        return visible.length ? (
+          <section key={title} className="guide-group">
+            <h2>{title}</h2>
+            <ul>
+              {visible.map(([s, name, description]) => (
+                <li key={name}>
+                  <h3>{name}</h3>
+                  <span className={'guide-tag tag-' + s}>
+                    <b aria-hidden="true">{symbols[s]}</b>
+                    {labels[s]}
+                  </span>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null;
+      })}
+      <a className="guide-return" href="#">
+        ← Back to game
+      </a>
+    </main>
+  );
+}

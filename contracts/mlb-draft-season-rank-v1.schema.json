@@ -33,7 +33,9 @@
       "pattern": "^dataset:[a-f0-9]{64}$"
     },
     "year": {
-      "enum": [2016, 2024, 2025]
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2025
     },
     "sourceId": {
       "type": "string",

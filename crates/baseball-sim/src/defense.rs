@@ -86,8 +86,7 @@ impl DefenseConfig {
                 input.schema_version.as_str(),
                 FIELDING_INPUT_VERSION | crate::RUNNING_INPUT_VERSION | crate::SKILL_INPUT_VERSION
             ) {
-                d.model_version != "full-pa-error-avoidance-v1"
-                    || !matches!(d.year, 2016 | 2024 | 2025)
+                d.model_version != "full-pa-error-avoidance-v1" || !(2000..=2025).contains(&d.year)
             } else {
                 d.model_version != "error-avoidance-v1" || d.year != 2024
             }

@@ -469,3 +469,18 @@ fn only_the_assigned_catcher_changes_the_outcome_of_attempts() {
     };
     assert!(count(&improved) > count(&baseline));
 }
+
+#[test]
+fn historical_fielding_accepts_supported_years_and_rejects_mixed_editions() {
+    for year in [1999, 2000, 2010, 2020, 2025, 2026] {
+        let mut s = combined();
+        let d = std::sync::Arc::make_mut(s.config.defense.as_mut().unwrap());
+        d.model.year = year;
+        for p in &mut d.assignments {
+            p.year = year;
+        }
+        assert_eq!(s.validate().is_ok(), (2000..=2025).contains(&year));
+        std::sync::Arc::make_mut(s.config.defense.as_mut().unwrap()).assignments[0].year = 2009;
+        assert!(s.validate().is_err());
+    }
+}

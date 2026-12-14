@@ -253,9 +253,10 @@ if (sim2)
     page,
   }, info) => {
     await page.addInitScript(() =>
-      localStorage.setItem('draftory.mlb.game.v1', 'legacy'),
+      localStorage.setItem('draftory.mlb.sim2.v1', 'legacy'),
     );
     await page.goto('/#simulation-status');
+    await expect(page.getByText(/65 credits in every season/)).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'Simulation status' }),
     ).toBeFocused();
@@ -290,6 +291,6 @@ if (sim2)
     await page.getByRole('link', { name: 'Back to game' }).first().click();
     await expect(page.getByText(/Your earlier draft/)).toBeVisible();
     expect(
-      await page.evaluate(() => localStorage.getItem('draftory.mlb.game.v1')),
+      await page.evaluate(() => localStorage.getItem('draftory.mlb.sim2.v1')),
     ).toBe('legacy');
   });

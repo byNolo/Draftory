@@ -33,6 +33,16 @@ if (process.argv.includes('--simulation2') || sim2.length) {
     const bundle = JSON.parse(bytes);
     assert.equal(bundle.catalogId, catalogId);
     assert.equal(bundle.catalog.defaultBudget, 65);
+    assert.equal(bundle.catalog.pricingPolicy, 'mlb-2.1-season-rank-v1');
+    assert(
+      bundle.catalog.players.every(
+        ({ price, id }) =>
+          bundle.skills?.[id] &&
+          Number.isInteger(price) &&
+          price >= 1 &&
+          price <= 30,
+      ),
+    );
     assert.equal(bundle.catalog.year, year);
     assert.equal(bundle.template.schemaVersion, '1.6.0');
     expected.add(file);

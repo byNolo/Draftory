@@ -14,6 +14,11 @@ const groups = [
     [
       [
         0,
+        'Card prices',
+        'You get 65 credits in every season. Prices rank hitters against others from the same year by how many runs they help score or prevent, including baserunning and defense at eligible positions.',
+      ],
+      [
+        0,
         'Historical hitting',
         'Each hitter’s season shapes their chances of a hit, walk, strikeout or hit by pitch.',
       ],

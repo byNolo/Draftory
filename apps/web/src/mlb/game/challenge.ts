@@ -3,7 +3,7 @@ import { edition } from '../editions';
 
 export const PREVIOUS_KEY =
   import.meta.env?.MODE === 'simulation2'
-    ? 'draftory.mlb.sim2.previous.v1'
+    ? 'draftory.mlb.sim2.rank.previous.v1'
     : 'draftory.mlb.previous.v1';
 export type Attempt = {
   challenge: string;

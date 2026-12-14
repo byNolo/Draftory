@@ -37,6 +37,11 @@ export async function previewCatalog(original: Catalog) {
   if (!response.ok) throw new Error('Simulation 2.1 data unavailable');
   const bundle: Bundle = await response.json();
   if (
+    bundle.catalog.pricingPolicy !== 'mlb-2.1-season-rank-v1' ||
+    bundle.catalog.defaultBudget !== 65
+  )
+    throw new Error('Unexpected draft pricing');
+  if (
     !bundle.skills ||
     bundle.catalog.players.some((p) => !bundle.skills?.[p.id])
   )

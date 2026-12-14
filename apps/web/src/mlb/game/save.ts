@@ -12,7 +12,7 @@ import {
 
 export const SAVE_KEY =
   import.meta.env?.MODE === 'simulation2'
-    ? 'draftory.mlb.sim2.v1'
+    ? 'draftory.mlb.sim2.rank.v1'
     : 'draftory.mlb.game.v1';
 export interface SavedGame {
   schemaVersion: '1.0.0' | '1.1.0';

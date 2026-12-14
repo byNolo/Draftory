@@ -93,7 +93,7 @@ The preview uses port 4330 on loopback and separate save and challenge keys. Sto
 
 ## Simulation 2.1 opportunities
 
-The new path uses season 1.6.0, game 1.8.0, result 1.5.0 and batting 1.3.0. It preserves 2.0 prices, budget, saved lineups and prior input contracts. Challenges include the new rules version. Generated bundles live in target/simulation-2/skills. The 2.0 preview files remain inputs to the offline conversion.
+The new path uses season 1.6.0, game 1.8.0, result 1.5.0 and batting 1.3.0. The skills comparison preserves 2.0 prices and prior input contracts. The playable beta uses [season-relative prices](PRICING_21.md) and separate browser saves. Challenges include the new rules version. Generated bundles live in target/simulation-2/skills. The 2.0 preview files remain inputs to the offline conversion.
 
 With the 2.0 data above, also place the official 2021 plays archive pinned in opportunities.lock.json in data/raw/retrosheet-running. Use the verified 2022 and 2023 archives in data/raw/retrosheet-m4. Run from the root before building the browser preview or beta.
 
@@ -101,6 +101,11 @@ With the 2.0 data above, also place the official 2021 plays archive pinned in op
 python -m draftory_data.opportunities 2016 2022 2023 2024 2025 2021
 python -m draftory_data.opportunities
 python -m draftory_data.skills
+cargo build --release --example value_drafts
+target/release/examples/value_drafts 2016 --phase2
+target/release/examples/value_drafts 2024 --phase2
+target/release/examples/value_drafts 2025 --phase2
+python -m draftory_data.reprice
 node scripts/measure-drafts.mjs paired --native
 node --experimental-strip-types scripts/check-infield.mjs
 npm run build:simulation2
@@ -108,7 +113,7 @@ npm run test:simulation2
 npm run preview:simulation2
 ```
 
-The 150 frozen seasons matched across native and WASM with 75.08 wins in 2025, 74.66 in 2024 and 72.18 in 2016. These use the original comparison drafts. Pricing and difficulty have not been recalibrated for 2.1.
+The 150 frozen seasons matched across native and WASM with 75.08 wins in 2025, 74.66 in 2024 and 72.18 in 2016. These use the original comparison drafts. These parity checks predate the pricing pass.
 
 With average errors, fixed hitters and fixed order, legal position swaps involving Oswald Peraza (2025 SS to 2B), Nicky Lopez (2024 SS to 2B) and Jose Reyes (2016 SS to 3B) changed runs allowed in 10, 6 and 8 of ten paired replays respectively. These examples deliberately select different coverage ratings to verify the mechanic. They do not estimate the average benefit of swapping.
 

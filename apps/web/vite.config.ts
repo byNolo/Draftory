@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
       ? [2016, 2024, 2025].map((year) => {
           const source = readFileSync(
             new URL(
-              '../../target/simulation-2/skills/sim2-' + year + '.json',
+              '../../target/simulation-2/lighter/sim2-' + year + '.json',
               import.meta.url,
             ),
           );

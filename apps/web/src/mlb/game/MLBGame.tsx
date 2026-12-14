@@ -134,7 +134,11 @@ export default function MLBGame() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) {
-          if (sim2 && localStorage.getItem('draftory.mlb.game.v1'))
+          if (
+            sim2 &&
+            (localStorage.getItem('draftory.mlb.game.v1') ||
+              localStorage.getItem('draftory.mlb.sim2.v1'))
+          )
             setNotice(
               'Simulation 2.1 uses new prices. Start a fresh draft to play. Your earlier draft is saved separately.',
             );
@@ -602,7 +606,7 @@ export default function MLBGame() {
                   Start your draft <span aria-hidden="true">→</span>
                 </button>
               </div>
-              {year === 2016 && (
+              {!sim2 && year === 2016 && (
                 <p className="muted">
                   2016 throwback · Harder draft, modern rules
                 </p>

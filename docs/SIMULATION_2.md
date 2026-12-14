@@ -141,7 +141,7 @@ The table gives the sum of held-back reductions in squared probability error, fo
 
 ## Simulation 2.1 beta release
 
-After generating the comparison files and [30-club bundles](SCHEDULE_AUDIT.md#full-league-release), run these commands from PowerShell. The build emits three content-hashed bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
+After generating the comparison files, [30-club bundles](SCHEDULE_AUDIT.md#full-league-release) and [additional editions](MLB_ERAS.md), run these commands from PowerShell. The build emits three content-hashed bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
 
 ```powershell
 npm run build:beta2

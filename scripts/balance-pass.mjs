@@ -24,7 +24,9 @@ assert(
   ['preview', 'skills', 'repriced', 'remeasured', 'lighter'].includes(pool),
 );
 const generated = 'apps/web/src/generated';
-const audit = process.env.SCHEDULE_AUDIT;
+const era = Number(process.env.ERA_YEAR);
+const audit = era ? 'league' : process.env.SCHEDULE_AUDIT;
+if (era) assert(read('contracts/mlb-eras-v1.json').years.includes(era));
 if (audit)
   assert(
     ['live', 'rotate', 'equal', 'league'].includes(audit) &&
@@ -49,7 +51,7 @@ async function run(budget) {
     if (audit) rows[index++].results = wins;
     else rows[index++].wins = wins;
   });
-  for (const year of [2025, 2024, 2016]) {
+  for (const year of era ? [era] : [2025, 2024, 2016]) {
     const bundle = read(
       root +
         '/' +
@@ -65,30 +67,35 @@ async function run(budget) {
         : undefined;
     const clubs = audit ? read(root + '/audit-' + year + '.json') : [];
     const catalog = registerPreview(
-      read(
-        (year === 2016 ? generated : 'data/publications') +
-          '/mlb-draft-' +
-          year +
-          '-v2.json',
-      ),
+      bundle.history
+        ? undefined
+        : read(
+            (year === 2016 ? generated : 'data/publications') +
+              '/mlb-draft-' +
+              year +
+              '-v2.json',
+          ),
       bundle,
     );
     const engine = new DraftEngine(catalog, { ...DEFAULTS, budget });
     const dir = generated + '/browser-' + year + '/';
     const stats = new Map(
-      Object.entries(read(dir + 'manifest.json').players).map(([id, key]) => {
-        const total = (k) =>
-          readPlayer.stints.reduce((n, s) => n + s.counts[k], 0);
-        const readPlayer = read(dir + key + '.json').player;
-        const hits = total('H'),
-          free = total('BB') + total('HBP'),
-          ab = total('AB');
-        const obp = (hits + free) / (ab + free + total('SF'));
-        const slg =
-          (hits + total('2B') + 2 * total('3B') + 3 * total('HR')) / ab;
-        assert(Number.isFinite(obp + slg));
-        return [id, { obp, slg, ops: obp + slg }];
-      }),
+      Object.entries(bundle.history ?? read(dir + 'manifest.json').players).map(
+        ([id, key]) => {
+          const total = (k) =>
+            readPlayer.stints.reduce((n, s) => n + s.counts[k], 0);
+          const readPlayer =
+            bundle.history?.[id] ?? read(dir + key + '.json').player;
+          const hits = total('H'),
+            free = total('BB') + total('HBP'),
+            ab = total('AB');
+          const obp = (hits + free) / (ab + free + total('SF'));
+          const slg =
+            (hits + total('2B') + 2 * total('3B') + 3 * total('HR')) / ab;
+          assert(Number.isFinite(obp + slg));
+          return [id, { obp, slg, ops: obp + slg }];
+        },
+      ),
     );
     const ops = (id) => stats.get(id).ops;
     // Scouting heuristic only. Never consult a simulated outcome to select a hitter.
@@ -249,10 +256,10 @@ async function run(budget) {
   }
   child.stdin.end();
   assert.equal((await done)[0], 0);
-  assert.equal(index, 3 * (audit ? 1 : 4) * count);
+  assert.equal(index, (era ? 1 : 3) * (audit ? 1 : 4) * count);
   writeFileSync(
     audit
-      ? root + '/schedule-' + audit + '.json'
+      ? root + '/schedule-' + (era || audit) + '.json'
       : root +
           '/pass-' +
           (pool === 'preview' ? '' : pool + '-') +

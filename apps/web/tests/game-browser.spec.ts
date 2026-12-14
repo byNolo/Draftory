@@ -8,6 +8,10 @@ import {
   defaultBattingOrder,
   moveBatter,
 } from '../src/mlb/draft/batting-order';
+// These integration and alpha tests exercise completed results. The release
+// suite separately verifies the animated reveal and its skip control.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 const fixture = JSON.parse(
   readFileSync('data/fixtures/mlb-game-2024-v1.json', 'utf8'),
 );

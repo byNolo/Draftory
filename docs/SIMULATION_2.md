@@ -1,6 +1,6 @@
 # Simulation 2.0 comparison
 
-The reference is release/mlb-beta at 53a7839. Keep its Worker, publications and prices unchanged. Use the build prerequisites in [MLB beta](MLB_BETA.md), then run from the repository root.
+The reference is release/mlb-beta at 53a7839. Its original publications and prices remain available for comparison. Use the build prerequisites in [MLB beta](MLB_BETA.md), then run from the repository root.
 
 ```sh
 node --experimental-strip-types scripts/check-balance.mjs --freeze
@@ -92,6 +92,21 @@ npm run test:simulation2
 npm run preview:simulation2
 ```
 
-The preview uses port 4330 on loopback and separate save and challenge keys. Stop it before running browser tests. Generated bundles and assets stay under target/simulation-2. Keep the live beta unchanged.
+The preview uses port 4330 on loopback and separate save and challenge keys. Stop it before running browser tests. Generated bundles and assets stay under target/simulation-2. The public beta uses the same mode and a separate release folder.
+
+## Simulation 2.0 beta release
+
+After generating the comparison files, run these commands from PowerShell. The build emits three content-hashed bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
+
+```powershell
+npm run build:beta2
+npm run check:release
+$env:DRAFTORY_SIMULATION = '2'
+npm run test:release
+```
+
+Use the [MLB release procedure](MLB_BETA.md#review-and-release) for deployment and hosted verification. The original build:release command regenerates the older comparison build in the same folder. Always run build:beta2 last before verifying a Simulation 2.0 candidate. The previous Cloudflare version was 457559cf-6d37-48d5-bd6f-57fc8da43b0c.
+
+Update SimulationStatus.tsx with any change to playable rules. The guide at [Simulation status](https://draftory-mlb.draftory.workers.dev/#simulation-status) ships only in Simulation 2.0. It preserves the mounted game during navigation. The older beta's draft and comparison records use separate keys because price and eligibility checks depend on the original catalog.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at [www.retrosheet.org](https://www.retrosheet.org/). See [data credits](DATA_ATTRIBUTION.md).

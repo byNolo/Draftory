@@ -1,5 +1,7 @@
 # MLB beta
 
+For the current Simulation 2.0 beta, follow the [additional data and release steps](SIMULATION_2.md#simulation-20-beta-release). The original release command below builds the comparison version.
+
 The release is a static React game. Python verifies historical publications offline. Rust runs 162 games in a browser worker. No Cloudflare database, login, telemetry or simulation service is needed. The [scope and human playtest](MLB_RELEASE_PLAN.md) and [data credits](DATA_ATTRIBUTION.md) apply.
 
 ## Build a fresh checkout

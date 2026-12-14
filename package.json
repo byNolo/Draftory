@@ -15,6 +15,7 @@
     "build:simulation2": "npm exec --workspace @draftory/web -- vite build --mode simulation2 --outDir ../../target/simulation-2/web --emptyOutDir",
     "test:simulation2": "playwright test --config apps/web/playwright.sim2.config.ts",
     "preview:simulation2": "npm run preview --workspace @draftory/web -- --outDir ../../target/simulation-2/web --port 4330 --strictPort",
+    "build:beta2": "npm run build --workspace @draftory/web -- --mode simulation2 --outDir ../../target/mlb-public --emptyOutDir && node scripts/audit-release.mjs --simulation2",
     "build:release": "npm run build --workspace @draftory/web -- --outDir ../../target/mlb-public --emptyOutDir && node scripts/audit-release.mjs",
     "test:release": "playwright test --config apps/web/playwright.release.config.ts",
     "check:release": "node scripts/audit-release.mjs && wrangler deploy --dry-run --config wrangler.mlb.json --outdir target/mlb-dry-run",

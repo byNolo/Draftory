@@ -23,11 +23,11 @@ interface Bundle {
   template: SeasonInput;
 }
 
-// One isolated preview build per set of measured catalogs.
+declare const __MLB_BUNDLES__: Record<number, string>;
 const editions = new Map<number, Bundle>();
 export async function previewCatalog(original: Catalog) {
   const year = original.year;
-  const response = await fetch('/sim2-' + year + '.json');
+  const response = await fetch(__MLB_BUNDLES__[year]);
   if (!response.ok) throw new Error('Simulation 2.0 data unavailable');
   const bundle: Bundle = await response.json();
   return registerPreview(original, bundle);

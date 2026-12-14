@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { editions } from '../src/mlb/editions';
-import { nativeResult } from './helpers';
+import { nativeResult, nativeDashboard } from './helpers';
 
+const sim2 = process.env.DRAFTORY_SIMULATION === '2';
 async function play(page: Page, alternate = false) {
   for (let i = 0; i < 9; i++) {
     const offers = page.locator('.pick-button');
@@ -33,7 +34,7 @@ async function play(page: Page, alternate = false) {
   }
   await expect(page.locator('.scoreboard h2')).toBeVisible({ timeout: 15000 });
   const awards = page.locator('.awards article');
-  await expect(awards).toHaveCount(4);
+
   const lines = await page
     .locator('#season-batting + .batting-scroll tbody tr')
     .evaluateAll((rows) =>
@@ -49,11 +50,13 @@ async function play(page: Page, alternate = false) {
         ),
       })),
     );
+  const steals = sim2 && lines.some((line) => line.stats[10] > 0);
+  await expect(awards).toHaveCount(steals ? 5 : 4);
   const ops = Math.max(...lines.map((line) => line.stats.at(-1)!));
   expect(parseFloat(await awards.first().locator('span').innerText())).toBe(
     ops,
   );
-  for (const [index, column] of [5, 2, 8].entries()) {
+  for (const [index, column] of [5, 2, 8, ...(steals ? [10] : [])].entries()) {
     const high = Math.max(...lines.map((line) => line.stats[column]));
     const winners = lines
       .filter((line) => line.stats[column] === high)
@@ -111,10 +114,21 @@ for (const { year } of editions)
       ),
     ).toEqual([]);
     await play(page);
+    if (sim2) {
+      const score = await page.locator('.scoreboard h2').innerText();
+      await page.getByRole('link', { name: 'Simulation status' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Simulation status' }),
+      ).toBeVisible();
+      await page.goBack();
+      await expect(page.locator('.scoreboard h2')).toBeVisible();
+      await expect(page.locator('.scoreboard h2')).toHaveText(score);
+    }
     const input = await page.evaluate(() =>
       JSON.parse((window as unknown as { season: string }).season),
     );
-    const native = nativeResult(input);
+    if (sim2) expect(input.schemaVersion).toBe('1.5.0');
+    const native = sim2 ? nativeDashboard(input) : nativeResult(input);
     expect(input.userTeam.id).toBe('draft:' + year);
     await expect(page.locator('.scoreboard h2')).toHaveText(
       `${native.wins}–${native.losses}`,
@@ -219,3 +233,49 @@ test('assign a second catcher at DH, swap, refresh and keep batting order', asyn
     page.locator('#season-batting + .batting-scroll tbody tr').last(),
   ).toContainText(name);
 });
+
+if (sim2)
+  test('status page describes this build and preserves legacy drafts', async ({
+    page,
+  }, info) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('draftory.mlb.game.v1', 'legacy'),
+    );
+    await page.goto('/#simulation-status');
+    await expect(
+      page.getByRole('heading', { name: 'Simulation status' }),
+    ).toBeFocused();
+    await expect(
+      page.getByText('Stealing bases', { exact: true }),
+    ).toBeVisible();
+    await page.screenshot({
+      scale: 'css',
+      path: 'target/status-' + info.project.name + '.png',
+    });
+    for (const label of [
+      'Implemented',
+      'Partially implemented',
+      'Not implemented',
+      'Not planned',
+    ]) {
+      await page.getByRole('button', { name: label, exact: true }).click();
+      const tags = page.locator('.guide-tag');
+      expect(await tags.count()).toBeGreaterThan(0);
+      for (const tag of await tags.all())
+        await expect(tag).toContainText(label);
+    }
+    await expect(page.getByText('Weather', { exact: true })).toBeVisible();
+    await expect(page.getByText('Stealing bases', { exact: true })).toHaveCount(
+      0,
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.getByRole('link', { name: 'Back to game' }).first().click();
+    await expect(page.getByText(/Your earlier draft/)).toBeVisible();
+    expect(
+      await page.evaluate(() => localStorage.getItem('draftory.mlb.game.v1')),
+    ).toBe('legacy');
+  });

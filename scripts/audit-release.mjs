@@ -15,6 +15,29 @@ const expected = new Set();
 const editions = JSON.parse(
   readFileSync('contracts/mlb-editions-v1.json'),
 ).editions;
+const sim2 = json.filter((n) => n.startsWith('sim2-'));
+if (process.argv.includes('--simulation2') || sim2.length) {
+  assert.equal(sim2.length, editions.length);
+  for (const { year, catalogId } of editions) {
+    const file = sim2.find((n) => n.startsWith('sim2-' + year + '-'));
+    assert(file);
+    const bytes = read(file);
+    assert.equal(
+      file,
+      'sim2-' +
+        year +
+        '-' +
+        createHash('sha256').update(bytes).digest('hex').slice(0, 16) +
+        '.json',
+    );
+    const bundle = JSON.parse(bytes);
+    assert.equal(bundle.catalogId, catalogId);
+    assert.equal(bundle.catalog.defaultBudget, 65);
+    assert.equal(bundle.catalog.year, year);
+    assert.equal(bundle.template.schemaVersion, '1.5.0');
+    expected.add(file);
+  }
+}
 assert.equal(manifests.length, editions.length);
 for (const { year, catalogId, datasetId, pilotId, opponentId } of editions) {
   const manifest = manifests.find((m) => m.catalogId === catalogId);
@@ -42,6 +65,7 @@ const chunks = names
   .filter((n) => n.endsWith('.js'))
   .map((n) => read(n).toString())
   .join('\n');
+for (const file of sim2) assert(chunks.includes(file));
 assert.doesNotMatch(
   chunks,
   /DeveloperHarness|Export session JSON|Local playtest tools|Season seed and model notes|Game seed:|defense-2024/,

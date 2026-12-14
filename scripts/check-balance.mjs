@@ -11,18 +11,32 @@ const avg = (xs) =>
 await init({
   module_or_path: readFileSync('apps/web/src/wasm/sim_wasm_bg.wasm'),
 });
+const preview = process.argv.includes('--simulation2');
+const yearArgument = process.argv.slice(2).find((arg) => /^\d{4}$/.test(arg));
 // Freeze actual legal teams before a model comparison; never change live publications.
 const freeze = process.argv.includes('--freeze');
+assert(
+  !(preview && freeze),
+  'Never overwrite beta benchmarks with a candidate',
+);
 const root = 'target/simulation-2/beta';
 if (freeze) mkdirSync(root, { recursive: true });
 const generated = 'apps/web/src/generated';
 for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
   .editions) {
-  if (!freeze && process.argv[2] && String(year) !== process.argv[2]) continue;
+  if (yearArgument && String(year) !== yearArgument) continue;
   const dir = year === 2016 ? generated : 'data/publications';
   const catalog = read(`${dir}/mlb-draft-${year}-v2.json`);
   assert.equal(catalog.id, catalogId);
-  const engine = new DraftEngine(catalog);
+  let build;
+  let measured = catalog;
+  if (preview) {
+    const bundle = read(`target/simulation-2/preview/sim2-${year}.json`);
+    const adapter = await import('../apps/web/src/mlb/simulation2.ts');
+    measured = adapter.registerPreview(catalog, bundle);
+    build = adapter.previewSeason;
+  }
+  const engine = new DraftEngine(measured);
   const pilot = read(
     year === 2024
       ? `${generated}/mlb-pilot-2024.json`
@@ -60,7 +74,7 @@ for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
     const wins = [],
       spent = [];
     let forced = 0;
-    for (let i = 1; i <= (freeze ? 10 : 100); i++) {
+    for (let i = 1; i <= (freeze ? 10 : preview ? 20 : 100); i++) {
       let draft = engine.start(String(i));
       while (draft.status === 'drafting') {
         if (strategy === 'reroll' && engine.canReroll(draft)) {
@@ -106,8 +120,19 @@ for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
         );
         continue;
       }
-      for (let j = 0; j < 10; j++) {
-        const json = JSON.stringify({ ...input, seed: String(i * 10 + j) });
+      const candidate = preview
+        ? build(
+            year,
+            draft,
+            POSITIONS.map(
+              (position) =>
+                draft.history.find((p) => p.position === position).playerId,
+            ),
+            '0',
+          )
+        : input;
+      for (let j = 0; j < (preview ? 5 : 10); j++) {
+        const json = JSON.stringify({ ...candidate, seed: String(i * 10 + j) });
         const output = simulate(json);
         if (j === 0) assert.equal(simulate(json), output);
         const result = JSON.parse(output);
@@ -120,6 +145,7 @@ for (const { year, catalogId } of read('contracts/mlb-editions-v1.json')
       JSON.stringify({
         year,
         strategy,
+        seasons: wins.length,
         spent: avg(spent),
         forced,
         wins: avg(wins),

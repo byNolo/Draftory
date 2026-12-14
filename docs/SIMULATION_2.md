@@ -50,6 +50,48 @@ Fractions count eligible player-position combinations meeting the existing defen
 
 Across all three editions, the 80 supported error choices had enough probability for the attributed components. Even combining the largest eligible error ratios at every supported position left positive ordinary-out probability in every affected cell. This establishes feasibility for error avoidance only. It does not measure range, throwing or catcher framing.
 
-Next implement a versioned compatibility path in Rust and the input contracts. Keep legacy modes and goldens intact. Require exact neutral replay, validate assignment identity independently of batting order and test that only opponent batting can first diverge. Measure effects before considering steals, pricing or UI changes.
+## Local comparison build
+
+Season input 1.4.0 adds position-specific error avoidance for the four supported infield positions. Assignments follow the fielder through batting-order changes. Season input 1.5.0 adds attempts to steal second between plate appearances with first base alone occupied. Both lineups can run. A caught stealing can end the inning. Only the drafted team has modeled fielding. The running path supports dashboard and detail summaries without a full event log.
+
+The running importer verifies regular-season opportunities against base and out states and links unique Retrosheet identities. Uncertain identities and fewer than 50 opportunities get league rates. The provisional smoothing prior adds 50 league-average opportunities. Individual rates cover 292 of 537 players in 2025, 310 of 526 in 2024 and 296 of 542 in 2016. The draft shows attempt rates per eligible opportunity, including unsuccessful attempts.
+
+The frozen 150 seasons matched native and WASM dashboards for both fielding and running. With running enabled, the original drafts averaged 74.76 wins in 2025, 74.48 in 2024 and 71.84 in 2016.
+
+## Pricing and balance
+
+For each of 1,605 player-seasons, compare run differential against eight first-offer teams with matching seeds. Skip teams already containing the player. Replace the ninth hitter and move the incumbent at the candidate's most played eligible position to DH. Apply the existing price curve to mean differences. Treat these prices as provisional given the small sample and fixed batting slot.
+
+The repriced comparison uses 20 drafts per strategy and five season seeds per draft. Mean wins across 1,500 seasons follow.
+
+| Edition | First | Cheapest | Most expensive | Highest OPS | Reroll then OPS |
+| ------- | ----- | -------- | -------------- | ----------- | --------------- |
+| 2025    | 70.60 | 62.90    | 77.35          | 79.05       | 78.55           |
+| 2024    | 72.12 | 63.80    | 79.88          | 81.63       | 79.47           |
+| 2016    | 72.80 | 66.47    | 72.77          | 74.10       | 74.11           |
+
+Keep 65 credits for comparison. In 2016 the most expensive strategy saw 16 single-option rounds across 20 drafts and both OPS strategies saw 10 each. Neither other edition saw any. Prioritize testing 2016 for late-round choice and repeat pricing with more lineups before promoting these prices.
+
+## Reproduce locally
+
+Start with the beta browser assets, the frozen corpus, full-PA inputs and verified defensive sources above. Place the archives pinned in running.lock.json under data/raw/retrosheet-running for 2016 and 2025 and data/raw/retrosheet-defense-2024 for 2024. From the root with the pipeline Python environment active, run the following commands.
+
+```sh
+python -m draftory_data.fielding
+python -m draftory_data.running
+python -m draftory_data.sim2
+cargo build --locked --release --examples
+npm run build:wasm
+target/release/examples/value_drafts 2025
+target/release/examples/value_drafts 2024
+target/release/examples/value_drafts 2016
+python -m draftory_data.sim2 --prices
+node --experimental-strip-types scripts/check-balance.mjs --simulation2
+npm run build:simulation2
+npm run test:simulation2
+npm run preview:simulation2
+```
+
+The preview uses port 4330 on loopback and separate save and challenge keys. Stop it before running browser tests. Generated bundles and assets stay under target/simulation-2. Keep the live beta unchanged.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at [www.retrosheet.org](https://www.retrosheet.org/). See [data credits](DATA_ATTRIBUTION.md).

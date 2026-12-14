@@ -24,21 +24,39 @@ assert(
   ['preview', 'skills', 'repriced', 'remeasured', 'lighter'].includes(pool),
 );
 const generated = 'apps/web/src/generated';
-const count = 85;
+const audit = process.env.SCHEDULE_AUDIT;
+if (audit)
+  assert(
+    ['live', 'rotate', 'equal'].includes(audit) &&
+      pool === 'lighter' &&
+      process.argv[2] === '65',
+  );
+const count = audit ? 90 : 85;
 async function run(budget) {
-  const child = spawn('target/release/examples/balance', [], {
-    stdio: ['pipe', 'pipe', 'inherit'],
-  });
+  const child = spawn(
+    'target/release/examples/balance',
+    audit ? ['--audit'] : [],
+    {
+      stdio: ['pipe', 'pipe', 'inherit'],
+    },
+  );
   const done = once(child, 'close');
   const rows = [];
   let index = 0;
   createInterface({ input: child.stdout }).on('line', (line) => {
     const wins = JSON.parse(line);
     assert.equal(wins.length, 10);
-    rows[index++].wins = wins;
+    if (audit) rows[index++].results = wins;
+    else rows[index++].wins = wins;
   });
   for (const year of [2025, 2024, 2016]) {
     const bundle = read(root + '/' + pool + '/sim2-' + year + '.json');
+    const reference =
+      audit === 'equal'
+        ? Object.values(read(root + '/lighter/sim2-2025.json').profiles)[0]
+            .weights
+        : undefined;
+    const clubs = audit ? read(root + '/audit-' + year + '.json') : [];
     const catalog = registerPreview(
       read(
         (year === 2016 ? generated : 'data/publications') +
@@ -85,8 +103,15 @@ async function run(budget) {
         ? bundle.skills[id].advance / 10000000 +
           (bundle.running[id].sb - 2 * bundle.running[id].cs) / 10000000
         : 0;
-    for (let seed = 1; seed <= count; seed++) {
-      for (const strategy of ['first', 'ops', 'value']) {
+    for (let n = 0; n < count; n++) {
+      const seed = (audit ? 1001 : 1) + n;
+      // Each club appears 27 times in 90 nine-team schedules.
+      if (audit === 'rotate')
+        bundle.template.opponents = Array.from(
+          { length: 9 },
+          (_, i) => clubs[(n * 9 + i * 7) % 30],
+        );
+      for (const strategy of audit ? ['value'] : ['first', 'ops', 'value']) {
         let d = engine.start(String(seed)),
           forced = 0;
         while (d.status === 'drafting') {
@@ -140,6 +165,7 @@ async function run(budget) {
         for (const policy of strategy === 'value'
           ? ['value', 'ordered']
           : [strategy]) {
+          if (audit && policy !== 'ordered') continue;
           const order = [...lineup];
           if (policy === 'ordered') {
             order.sort((a, b) => ops(b) - ops(a));
@@ -174,6 +200,39 @@ async function run(budget) {
             spent: budget - d.remainingBudget,
           });
           const input = previewSeason(year, d, order, String(seed * 10));
+          if (audit) {
+            const weights = new Map(
+              input.profiles.map((p) => [p.id, p.weights]),
+            );
+            const rates = (players) =>
+              players.reduce((sum, b) => {
+                const w = weights.get(b.profileId);
+                return (
+                  sum +
+                  w.single +
+                  w.double +
+                  w.triple +
+                  w.homeRun +
+                  w.hitByPitch +
+                  w.walk
+                );
+              }, 0) /
+              players.length /
+              1e6;
+            Object.assign(rows.at(-1), {
+              order,
+              positions: lineup,
+              clubs: input.opponents.map((team) => team.id),
+              user: rates(input.userTeam.lineup),
+              opposition: rates(input.opponents.flatMap((t) => t.lineup)),
+            });
+            // Synthetic negative control only. Keep all other inputs intact.
+            if (reference)
+              input.profiles = input.profiles.map((p) => ({
+                ...p,
+                weights: reference,
+              }));
+          }
           if (!child.stdin.write(JSON.stringify(input) + '\n'))
             await once(child.stdin, 'drain');
         }
@@ -183,9 +242,15 @@ async function run(budget) {
   }
   child.stdin.end();
   assert.equal((await done)[0], 0);
-  assert.equal(index, 3 * 4 * count);
+  assert.equal(index, 3 * (audit ? 1 : 4) * count);
   writeFileSync(
-    root + '/pass-' + (pool === 'preview' ? '' : pool + '-') + budget + '.json',
+    audit
+      ? root + '/schedule-' + audit + '.json'
+      : root +
+          '/pass-' +
+          (pool === 'preview' ? '' : pool + '-') +
+          budget +
+          '.json',
     JSON.stringify(rows),
   );
 }

@@ -21,7 +21,7 @@ import {
 import BattingOrderEditor from './BattingOrderEditor';
 import { historicalBatting, type HistoricalBatting } from './batting';
 import SeasonReveal from './SeasonReveal';
-import { previewSeason } from '../simulation2';
+import { leagueOpponents, previewSeason } from '../simulation2';
 import SeasonResults from './SeasonResults';
 import Diamond from './Diamond';
 import { OfferCards } from './DraftBoard';
@@ -349,19 +349,33 @@ export default function MLBGame() {
     setError('');
     try {
       const order = validateBattingOrder(draft, battingOrder);
-      const opponents = await loadOpponents(year);
-      let input = await draftedSeason(
-        engine,
-        draft,
-        api,
-        pilot,
-        nextSeed,
-        order,
-        opponents,
-      );
-      if (import.meta.env.MODE === 'diagnostics' && defenseEnabled) {
-        input = withDefense(input, engine, draft, await loadDefense());
+      const legacy = sim2 ? undefined : await loadOpponents(year);
+      const opponents = legacy ?? leagueOpponents(year);
+      let legacyInput = legacy
+        ? await draftedSeason(
+            engine,
+            draft,
+            api,
+            pilot,
+            nextSeed,
+            order,
+            legacy,
+          )
+        : undefined;
+      if (
+        legacyInput &&
+        import.meta.env.MODE === 'diagnostics' &&
+        defenseEnabled
+      ) {
+        legacyInput = withDefense(
+          legacyInput,
+          engine,
+          draft,
+          await loadDefense(),
+        );
       }
+      const input = legacyInput ?? previewSeason(year, draft, order, nextSeed);
+      const defense = legacyInput?.config.defense;
       if (token !== revision.current) return;
       const assemblyMs = performance.now() - started;
       if (!client.current) {
@@ -372,11 +386,7 @@ export default function MLBGame() {
       if (token !== revision.current) return;
       setPhase('Simulating 162 games…');
       const value = await client.current.simulate(
-        JSON.stringify(
-          import.meta.env.MODE === 'simulation2'
-            ? previewSeason(year, draft, order, nextSeed)
-            : input,
-        ),
+        JSON.stringify(input),
         'dashboard',
       );
       if (token !== revision.current) return;
@@ -408,12 +418,12 @@ export default function MLBGame() {
           name,
           abbreviation,
         })),
-        ...(input.config.defense
+        ...(defense
           ? {
               defense: {
-                supplementId: input.config.defense.supplementId,
-                modelId: input.config.defense.model.id,
-                assignments: input.config.defense.assignments.map((p) => ({
+                supplementId: defense.supplementId,
+                modelId: defense.model.id,
+                assignments: defense.assignments.map((p) => ({
                   position: p.position,
                   playerId: p.playerId,
                   profileId: p.id,
@@ -733,7 +743,8 @@ export default function MLBGame() {
                 import.meta.env.MODE !== 'diagnostics' && (
                   <div className="opening">
                     <span>
-                      Fixed lineups · Nine opponents · Standard pitching
+                      Fixed lineups · {sim2 ? '30 opponents' : 'Nine opponents'}{' '}
+                      · Standard pitching
                     </span>
                     <button
                       className="primary"
@@ -785,8 +796,8 @@ export default function MLBGame() {
                           <>
                             <h3>Ready for opening day?</h3>
                             <p>
-                              Face nine {year} teams with fixed lineups and
-                              standard pitching.
+                              Face {sim2 ? 'all 30' : 'nine'} {year} teams with
+                              fixed lineups and standard pitching.
                             </p>
                           </>
                         )}

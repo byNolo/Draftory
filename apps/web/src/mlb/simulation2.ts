@@ -20,6 +20,8 @@ interface Skills {
   catcher: number;
 }
 interface Bundle {
+  leagueId?: string;
+  opponentLabels?: { id: string; name: string; abbreviation: string }[];
   skills?: Record<string, Skills>;
   catalog: Catalog;
   catalogId: string;
@@ -46,6 +48,16 @@ export async function previewCatalog(original: Catalog) {
     bundle.catalog.players.some((p) => !bundle.skills?.[p.id])
   )
     throw new Error('Missing player abilities');
+  if (
+    !bundle.leagueId ||
+    bundle.template.modelVersion !== 'full-league-162-v1' ||
+    bundle.template.opponents.length !== 30 ||
+    bundle.opponentLabels?.length !== 30 ||
+    bundle.opponentLabels.some(
+      (team, i) => team.id !== bundle.template.opponents[i].id,
+    )
+  )
+    throw new Error('Incomplete MLB schedule');
   return registerPreview(original, bundle);
 }
 
@@ -113,6 +125,13 @@ export function previewSkills(year: number, id: string, pos: Position) {
       ? ((100 * (running.sb + running.cs)) / 1000000).toFixed(1) + '%'
       : 'League avg',
   };
+}
+
+export function leagueOpponents(year: number) {
+  const data = editions.get(year);
+  if (!data?.leagueId || !data.opponentLabels)
+    throw new Error('Missing MLB clubs');
+  return { id: data.leagueId, opponents: data.opponentLabels };
 }
 
 export function previewSeason(

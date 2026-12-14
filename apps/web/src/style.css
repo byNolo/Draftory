@@ -928,3 +928,13 @@ summary {
     gap: 0.25rem 1rem;
   }
 }
+
+.opponent-scroll {
+  max-height: 28rem;
+}
+.opponent-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper, #f6f4ea);
+}

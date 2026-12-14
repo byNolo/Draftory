@@ -129,6 +129,28 @@ for (const { year } of editions)
     );
     if (sim2) {
       expect(input.schemaVersion).toBe('1.6.0');
+      expect(input.modelVersion).toBe('full-league-162-v1');
+      expect(input.opponents).toHaveLength(30);
+      const clubs = page.locator('#opponent-summary tbody tr');
+      await expect(clubs).toHaveCount(30);
+      expect(await clubs.locator('th').allTextContents()).not.toContainEqual(
+        expect.stringContaining('representative:'),
+      );
+      const games = await clubs.locator('td:first-of-type').allTextContents();
+      expect(games.filter((n) => n === '6')).toHaveLength(12);
+      expect(games.filter((n) => n === '5')).toHaveLength(18);
+      const venues = await page
+        .locator('.schedule-scroll tbody td:nth-child(3)')
+        .allTextContents();
+      expect(venues.filter((v) => v === 'Home')).toHaveLength(81);
+      expect(venues.filter((v) => v === 'Away')).toHaveLength(81);
+      const filter = page.locator('#season-schedule select').first();
+      await expect(filter.locator('option')).toHaveCount(31);
+      await filter.selectOption({ index: 1 });
+      await expect(page.locator('.schedule-scroll tbody tr')).toHaveCount(
+        Number(games[0]),
+      );
+      await filter.selectOption('all');
       await expect(
         page.getByRole('columnheader', { name: 'Picked off' }),
       ).toBeVisible();

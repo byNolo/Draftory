@@ -37,3 +37,17 @@ foreach ($mode in 'live','rotate','equal') {
 Remove-Item Env:SCHEDULE_AUDIT, Env:BALANCE_POOL
 node scripts/schedule-report.mjs
 ```
+
+## Full league release
+
+The earlier live baseline above is the nine-club beta. The new beta uses all 30 clubs in each edition. Run the same audit with an additional `league` mode and `node scripts/schedule-report.mjs --league`. Build the native project_season example and WASM again before browser verification.
+
+The full-league-162-v1 schedule sorts club IDs, then shuffles them with a separate deterministic stream from the season seed. Each club gets two pairs of home and away games, then a fifth game. The first twelve shuffled clubs get a sixth with reversed venue. This guarantees 81 home and 81 away, at most one game of home/away imbalance per opponent and the same schedule on a rematch. The historical fixed lineups come from the nine eligible players with the most plate appearances for that club. The calendar is synthetic. Pitching stays league average.
+
+| Year | Mean wins |    82+ |    90+ | Paired wins vs nine clubs |
+| ---- | --------: | -----: | -----: | ------------------------: |
+| 2016 |     84.55 | 68.78% | 22.22% |              -0.14 ± 0.48 |
+| 2024 |     83.85 | 63.44% | 19.33% |              +4.32 ± 0.52 |
+| 2025 |     84.30 | 65.89% | 22.67% |              +2.94 ± 0.51 |
+
+The full league comparison reuses the same 270 ordered drafts for 2,700 seasons. Prices and the 65-credit cap remain unchanged. The 90-win rate exceeds the earlier target in all editions.

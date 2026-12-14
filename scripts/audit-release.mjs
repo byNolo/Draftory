@@ -45,6 +45,20 @@ if (process.argv.includes('--simulation2') || sim2.length) {
     );
     assert.equal(bundle.catalog.year, year);
     assert.equal(bundle.template.schemaVersion, '1.6.0');
+    assert.equal(bundle.template.modelVersion, 'full-league-162-v1');
+    assert.equal(bundle.template.games, 162);
+    assert.equal(new Set(bundle.opponentLabels.map((t) => t.id)).size, 30);
+    assert.equal(bundle.template.opponents.length, 30);
+    bundle.template.opponents.forEach((team, i) => {
+      const label = bundle.opponentLabels[i];
+      assert(
+        team.id.startsWith('representative:' + year + ':') &&
+          team.id === label.id &&
+          label.name &&
+          label.abbreviation,
+      );
+      assert.equal(new Set(team.lineup.map((p) => p.profileId)).size, 9);
+    });
     expected.add(file);
   }
 }

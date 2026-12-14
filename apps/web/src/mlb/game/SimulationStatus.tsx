@@ -123,9 +123,9 @@ const groups = [
         'Play 81 at home and 81 away. Each game runs inning by inning, including walk-offs and extra innings.',
       ],
       [
-        1,
+        0,
         'MLB opponents',
-        'Face nine teams from your chosen year, 18 times each. Their lineups differ. The schedule is built for Draftory.',
+        'Face all 30 teams from your year five or six times each. Each club uses a fixed lineup built from its most frequent hitters.',
       ],
       [
         0,

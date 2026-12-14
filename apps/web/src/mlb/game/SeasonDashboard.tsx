@@ -95,7 +95,7 @@ export default function SeasonDashboard({
       >
         <h3 id="opponent-title">By opponent</h3>
         <div
-          className="batting-scroll"
+          className="batting-scroll opponent-scroll"
           role="region"
           aria-label="Opponent summary table"
           tabIndex={0}
@@ -139,8 +139,9 @@ export default function SeasonDashboard({
       >
         <h3 id="schedule-title">Game results</h3>
         <p className="muted">
-          Nine representative {year} lineups · 18 games each, split evenly home
-          and away.
+          {opponents.length === 30
+            ? `All 30 teams from ${year} · 81 home games · 81 away`
+            : `Nine representative ${year} lineups · 18 games each, split evenly home and away.`}
         </p>
         <div className="schedule-filters">
           <label>

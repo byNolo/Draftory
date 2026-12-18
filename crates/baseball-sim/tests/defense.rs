@@ -553,3 +553,49 @@ fn arms_follow_the_assigned_outfielder_and_replay() {
     s.user_team.lineup[i].skills.as_mut().unwrap().outfield_arm = Some([[25001; 9]; 3]);
     assert!(s.validate().is_err());
 }
+
+#[test]
+fn double_play_ratings_follow_the_assigned_position() {
+    let mut s = skilled();
+    s.games = 162;
+    let baseline = simulate_season(s.clone()).unwrap();
+    for (slot, row) in [(2, 0), (4, 1)] {
+        let mut season = s.clone();
+        let profile = season.config.defense.as_ref().unwrap().assignments[slot]
+            .batting_profile_id
+            .clone();
+        let i = season
+            .user_team
+            .lineup
+            .iter()
+            .position(|b| b.profile_id == profile)
+            .unwrap();
+        let mut matrix = [[0; 2]; 2];
+        matrix[1 - row] = [80000; 2];
+        season.user_team.lineup[i]
+            .skills
+            .as_mut()
+            .unwrap()
+            .double_play = Some(matrix);
+        assert_eq!(
+            baseline.games,
+            simulate_season(season.clone()).unwrap().games
+        );
+        matrix[row] = [80000; 2];
+        season.user_team.lineup[i]
+            .skills
+            .as_mut()
+            .unwrap()
+            .double_play = Some(matrix);
+        let improved = simulate_season(season.clone()).unwrap();
+        assert_ne!(baseline.games, improved.games);
+        assert_eq!(improved, simulate_season(season.clone()).unwrap());
+        matrix[row][1] = 80001;
+        season.user_team.lineup[i]
+            .skills
+            .as_mut()
+            .unwrap()
+            .double_play = Some(matrix);
+        assert!(season.validate().is_err());
+    }
+}

@@ -176,6 +176,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "doublePlay": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": -80000,
+                  "maximum": 80000
+                }
+              }
+            },
             "outfieldArm": {
               "type": "array",
               "minItems": 3,

@@ -11,6 +11,9 @@ pub struct Skills {
     pub advance: i32,
     pub range: [i32; 7],
     pub catcher: i32,
+    /// 2B pivot and SS feed contributions with zero and one out, respectively.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub double_play: Option<[[i32; 2]; 2]>,
     /// LF, CF, RF. Within each position, three safe advances per out count.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub outfield_arm: Option<[[i32; 9]; 3]>,
@@ -42,6 +45,10 @@ impl Skills {
         self.advance.unsigned_abs() <= 150_000
             && self.range.iter().all(|x| x.unsigned_abs() <= 10_000)
             && self.catcher.unsigned_abs() <= 100_000
+            && self
+                .double_play
+                .as_ref()
+                .is_none_or(|m| m.iter().flatten().all(|v| v.unsigned_abs() <= 80_000))
             && self
                 .outfield_arm
                 .as_ref()
@@ -82,9 +89,12 @@ pub(crate) fn advancement(
     cell: &TransitionCell,
     bases: &Bases,
     team: &Team,
-    arms: Option<&[i32; 9]>,
+    defense: Option<&Assigned>,
     ticket: u32,
 ) -> Option<usize> {
+    if cell.event == ContextEvent::OtherContact {
+        return turn(cell, &defense?.turns, ticket);
+    }
     let base = match cell.base_mask {
         1 => 1,
         2 => 2,
@@ -109,7 +119,7 @@ pub(crate) fn advancement(
         (2, 1) => 2,
         _ => return None,
     };
-    let hold = arms.map_or(0, |rates| rates[usize::from(cell.outs) * 3 + scenario]);
+    let hold = defense.map_or(0, |d| d.arms[usize::from(cell.outs) * 3 + scenario]);
     let (a, b, shift) = pair(cell, base, hit, delta - hold)?;
     let mut sum = 0;
     cell.choices.iter().enumerate().position(|(i, c)| {
@@ -125,11 +135,54 @@ pub(crate) fn advancement(
     })
 }
 
-use crate::{ContextualModel, GameInput, PlateAppearance, SplitMix64};
+use crate::{ContactReach, ContextualModel, GameInput, PlateAppearance, SplitMix64};
+
+/// Transfer only tickets inside the original force or GDP interval. All
+/// other outcomes keep their exact ticket, even if the pair is nonadjacent.
+fn turn(cell: &TransitionCell, rates: &[i32; 2], ticket: u32) -> Option<usize> {
+    if cell.base_mask != 1 || cell.event != ContextEvent::OtherContact {
+        return None;
+    }
+    let delta = *rates.get(usize::from(cell.outs))?;
+    if delta == 0 {
+        return None;
+    }
+    let mut force = None;
+    let mut double = None;
+    let mut start = 0;
+    for (i, c) in cell.choices.iter().enumerate() {
+        if c.sacrifice.is_none() && c.runner_play.is_none() {
+            match (c.destinations, c.reach) {
+                ([1, 0, 5, 5], Some(ContactReach::FieldersChoice)) => {
+                    force = Some((i, start, c.weight))
+                }
+                ([0, 0, 5, 5], None) => double = Some((i, start, c.weight)),
+                _ => {}
+            }
+        }
+        start += c.weight;
+    }
+    let (from, to) = if delta > 0 {
+        (force?, double?)
+    } else {
+        (double?, force?)
+    };
+    let moved = (u64::from(from.2 + to.2) * u64::from(delta.unsigned_abs())
+        / u64::from(WEIGHT_SCALE)) as u32;
+    (ticket >= from.1 && ticket < from.1 + moved.min(from.2)).then_some(to.0)
+}
+
+#[derive(Default)]
+pub(crate) struct Assigned {
+    pub range: i32,
+    pub catcher: i32,
+    arms: [i32; 9],
+    turns: [i32; 2],
+}
 
 /// Contributions are already weighted by the zone's share of eligible contact.
 /// Assign by profile identity, never by batting slot.
-pub(crate) fn assigned(input: &GameInput) -> (i32, i32, [i32; 9]) {
+pub(crate) fn assigned(input: &GameInput) -> Assigned {
     let d = input.config.defense.as_ref().expect("validated defense");
     let team = if input.teams.away.id == d.team_id {
         &input.teams.away
@@ -139,6 +192,7 @@ pub(crate) fn assigned(input: &GameInput) -> (i32, i32, [i32; 9]) {
     let mut range = 0;
     let mut catcher = 0;
     let mut arms = [0; 9];
+    let mut turns = [0; 2];
     for (slot, p) in d.assignments.iter().enumerate() {
         let skills = team
             .lineup
@@ -150,6 +204,11 @@ pub(crate) fn assigned(input: &GameInput) -> (i32, i32, [i32; 9]) {
             catcher = skills.catcher;
         } else {
             range += skills.range[slot - 1];
+            if let (Some(m), 2 | 4) = (skills.double_play, slot) {
+                for (total, v) in turns.iter_mut().zip(m[slot / 2 - 1]) {
+                    *total += v;
+                }
+            }
             if let Some(matrix) = &skills.outfield_arm {
                 if let Some(index) = slot.checked_sub(5) {
                     for (rate, value) in arms.iter_mut().zip(matrix[index]) {
@@ -159,7 +218,12 @@ pub(crate) fn assigned(input: &GameInput) -> (i32, i32, [i32; 9]) {
             }
         }
     }
-    (range, catcher, arms)
+    Assigned {
+        range,
+        catcher,
+        arms,
+        turns,
+    }
 }
 
 /// Only clean singles and ordinary outs with nobody on can trade places.
@@ -204,4 +268,48 @@ pub(crate) fn convert(
     (u64::from(rng.ticket()) * u64::from(source)
         < u64::from(shift.unsigned_abs()) * u64::from(weights.0 + weights.1))
     .then_some((event, target))
+}
+
+#[cfg(test)]
+mod turn_tests {
+    use super::*;
+    #[test]
+    fn only_the_legal_force_pair_moves_with_one_runner() {
+        let outcome = |destinations, reach, weight| crate::RunnerTransition {
+            destinations,
+            weight,
+            reach,
+            rbi: [false; 4],
+            sacrifice: None,
+            runner_play: None,
+        };
+        let mut cell = TransitionCell {
+            event: ContextEvent::OtherContact,
+            outs: 0,
+            base_mask: 1,
+            observations: 100,
+            fallback: false,
+            choices: vec![
+                outcome([0, 0, 5, 5], None, 200_000),
+                outcome([0, 1, 5, 5], None, 500_000),
+                outcome([1, 0, 5, 5], Some(ContactReach::FieldersChoice), 300_000),
+            ],
+        };
+        let rates = [20_000, -20_000];
+        assert_eq!(turn(&cell, &rates, 700_000), Some(0));
+        assert_eq!(turn(&cell, &rates, 709_999), Some(0));
+        assert_eq!(turn(&cell, &rates, 710_000), None);
+        assert_eq!(turn(&cell, &rates, 699_999), None);
+        assert_eq!(turn(&cell, &[0; 2], 700_000), None);
+        cell.outs = 1;
+        assert_eq!(turn(&cell, &rates, 0), Some(2));
+        cell.outs = 2;
+        assert_eq!(turn(&cell, &rates, 0), None);
+        cell.outs = 0;
+        cell.base_mask = 3;
+        assert_eq!(turn(&cell, &rates, 700_000), None);
+        cell.base_mask = 1;
+        cell.choices[2].reach = Some(ContactReach::Error);
+        assert_eq!(turn(&cell, &rates, 700_000), None);
+    }
 }

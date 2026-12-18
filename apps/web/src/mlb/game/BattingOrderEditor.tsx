@@ -118,6 +118,10 @@ export default function BattingOrderEditor({
                 <small>
                   <span className="batting-position">{pick.position}</span>{' '}
                   {skills ? skills.field : s?.teams.join(' / ')}
+                  {skills?.matchup &&
+                    (skills.matchup.bats === 'S'
+                      ? ' · Switch'
+                      : ' · Bats\u00a0' + skills.matchup.bats)}
                 </small>
               </span>
               <dl

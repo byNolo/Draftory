@@ -18,7 +18,9 @@ const editions = JSON.parse(
 const sim2 = json.filter((n) => n.startsWith('sim2-'));
 if (process.argv.includes('--simulation2') || sim2.length) {
   const years = JSON.parse(readFileSync('contracts/mlb-eras-v1.json')).years;
-  const hashes = JSON.parse(readFileSync('contracts/mlb-turns-hashes-v1.json'));
+  const hashes = JSON.parse(
+    readFileSync('contracts/mlb-matchups-hashes-v1.json'),
+  );
   assert.equal(sim2.length, years.length);
   for (const year of years) {
     const legacy = editions.find((e) => e.year === year);
@@ -130,9 +132,31 @@ if (process.argv.includes('--simulation2') || sim2.length) {
     assert.equal(bundle.template.userTeam.environment.staff, undefined);
     assert.equal(new Set(bundle.opponentLabels.map((t) => t.id)).size, 30);
     assert.equal(bundle.template.opponents.length, 30);
+    const totals = bundle.opponentLabels.reduce(
+      (sum, { staffCounts: c }) => [sum[0] + c.left, sum[1] + c.pa],
+      [0, 0],
+    );
+    assert(Object.keys(bundle.matchups).length > 0);
+    for (const [id, skills] of Object.entries(bundle.skills)) {
+      if (skills.platoonWalk == null) continue;
+      const m = bundle.matchups[id];
+      assert(['L', 'R'].includes(m.bats) && Math.min(m.left, m.right) >= 20);
+      assert(
+        Number.isInteger(skills.platoonWalk) &&
+          Math.abs(skills.platoonWalk) <= 100000,
+      );
+    }
     bundle.template.opponents.forEach((team, i) => {
       const label = bundle.opponentLabels[i];
       assert(label.staffCounts.pa > 0);
+      assert.equal(
+        team.environment.staff.leftDelta,
+        Math.round(
+          1e6 *
+            (label.staffCounts.left / label.staffCounts.pa -
+              totals[0] / totals[1]),
+        ),
+      );
       for (const key of ['strikeout', 'walk', 'homeRun']) {
         const multiplier = team.environment.staff[key];
         assert(

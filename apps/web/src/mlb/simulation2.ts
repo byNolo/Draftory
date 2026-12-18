@@ -17,6 +17,7 @@ interface Fielding {
   status: string;
 }
 interface Skills {
+  platoonWalk?: number;
   advance: number;
   range: number[];
   catcher: number;
@@ -35,6 +36,10 @@ export interface HistoricalMetrics {
   };
 }
 interface Bundle {
+  matchups?: Record<
+    string,
+    { bats: 'L' | 'R' | 'S'; left: number; right: number }
+  >;
   metrics?: Record<string, HistoricalMetrics>;
   history?: Record<string, BattingSource>;
   leagueId?: string;
@@ -95,7 +100,7 @@ export async function previewCatalog(year: number, original?: Catalog) {
     fetch(__MLB_BUNDLES__[year]),
     loadMetrics(year),
   ]);
-  if (!response.ok) throw new Error('Simulation 2.4 data unavailable');
+  if (!response.ok) throw new Error('Simulation 2.5 data unavailable');
   const bundle: Bundle = await response.json();
   if (metrics) bundle.metrics = metrics;
   if (
@@ -154,7 +159,7 @@ export function registerPreview(original: Catalog | undefined, bundle: Bundle) {
     (!original && !bundle.history) ||
     catalog.players.some((p) => !bundle.profiles[p.id] || !bundle.running[p.id])
   )
-    throw new Error('Incompatible Simulation 2.4 data');
+    throw new Error('Incompatible Simulation 2.5 data');
   editions.clear();
   editions.set(catalog.year, bundle);
   return catalog;
@@ -198,6 +203,8 @@ export function previewSkills(year: number, id: string, pos: Position) {
           : 'Average range';
   const coverage = baseCoverage + turnLabel;
   return {
+    matchup: data.matchups?.[id],
+    walkSplit: skills?.platoonWalk,
     advance:
       advance > 0
         ? 'Takes extra bases'

@@ -596,7 +596,7 @@ export default function MLBGame() {
           <section className="welcome">
             <div className="welcome-copy">
               <p className="kicker">
-                {sim2 ? 'MLB · Simulation 2.4' : 'Season challenge'}
+                {sim2 ? 'MLB · Simulation 2.5' : 'Season challenge'}
               </p>
               <h1>
                 Draft your nine.

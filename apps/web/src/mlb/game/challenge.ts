@@ -27,6 +27,7 @@ export function challengeId(
           'opponentStaffV1',
           'outfieldHoldsV1',
           'doublePlayV1',
+          'staffHandV1',
         ]
       : []),
     RULES,

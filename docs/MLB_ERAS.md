@@ -1,6 +1,6 @@
 # MLB seasons from 2000 to 2025
 
-The Simulation 2.4 beta lists 26 seasons in three decades. Draft and simulate a single year at a time. The original 2016, 2024 and 2025 catalogs keep their IDs, prices and browser saves. For additional years the browser loads historical batting stints and simulation data together in one content-hashed file when a draft begins. It discards the previous season bundle on a successful switch.
+The Simulation 2.5 beta lists 26 seasons in three decades. Draft and simulate a single year at a time. The original 2016, 2024 and 2025 catalogs keep their IDs, prices and browser saves. For additional years the browser loads historical batting stints and simulation data together in one content-hashed file when a draft begins. It discards the previous season bundle on a successful switch.
 
 See [turning two](DOUBLE_PLAYS.md) for the current gameplay release and [outfield arms](OUTFIELD.md) for the preceding comparison. See [opponent pitching](PITCHING.md) for the validation and replay comparison. The balance table below records the original league-average controls.
 
@@ -61,6 +61,9 @@ node scripts/staff-report.mjs --outfield --assets-only --verify
 python -m draftory_data.turns extract
 python -m draftory_data.turns
 node scripts/staff-report.mjs --turns --assets-only --verify
+python -m draftory_data.matchups extract
+python -m draftory_data.matchups
+node scripts/staff-report.mjs --matchups --assets-only --verify
 npm run build:beta2
 npm run check:release
 $env:DRAFTORY_SIMULATION = '2'

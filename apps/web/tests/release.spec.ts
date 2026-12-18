@@ -177,6 +177,9 @@ for (const year of releaseYears)
             ),
         ),
       ).toBe(true);
+      expect(
+        Number.isInteger(input.opponents[0].environment.staff.leftDelta),
+      ).toBe(true);
       expect(input.pitchingEnvironment.mode).toBe('opponentStaffV1');
       expect(input.userTeam.environment.staff).toBeUndefined();
       expect(input.opponents[0].environment.staff.strikeout).toBeGreaterThan(0);
@@ -185,6 +188,9 @@ for (const year of releaseYears)
         .click();
       await expect(page.locator('.game-detail')).toContainText(
         year + ' pitching',
+      );
+      await expect(page.locator('.game-detail')).toContainText(
+        'left-handed pitching',
       );
       await expect(page.locator('.game-detail')).toContainText(
         'home runs allowed',
@@ -344,6 +350,7 @@ if (sim2)
     await expect(
       page.getByText(/Your left, center and right fielders/),
     ).toBeVisible();
+    await expect(page.getByText(/Each opponent’s season mix/)).toBeVisible();
     await expect(
       page.getByText(/your shortstop’s feed to second/),
     ).toBeVisible();

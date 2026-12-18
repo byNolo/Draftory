@@ -52,6 +52,10 @@ export function OfferCards({
               <h2>{p.name}</h2>
               <p className="positions">
                 {s?.teams.join(' / ')}
+                {skills?.matchup &&
+                  (skills.matchup.bats === 'S'
+                    ? ' · Switch'
+                    : ' · Bats\u00a0' + skills.matchup.bats)}
                 <span className="phone-eligibility">
                   {p.positions.join(' · ')}
                 </span>
@@ -99,6 +103,17 @@ export function OfferCards({
                     )}
                     <details>
                       <summary>Stat guide</summary>
+                      {skills?.matchup && (
+                        <p>
+                          {skills.matchup.left} plate appearances against
+                          lefties, {skills.matchup.right} against righties.{' '}
+                          {skills.walkSplit
+                            ? 'Slightly more likely to walk against teams with more ' +
+                              (skills.walkSplit > 0 ? 'lefties' : 'righties') +
+                              ' than average.'
+                            : 'No walk adjustment for pitching side.'}
+                        </p>
+                      )}
                       <p>
                         AVG · Batting average
                         <br />

@@ -5,7 +5,13 @@ export type OpponentLabel = {
   id: string;
   name: string;
   abbreviation: string;
-  staffCounts?: { k: number; walk: number; hr: number; pa: number };
+  staffCounts?: {
+    left?: number;
+    k: number;
+    walk: number;
+    hr: number;
+    pa: number;
+  };
 };
 export default function SeasonDashboard({
   dashboard: d,
@@ -246,6 +252,13 @@ export default function SeasonDashboard({
                 {year} pitching · {((100 * staff.k) / staff.pa).toFixed(1)}%
                 strikeouts · {((100 * staff.walk) / staff.pa).toFixed(1)}% walks
                 · {((100 * staff.hr) / staff.pa).toFixed(1)}% home runs allowed
+                {staff.left != null && (
+                  <>
+                    {' '}
+                    · {((100 * staff.left) / staff.pa).toFixed(1)}% left-handed
+                    pitching (season average)
+                  </>
+                )}
               </p>
             )}
             <p>

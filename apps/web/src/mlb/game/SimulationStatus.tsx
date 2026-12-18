@@ -33,9 +33,9 @@ const groups = [
         'Outs and runners on base affect double plays, sacrifices and fielder’s choices.',
       ],
       [
-        2,
+        1,
         'Lefty and righty matchups',
-        'A batter’s chances stay the same against left-handed and right-handed pitching.',
+        'Each opponent’s season mix of lefties and righties can slightly change your hitters’ walk chances. Switch hitters and hitters with too few trips against either side stay neutral. Hits and strikeouts get no direct adjustment.',
       ],
       [
         3,
@@ -164,7 +164,7 @@ export default function SimulationStatus() {
   return (
     <main className="sim-guide">
       <div className="guide-head">
-        <p className="kicker">MLB · Simulation 2.4</p>
+        <p className="kicker">MLB · Simulation 2.5</p>
         <h1 id="sim-heading" tabIndex={-1}>
           Simulation <em>status</em>
         </h1>

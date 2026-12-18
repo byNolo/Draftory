@@ -404,3 +404,31 @@ if (sim2)
       await expect(picker).toBeChecked();
     }
   });
+
+if (sim2)
+  test('historical WAR preserves negative values and identifies the estimate', async ({
+    page,
+  }) => {
+    await page.route('**/assets/stats-2025-*.json', async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      for (const id of Object.keys(data.players))
+        data.players[id].war = { value: -0.4, source: 'Draftory estimate' };
+      await route.fulfill({ response, json: data });
+    });
+    await page.goto('/');
+    await page.getByText('Start your draft').click();
+    await expect(page.locator('.count-stats').first()).toContainText(
+      '-0.4 WAR est.',
+    );
+    await page.getByText('Stat guide', { exact: true }).first().click();
+    await expect(page.locator('.offer details').first()).toContainText(
+      'Draftory estimates',
+    );
+    for (let i = 0; i < 9; i++)
+      await page.locator('.pick-button').first().click();
+    await expect(page.locator('.batting-stats.with-war')).toHaveCount(9);
+    await expect(
+      page.locator('.with-war').first().locator('dd').last(),
+    ).toHaveText('-0.4');
+  });

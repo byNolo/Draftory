@@ -1299,3 +1299,31 @@
     font-size: clamp(0.8rem, 4vw, 1rem);
   }
 }
+
+.batting-stats.with-war {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  row-gap: 0.2rem;
+}
+@media (min-width: 1360px) {
+  .batting-stats.with-war {
+    grid-template-columns: repeat(7, 1fr) minmax(3.3rem, 1.3fr) 1fr 1fr;
+  }
+}
+@media (max-width: 360px) {
+  .batting-stats.with-war dd {
+    font-size: 0.81rem;
+  }
+}
+
+.count-stats abbr {
+  text-decoration: none;
+  white-space: nowrap;
+}
+.with-war dt {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .offer-statistics:has(.ops-index) {
+    grid-template-columns: minmax(0, 1fr) 78px;
+  }
+}

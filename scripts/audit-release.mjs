@@ -60,6 +60,9 @@ if (process.argv.includes('--simulation2') || sim2.length) {
     );
     for (const player of bundle.catalog.players) {
       assert(Number.isInteger(stats.players[player.id].opsPlus));
+      const war = stats.players[player.id].war;
+      assert.equal(war.source, 'Draftory estimate');
+      assert(Number.isFinite(war.value));
     }
     if (legacy) assert.equal(bundle.catalogId, legacy.catalogId);
     else {

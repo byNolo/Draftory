@@ -82,6 +82,13 @@ export function OfferCards({
                     <p className="count-stats">
                       <b>{s.hr ?? '—'}</b> HR <span>·</span>{' '}
                       <b>{s.pa ?? '—'}</b> {advanced ? 'PA' : 'historical PA'}
+                      {advanced?.war && (
+                        <>
+                          <span> · </span>
+                          <b>{advanced.war.value.toFixed(1)}</b>{' '}
+                          <abbr title="Draftory WAR estimate">WAR est.</abbr>
+                        </>
+                      )}
                     </p>
                     {skills && (
                       <span className="sim2-scout">
@@ -106,6 +113,14 @@ export function OfferCards({
                             OPS+ · Draftory’s estimate adjusts hitting for
                             league and park. 100 is average and 120 is 20% above
                             average.
+                          </>
+                        )}
+                        {advanced?.war && (
+                          <>
+                            <br />
+                            WAR · Draftory estimates wins above replacement from
+                            hitting, steals, fielding, position and playing
+                            time. Pitching is excluded.
                           </>
                         )}
                         {skills && (

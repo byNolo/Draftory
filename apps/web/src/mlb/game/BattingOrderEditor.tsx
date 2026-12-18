@@ -26,6 +26,8 @@ export default function BattingOrderEditor({
   const [dragging, setDragging] = useState<string>();
   const [target, setTarget] = useState<string>();
   const list = useRef<HTMLOListElement>(null);
+  const warSource = historicalMetrics(engine.catalog.year, order[0])?.war
+    ?.source;
   function move(id: string, destination: number) {
     if (disabled) return;
     onChange(
@@ -92,6 +94,15 @@ export default function BattingOrderEditor({
               s?.sbPct == null ? '—' : `${(s.sbPct * 100).toFixed(1)}%`,
             ],
             ['PA', 'Plate appearances', s?.pa ?? '—'],
+            ...(advanced?.war
+              ? [
+                  [
+                    'WAR est.',
+                    'Wins above replacement (' + advanced.war.source + ')',
+                    advanced.war.value.toFixed(1),
+                  ],
+                ]
+              : []),
           ];
           return (
             <li
@@ -111,7 +122,11 @@ export default function BattingOrderEditor({
               </span>
               <dl
                 className={
-                  advanced ? 'batting-stats with-metrics' : 'batting-stats'
+                  advanced?.war
+                    ? 'batting-stats with-metrics with-war'
+                    : advanced
+                      ? 'batting-stats with-metrics'
+                      : 'batting-stats'
                 }
                 aria-label={`${player.name} historical batting statistics`}
               >
@@ -214,6 +229,10 @@ export default function BattingOrderEditor({
           <p>
             {import.meta.env.MODE === 'simulation2' &&
               'OPS+ estimates hitting relative to league and park. 100 is average. '}
+            {warSource &&
+              'WAR measures historical wins above replacement, including playing time (' +
+                warSource +
+                '). '}
             All historical batting stints are combined. PA shows the sample
             size, not a limit on simulated playing time. Unknown stats display
             —. These are historical records; simulated results will vary.

@@ -27,6 +27,10 @@ export type BattingSource = Pick<
 >;
 export interface HistoricalMetrics {
   opsPlus: number | null;
+  war?: {
+    value: number;
+    source: 'Draftory estimate';
+  };
 }
 interface Bundle {
   metrics?: Record<string, HistoricalMetrics>;
@@ -45,7 +49,14 @@ interface Bundle {
 
 declare const __MLB_STATS__: Record<number, string>;
 export function historicalMetrics(year: number, id: string) {
-  return editions.get(year)?.metrics?.[id];
+  const data = editions.get(year)?.metrics?.[id];
+  if (
+    data?.war &&
+    (!Number.isFinite(data.war.value) ||
+      data.war.source !== 'Draftory estimate')
+  )
+    return { opsPlus: data.opsPlus };
+  return data;
 }
 async function loadMetrics(year: number) {
   try {

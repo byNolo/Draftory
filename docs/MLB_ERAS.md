@@ -16,6 +16,17 @@ The advanced stats export reads the verified Lahman batting and team records. It
 
 Draftory estimates OPS+ using the [MLB index formula](https://www.mlb.com/glossary/advanced-stats/on-base-plus-slugging-plus). Combine the hitter’s stints before calculating OBP and SLG. Weight AL and NL baselines from all hitters by each stint’s OBP denominator and at-bats respectively. Divide the resulting index by the plate-appearance-weighted Lahman batting park factor expressed relative to 100. Round once to the nearest integer. The baseline includes pitchers who batted. Published numbers may differ because park and league adjustments vary.
 
+### Draftory WAR estimate
+
+This historical position-player estimate follows the component approach in [FanGraphs’ WAR guide](https://library.fangraphs.com/war/war-position-players/). It is distinct from fWAR and bWAR. The [implementation](../data/pipeline/src/draftory_data/historical_war.py) adds these contributions in runs.
+
+- Value walks, hit batters, singles, doubles, triples and homers at 0.69, 0.72, 0.89, 1.27, 1.62 and 2.10 respectively. Subtract the league rate for the same PA and divide by 1.2. Apply each team’s batting park adjustment using runs per PA. Fixed weights include intentional walks.
+- Credit steals at 0.2 and charge caught stealing at 0.4 relative to league rates. Compare only against hitters who fielded a non-pitching position or appeared at DH that year.
+- Prorate positional runs by innings, using games for DH. Compare errors to the season mean per chance at each position. Apply the existing Retrosheet range estimate only to the expected number of bases-empty single/out opportunities at each position. Value a saved play at 0.75 runs. No pitching, framing or outfield arm value is included.
+- Allocate 570 position-player replacement wins per 4,860 team games by PA, adjusting for shortened schedules. Convert runs to wins using 3 plus 1.5 times runs per team game. Round once to tenths.
+
+Checks cover neutral hitting, park direction, trades, playing time, steals, negative values, position, errors and range. Across 4,700 consecutive player-season pairs with at least 300 PA in both years, annual correlations of WAR per 600 PA averaged 0.49 over the 23 year pairs with more than 30 returning players. This measures repeatability only. In 2024 the estimates for Judge and Witt were 12.7 and 9.5 compared with [11.2](https://www.mlb.com/news/mlb-mvp-award-winners-2024) and [10.4](https://www.mlb.com/news/bobby-witt-jr-seth-lugo-cole-ragans-win-2024-team-awards) in published fWAR. Treat differences of a win or more as possible, especially for strong defenders. Neither historical estimate affects simulated performance or pricing.
+
 ## Build additional editions
 
 First prepare the three original [Simulation 2.1 editions](SIMULATION_2.md). Use the same verified Lahman 2025 source, migrations and Retrosheet inputs. The extra play archives are pinned by URL, byte count and SHA-256 in data/pipeline/src/draftory_data/resources/eras.lock.json. Put those zip files unchanged in data/raw/retrosheet-running. Keep local sources and generated outputs outside Git.

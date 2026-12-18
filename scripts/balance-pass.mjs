@@ -27,7 +27,9 @@ const generated = 'apps/web/src/generated';
 const era = Number(process.argv[3] ?? process.env.ERA_YEAR);
 const staff = process.env.STAFF_COMPARE === '1';
 const outfield = process.env.OUTFIELD_COMPARE === '1';
-if (staff || outfield) assert(era && !(staff && outfield));
+const turns = process.env.TURNS_COMPARE === '1';
+const comparisons = [staff, outfield, turns].filter(Boolean);
+if (comparisons.length) assert(era && comparisons.length === 1);
 const audit = era ? 'league' : process.env.SCHEDULE_AUDIT;
 if (era) assert(read('contracts/mlb-eras-v1.json').years.includes(era));
 if (audit)
@@ -58,21 +60,24 @@ async function run(budget) {
     const bundle = read(
       root +
         '/' +
-        (outfield
-          ? 'outfield'
-          : staff
-            ? 'pitching'
-            : audit === 'league'
-              ? 'league'
-              : pool) +
+        (turns
+          ? 'turns'
+          : outfield
+            ? 'outfield'
+            : staff
+              ? 'pitching'
+              : audit === 'league'
+                ? 'league'
+                : pool) +
         '/sim2-' +
         year +
         '.json',
     );
     // Hold the draft heuristic fixed when measuring a change to runner ratings.
-    const prior = outfield
-      ? read(root + '/pitching/sim2-' + year + '.json')
-      : bundle;
+    const prior =
+      outfield || turns
+        ? read(root + '/pitching/sim2-' + year + '.json')
+        : bundle;
     const reference =
       audit === 'equal'
         ? Object.values(read(root + '/lighter/sim2-2025.json').profiles)[0]
@@ -273,11 +278,13 @@ async function run(budget) {
   writeFileSync(
     audit
       ? root +
-          (outfield
-            ? '/outfield-pass-'
-            : staff
-              ? '/staff-pass-'
-              : '/schedule-') +
+          (turns
+            ? '/turns-pass-'
+            : outfield
+              ? '/outfield-pass-'
+              : staff
+                ? '/staff-pass-'
+                : '/schedule-') +
           (era || audit) +
           '.json'
       : root +

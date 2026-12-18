@@ -167,8 +167,14 @@ for (const year of releaseYears)
       expect(input.opponents).toHaveLength(30);
       expect(
         input.opponents.every(
-          (team: { lineup: { skills: { outfieldArm?: unknown } }[] }) =>
-            team.lineup.every((b) => !b.skills.outfieldArm),
+          (team: {
+            lineup: {
+              skills: { outfieldArm?: unknown; doublePlay?: unknown };
+            }[];
+          }) =>
+            team.lineup.every(
+              (b) => !b.skills.outfieldArm && !b.skills.doublePlay,
+            ),
         ),
       ).toBe(true);
       expect(input.pitchingEnvironment.mode).toBe('opponentStaffV1');
@@ -337,6 +343,9 @@ if (sim2)
     ).toBeVisible();
     await expect(
       page.getByText(/Your left, center and right fielders/),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/your shortstop’s feed to second/),
     ).toBeVisible();
     await expect(page.getByText(/65 credits in every season/)).toBeVisible();
     await expect(

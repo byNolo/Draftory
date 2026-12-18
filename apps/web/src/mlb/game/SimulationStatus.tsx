@@ -98,9 +98,9 @@ const groups = [
         'Your left, center and right fielders can make a lone runner more or less likely to take an extra base on a single or double. Their arms affect the decision to hold. Throw-out odds stay at league rates.',
       ],
       [
-        2,
+        1,
         'Turning two',
-        'Double plays happen, but the particular infielders you choose don’t change the chance of turning two.',
+        'With a lone runner on first and fewer than two outs, your shortstop’s feed to second and your second baseman’s throw to first can turn a force out into a double play. Other situations use average rates.',
       ],
       [
         1,
@@ -164,7 +164,7 @@ export default function SimulationStatus() {
   return (
     <main className="sim-guide">
       <div className="guide-head">
-        <p className="kicker">MLB · Simulation 2.3</p>
+        <p className="kicker">MLB · Simulation 2.4</p>
         <h1 id="sim-heading" tabIndex={-1}>
           Simulation <em>status</em>
         </h1>

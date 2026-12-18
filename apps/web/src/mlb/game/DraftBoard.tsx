@@ -127,11 +127,14 @@ export function OfferCards({
                           <>
                             <br />
                             Range measures how often a fielder turns balls into
-                            outs at this position. Outfield arms affect whether
-                            a lone runner takes an extra base. Running reflects
-                            extra bases on hits. Limited samples use average
-                            rates. Steal attempts include caught stealing with
-                            first base alone occupied.
+                            outs at this position.
+                            {(slot === '2B' || slot === 'SS') &&
+                              'On double plays, the shortstop feeds second and the second baseman pivots to throw to first. '}
+                            Outfield arms affect whether a lone runner takes an
+                            extra base. Running reflects extra bases on hits.
+                            Limited samples use average rates. Steal attempts
+                            include caught stealing with first base alone
+                            occupied.
                           </>
                         )}
                       </p>

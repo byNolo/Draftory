@@ -21,6 +21,7 @@ interface Skills {
   range: number[];
   catcher: number;
   outfieldArm?: number[][];
+  doublePlay?: number[][];
 }
 export type BattingSource = Pick<
   Player,
@@ -94,7 +95,7 @@ export async function previewCatalog(year: number, original?: Catalog) {
     fetch(__MLB_BUNDLES__[year]),
     loadMetrics(year),
   ]);
-  if (!response.ok) throw new Error('Simulation 2.3 data unavailable');
+  if (!response.ok) throw new Error('Simulation 2.4 data unavailable');
   const bundle: Bundle = await response.json();
   if (metrics) bundle.metrics = metrics;
   if (
@@ -153,7 +154,7 @@ export function registerPreview(original: Catalog | undefined, bundle: Bundle) {
     (!original && !bundle.history) ||
     catalog.players.some((p) => !bundle.profiles[p.id] || !bundle.running[p.id])
   )
-    throw new Error('Incompatible Simulation 2.3 data');
+    throw new Error('Incompatible Simulation 2.4 data');
   editions.clear();
   editions.set(catalog.year, bundle);
   return catalog;
@@ -171,7 +172,19 @@ export function previewSkills(year: number, id: string, pos: Position) {
   const advance = skills?.advance ?? 0;
   const holds =
     skills?.outfieldArm?.[index - 4]?.reduce((sum, n) => sum + n, 0) ?? 0;
-  const coverage =
+  const turn =
+    pos === '2B'
+      ? skills?.doublePlay?.[0]
+      : pos === 'SS'
+        ? skills?.doublePlay?.[1]
+        : undefined;
+  const delta = turn?.reduce((sum, n) => sum + n, 0) ?? 0;
+  const skillLabel = pos === 'SS' ? 'feed' : 'pivot';
+  const turnLabel =
+    delta === 0
+      ? ''
+      : ' · ' + (delta > 0 ? 'Plus ' : 'Below-average ') + skillLabel;
+  const baseCoverage =
     pos === 'C'
       ? arm > 0
         ? 'Strong arm'
@@ -183,6 +196,7 @@ export function previewSkills(year: number, id: string, pos: Position) {
         : range < 0
           ? 'Less range'
           : 'Average range';
+  const coverage = baseCoverage + turnLabel;
   return {
     advance:
       advance > 0

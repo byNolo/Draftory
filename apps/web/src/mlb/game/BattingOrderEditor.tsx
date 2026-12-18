@@ -240,7 +240,7 @@ export default function BattingOrderEditor({
           <p>
             SB% displays — when there are no attempts or counts are unknown.
             {import.meta.env.MODE === 'simulation2'
-              ? 'Runners can steal second or third when alone. Range and errors depend on the position. Outfield arms can hold runners on singles and doubles. Limited samples use average rates.'
+              ? 'Runners can steal second or third when alone. Range and errors depend on the position. Double plays depend partly on the shortstop’s feed and the second baseman’s pivot. Outfield arms can hold runners on singles and doubles. Limited samples use average rates.'
               : 'Steal attempts are not currently modeled in the simulator.'}
           </p>
         </details>

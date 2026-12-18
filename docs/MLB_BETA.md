@@ -2,7 +2,7 @@
 
 See [current gameplay priorities](MLB_PRIORITIES.md).
 
-For Simulation 2.3, including [outfield arms](OUTFIELD.md) and [opponent pitching](PITCHING.md) in all 26 seasons, use the [historical edition build and release checks](MLB_ERAS.md). For the three original Simulation 2.1 editions, follow the [additional data and release steps](SIMULATION_2.md#simulation-21-beta-release). See [pricing and balance](PRICING_21.md) for the 65-credit comparison. The original release command below builds the comparison version.
+For Simulation 2.4, including [double plays](DOUBLE_PLAYS.md), [outfield arms](OUTFIELD.md) and [opponent pitching](PITCHING.md) in all 26 seasons, use the [historical edition build and release checks](MLB_ERAS.md). For the three original Simulation 2.1 editions, follow the [additional data and release steps](SIMULATION_2.md#simulation-21-beta-release). See [pricing and balance](PRICING_21.md) for the 65-credit comparison. The original release command below builds the comparison version.
 
 The release is a static React game. Python verifies historical publications offline. Rust runs 162 games in a browser worker. No Cloudflare database, login, telemetry or simulation service is needed. The [scope and human playtest](MLB_RELEASE_PLAN.md) and [data credits](DATA_ATTRIBUTION.md) apply.
 

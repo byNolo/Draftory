@@ -1,4 +1,4 @@
-import { previewSkills } from '../simulation2';
+import { historicalMetrics, previewSkills } from '../simulation2';
 import { useState } from 'react';
 import {
   DraftEngine,
@@ -34,6 +34,7 @@ export function OfferCards({
             s = stats[id];
           const slots = engine.destinations(draft, id);
           const slot = slots.includes(choices[id]) ? choices[id] : target;
+          const advanced = historicalMetrics(engine.catalog.year, id);
           const skills =
             import.meta.env.MODE === 'simulation2'
               ? previewSkills(engine.catalog.year, id, slot)
@@ -71,10 +72,16 @@ export function OfferCards({
                         <dt>SLG</dt>
                         <dd>{rate(s.slg)}</dd>
                       </div>
+                      {advanced && (
+                        <div className="ops-index">
+                          <dt>OPS+</dt>
+                          <dd>{advanced.opsPlus ?? '—'}</dd>
+                        </div>
+                      )}
                     </dl>
                     <p className="count-stats">
                       <b>{s.hr ?? '—'}</b> HR <span>·</span>{' '}
-                      <b>{s.pa ?? '—'}</b> historical PA
+                      <b>{s.pa ?? '—'}</b> {advanced ? 'PA' : 'historical PA'}
                     </p>
                     {skills && (
                       <span className="sim2-scout">
@@ -93,6 +100,14 @@ export function OfferCards({
                         SLG · Bases per at-bat
                         <br />
                         PA · Plate appearances
+                        {advanced && (
+                          <>
+                            <br />
+                            OPS+ · Draftory’s estimate adjusts hitting for
+                            league and park. 100 is average and 120 is 20% above
+                            average.
+                          </>
+                        )}
                         {skills && (
                           <>
                             <br />

@@ -25,7 +25,11 @@ export type BattingSource = Pick<
   Player,
   'id' | 'profileId' | 'year' | 'stints'
 >;
+export interface HistoricalMetrics {
+  opsPlus: number | null;
+}
 interface Bundle {
+  metrics?: Record<string, HistoricalMetrics>;
   history?: Record<string, BattingSource>;
   leagueId?: string;
   opponentLabels?: OpponentLabel[];
@@ -39,6 +43,22 @@ interface Bundle {
   template: SeasonInput;
 }
 
+declare const __MLB_STATS__: Record<number, string>;
+export function historicalMetrics(year: number, id: string) {
+  return editions.get(year)?.metrics?.[id];
+}
+async function loadMetrics(year: number) {
+  try {
+    const response = await fetch(__MLB_STATS__[year]);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.version === 1 && data.year === year)
+      return data.players as Record<string, HistoricalMetrics>;
+  } catch {
+    // Missing display stats must never prevent a draft.
+    return;
+  }
+}
 declare const __MLB_BUNDLES__: Record<number, string>;
 const editions = new Map<number, Bundle>();
 export function archivedBatting(year: number, id: string) {
@@ -58,9 +78,13 @@ export function archivedBatting(year: number, id: string) {
 }
 export async function previewCatalog(year: number, original?: Catalog) {
   if (!__MLB_BUNDLES__[year]) throw new Error('Unknown edition');
-  const response = await fetch(__MLB_BUNDLES__[year]);
+  const [response, metrics] = await Promise.all([
+    fetch(__MLB_BUNDLES__[year]),
+    loadMetrics(year),
+  ]);
   if (!response.ok) throw new Error('Simulation 2.2 data unavailable');
   const bundle: Bundle = await response.json();
+  if (metrics) bundle.metrics = metrics;
   if (
     bundle.catalog.pricingPolicy !== 'mlb-2.1-season-rank-v1' ||
     bundle.catalog.defaultBudget !== 65

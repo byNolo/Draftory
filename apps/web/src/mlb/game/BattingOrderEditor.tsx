@@ -1,4 +1,4 @@
-import { previewSkills } from '../simulation2';
+import { historicalMetrics, previewSkills } from '../simulation2';
 import { useRef, useState, type PointerEvent } from 'react';
 import type { DraftEngine, DraftState } from '../draft/engine';
 import { rate, type HistoricalBatting } from './batting';
@@ -59,6 +59,7 @@ export default function BattingOrderEditor({
           const player = engine.player(id);
           const pick = draft.history.find((p) => p.playerId === id)!;
           const s = stats[id];
+          const advanced = historicalMetrics(engine.catalog.year, id);
           const skills =
             import.meta.env.MODE === 'simulation2'
               ? previewSkills(engine.catalog.year, id, pick.position)
@@ -74,6 +75,15 @@ export default function BattingOrderEditor({
                 s && s.obp !== null && s.slg !== null ? s.obp + s.slg : null,
               ),
             ],
+            ...(advanced
+              ? [
+                  [
+                    'OPS+',
+                    'League and park adjusted hitting',
+                    advanced.opsPlus ?? '—',
+                  ],
+                ]
+              : []),
             ['HR', 'Home runs', s?.hr ?? '—'],
             ['SB', 'Stolen bases', s?.sb ?? '—'],
             [
@@ -100,13 +110,19 @@ export default function BattingOrderEditor({
                 </small>
               </span>
               <dl
-                className="batting-stats"
+                className={
+                  advanced ? 'batting-stats with-metrics' : 'batting-stats'
+                }
                 aria-label={`${player.name} historical batting statistics`}
               >
                 {metrics.map(([label, description, value]) => (
                   <div
                     key={label}
-                    className={label === 'OPS' ? 'batting-ops' : undefined}
+                    className={
+                      label === (advanced ? 'OPS+' : 'OPS')
+                        ? 'batting-ops'
+                        : undefined
+                    }
                   >
                     <dt>
                       <abbr title={String(description)}>{label}</abbr>
@@ -196,6 +212,8 @@ export default function BattingOrderEditor({
             appearances.
           </p>
           <p>
+            {import.meta.env.MODE === 'simulation2' &&
+              'OPS+ estimates hitting relative to league and park. 100 is average. '}
             All historical batting stints are combined. PA shows the sample
             size, not a limit on simulated playing time. Unknown stats display
             —. These are historical records; simulated results will vary.

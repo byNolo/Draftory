@@ -10,6 +10,12 @@ Each draft costs up to 65 credits. Eligibility requires at least 50 plate appear
 
 These are modern-rule scenarios. The play outcomes use the existing model, with annual batting, running, fielding and opponent inputs. No attempt is made to reconstruct the real schedule, pitcher batting rules, roster changes or actual standings. The shortened 2020 sample has fewer qualified players and more neutral skill estimates. The game keeps the actual statistics on the cards and simulates a full season. The 2022 and 2023 editions overlap the training window for some game rules, so their results are not independent validation of those rules.
 
+## Historical stats on draft cards
+
+The advanced stats export reads the verified Lahman batting and team records. It matches all 14,158 player-seasons to the published catalogs by source ID, year and plate appearances. Each season has a separate display file under `target/simulation-2/advanced`. The release audit checks coverage and verifies the original simulation bundle hashes.
+
+Draftory estimates OPS+ using the [MLB index formula](https://www.mlb.com/glossary/advanced-stats/on-base-plus-slugging-plus). Combine the hitter’s stints before calculating OBP and SLG. Weight AL and NL baselines from all hitters by each stint’s OBP denominator and at-bats respectively. Divide the resulting index by the plate-appearance-weighted Lahman batting park factor expressed relative to 100. Round once to the nearest integer. The baseline includes pitchers who batted. Published numbers may differ because park and league adjustments vary.
+
 ## Build additional editions
 
 First prepare the three original [Simulation 2.1 editions](SIMULATION_2.md). Use the same verified Lahman 2025 source, migrations and Retrosheet inputs. The extra play archives are pinned by URL, byte count and SHA-256 in data/pipeline/src/draftory_data/resources/eras.lock.json. Put those zip files unchanged in data/raw/retrosheet-running. Keep local sources and generated outputs outside Git.
@@ -37,6 +43,7 @@ node scripts/era-report.mjs --verify
 $years = 2000..2025
 python -m draftory_data.pitching @years
 python -m draftory_data.pitching
+python -m draftory_data.advanced
 npm run build:beta2
 npm run check:release
 $env:DRAFTORY_SIMULATION = '2'

@@ -9,6 +9,8 @@ async function play(page: Page, alternate = false) {
     await offers.first().waitFor();
     await offers.nth(alternate && i === 0 ? 1 : 0).click();
   }
+  if (sim2)
+    await expect(page.locator('.batting-stats.with-metrics')).toHaveCount(9);
   await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
   if (!alternate) {
     const reveal = page.locator('.reveal');
@@ -136,6 +138,14 @@ for (const year of releaseYears)
           (u) => /sim2-\d{4}-/.test(u) && !u.includes('sim2-' + year + '-'),
         ),
       ).toEqual([]);
+    }
+    if (sim2) {
+      await expect(page.locator('.offer .ops-index dd').first()).toHaveText(
+        /^-?\d+$/,
+      );
+      await expect(page.locator('.offer .ops-index dt').first()).toHaveText(
+        'OPS+',
+      );
     }
     await play(page);
     if (sim2) {
@@ -296,6 +306,8 @@ test('assign a second catcher at DH, swap, refresh and keep batting order', asyn
   await expect(page.getByLabel('Skip reveal')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.screenshot({ path: `target/flex-${info.project.name}.png` });
+  if (sim2)
+    await expect(page.locator('.batting-stats.with-metrics')).toHaveCount(9);
   await page.getByRole('button', { name: 'Simulate 162-game season' }).click();
   await expect(page.locator('.scoreboard h2')).toBeVisible();
   await expect(

@@ -39,6 +39,28 @@ if (process.argv.includes('--simulation2') || sim2.length) {
         '.json',
     );
     const bundle = JSON.parse(bytes);
+    const statsFile = names.find((n) => n.startsWith('stats-' + year + '-'));
+    assert(statsFile);
+    expected.add(statsFile);
+    const raw = read(statsFile);
+    assert.equal(
+      statsFile,
+      'stats-' +
+        year +
+        '-' +
+        createHash('sha256').update(raw).digest('hex').slice(0, 16) +
+        '.json',
+    );
+    const stats = JSON.parse(raw);
+    assert.equal(stats.year, year);
+    assert.equal(stats.version, 1);
+    assert.equal(
+      Object.keys(stats.players).length,
+      bundle.catalog.players.length,
+    );
+    for (const player of bundle.catalog.players) {
+      assert(Number.isInteger(stats.players[player.id].opsPlus));
+    }
     if (legacy) assert.equal(bundle.catalogId, legacy.catalogId);
     else {
       assert.equal(bundle.source.year, year);

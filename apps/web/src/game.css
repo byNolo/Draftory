@@ -1278,3 +1278,24 @@
 .season-start button {
   width: 100%;
 }
+
+.slash:has(.ops-index) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-variant-numeric: tabular-nums;
+}
+.ops-index dd {
+  color: #984321;
+}
+.batting-stats.with-metrics {
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr)) 0.75fr 0.75fr minmax(3.3rem, 1.25fr)
+    0.9fr;
+}
+@media (max-width: 760px) {
+  .batting-stats.with-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .slash:has(.ops-index) dd {
+    font-size: clamp(0.8rem, 4vw, 1rem);
+  }
+}

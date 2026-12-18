@@ -70,7 +70,7 @@ def advance(r, base):
     if r[f"br{hold}_post"] == runner and r["runs"] == "0":
         return False
     if hold == 3:
-        return True if r[f"run{base}"] == "1" and r["runs"] == "1" else None
+        return True if runner and r[f"run{base}"] == runner and r["runs"] == "1" else None
     return True if r["br3_post"] == runner and r["runs"] == "0" else None
 
 
@@ -124,7 +124,9 @@ def extract(year, collect_running=False):
             continue
         if base in (1, 2):
             fast = advance(r, base)
-            if fast is not None:
+            # Frozen 2.1 pricing and control publications excluded scoring advances.
+            # The separate outfield export refits both sides with all safe pairs.
+            if fast is not None and r["runs"] == "0":
                 context = outs + str(base) + r["single"] + r["firstf"]
                 add("advance", r[f"br{base}_pre"], context, fast)
                 if r["firstf"] in ("7", "8", "9"):

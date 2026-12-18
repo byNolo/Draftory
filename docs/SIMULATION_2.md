@@ -137,11 +137,11 @@ The table gives the sum of held-back reductions in squared probability error, fo
 - Advancement compares a lone runner holding or taking an extra base by hit, starting base, outs and first fielder. Shift only between the two safe outcomes, preserving other outcomes and the hitter's destination. This measures advancement decisions and ability together.
 - Estimate range on clean singles and ordinary outs with nobody on. Compare similar locations, contact type and batter handedness. Use unambiguous position zones on grounders for infielders and flies or liners for outfielders. Weight each position by its share of eligible contact. Rust finds the player assigned to that position by profile identity. Opponent effects use their team record across the same zones. These are estimates of fielding outcomes including positioning and team context.
 - Catcher throwing changes the split between success and failure on attempts at second, keeping the attempt rate fixed. Pitchers and runner mix can affect these estimates. Use season-wide rates for a lone runner stealing third and standalone pickoffs at first or second. Count pickoffs separately from caught stealing. A third out ends the half without advancing the batting order.
-- No distinct effect for outfield throwing or turning double plays. Ordinary advancement outs and double plays still occur. Retain neutral treatment until new independent evidence supports an individual effect.
+- In 2.1 and 2.2 there was no distinct effect for outfield throwing or turning double plays. [Simulation 2.3](OUTFIELD.md) supersedes the arm decision and corrects missing runner scoring records. Ordinary advancement outs and double plays still occur. Double-play skill remains neutral pending independent evidence.
 
 ## Simulation 2.1 beta release
 
-After generating the comparison files, [30-club bundles](SCHEDULE_AUDIT.md#full-league-release) and [additional editions](MLB_ERAS.md), run these commands from PowerShell. Include the [Simulation 2.2 staff profiles](PITCHING.md) before building. The build emits 26 content-hashed season bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
+After generating the comparison files, [30-club bundles](SCHEDULE_AUDIT.md#full-league-release) and [additional editions](MLB_ERAS.md), run these commands from PowerShell. Include the [Simulation 2.2 staff profiles](PITCHING.md) and the [Simulation 2.3 outfield publication](OUTFIELD.md) before building. The build emits 26 content-hashed season bundles alongside the normal release headers and 404 page. The audit checks the edition identities, model version, price cap and asset references. Release tests exercise the status page, historical saves, native parity, rematches and all three years.
 
 ```powershell
 npm run build:beta2
@@ -150,7 +150,7 @@ $env:DRAFTORY_SIMULATION = '2'
 npm run test:release
 ```
 
-Use the [MLB release procedure](MLB_BETA.md#review-and-release) for deployment and hosted verification. The original build:release command regenerates the older comparison build in the same folder. Always run build:beta2 last before verifying a Simulation 2.2 candidate. The Simulation 2.0 Cloudflare version was 2e8b99b2-c930-4ad6-8540-6e19c5cc6c1e.
+Use the [MLB release procedure](MLB_BETA.md#review-and-release) for deployment and hosted verification. The original build:release command regenerates the older comparison build in the same folder. Always run build:beta2 last before verifying a Simulation 2.3 candidate. The Simulation 2.0 Cloudflare version was 2e8b99b2-c930-4ad6-8540-6e19c5cc6c1e.
 
 Update SimulationStatus.tsx with any change to playable rules. The guide at [Simulation status](https://draftory-mlb.draftory.workers.dev/#simulation-status) ships in the simulation2 build. It preserves the mounted game during navigation. The older beta's draft and comparison records use separate keys because price and eligibility checks depend on the original catalog.
 

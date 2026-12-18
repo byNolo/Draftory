@@ -127,10 +127,11 @@ export function OfferCards({
                           <>
                             <br />
                             Range measures how often a fielder turns balls into
-                            outs at this position. Running reflects extra bases
-                            on hits. Limited samples use average rates. Steal
-                            attempts include caught stealing with first base
-                            alone occupied.
+                            outs at this position. Outfield arms affect whether
+                            a lone runner takes an extra base. Running reflects
+                            extra bases on hits. Limited samples use average
+                            rates. Steal attempts include caught stealing with
+                            first base alone occupied.
                           </>
                         )}
                       </p>

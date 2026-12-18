@@ -165,6 +165,12 @@ for (const year of releaseYears)
       expect(input.schemaVersion).toBe('1.6.0');
       expect(input.modelVersion).toBe('full-league-162-v1');
       expect(input.opponents).toHaveLength(30);
+      expect(
+        input.opponents.every(
+          (team: { lineup: { skills: { outfieldArm?: unknown } }[] }) =>
+            team.lineup.every((b) => !b.skills.outfieldArm),
+        ),
+      ).toBe(true);
       expect(input.pitchingEnvironment.mode).toBe('opponentStaffV1');
       expect(input.userTeam.environment.staff).toBeUndefined();
       expect(input.opponents[0].environment.staff.strikeout).toBeGreaterThan(0);
@@ -328,6 +334,9 @@ if (sim2)
     await page.goto('/#simulation-status');
     await expect(
       page.getByText('Opponent pitching', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Your left, center and right fielders/),
     ).toBeVisible();
     await expect(page.getByText(/65 credits in every season/)).toBeVisible();
     await expect(

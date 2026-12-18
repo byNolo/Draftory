@@ -20,6 +20,7 @@ interface Skills {
   advance: number;
   range: number[];
   catcher: number;
+  outfieldArm?: number[][];
 }
 export type BattingSource = Pick<
   Player,
@@ -93,7 +94,7 @@ export async function previewCatalog(year: number, original?: Catalog) {
     fetch(__MLB_BUNDLES__[year]),
     loadMetrics(year),
   ]);
-  if (!response.ok) throw new Error('Simulation 2.2 data unavailable');
+  if (!response.ok) throw new Error('Simulation 2.3 data unavailable');
   const bundle: Bundle = await response.json();
   if (metrics) bundle.metrics = metrics;
   if (
@@ -152,7 +153,7 @@ export function registerPreview(original: Catalog | undefined, bundle: Bundle) {
     (!original && !bundle.history) ||
     catalog.players.some((p) => !bundle.profiles[p.id] || !bundle.running[p.id])
   )
-    throw new Error('Incompatible Simulation 2.2 data');
+    throw new Error('Incompatible Simulation 2.3 data');
   editions.clear();
   editions.set(catalog.year, bundle);
   return catalog;
@@ -168,6 +169,8 @@ export function previewSkills(year: number, id: string, pos: Position) {
   const range = skills?.range[index] ?? 0;
   const arm = skills?.catcher ?? 0;
   const advance = skills?.advance ?? 0;
+  const holds =
+    skills?.outfieldArm?.[index - 4]?.reduce((sum, n) => sum + n, 0) ?? 0;
   const coverage =
     pos === 'C'
       ? arm > 0
@@ -190,13 +193,20 @@ export function previewSkills(year: number, id: string, pos: Position) {
     field:
       pos === 'DH'
         ? 'DH'
-        : field?.status !== 'observed'
-          ? coverage
-          : field.errorRatio < 1000000
-            ? coverage + ' · Fewer errors'
-            : field.errorRatio > 1000000
-              ? coverage + ' · More errors'
-              : coverage,
+        : index >= 4
+          ? coverage +
+            (holds > 0
+              ? ' · Holds runners'
+              : holds < 0
+                ? ' · Allows extra bases'
+                : ' · Average arm')
+          : field?.status !== 'observed'
+            ? coverage
+            : field.errorRatio < 1000000
+              ? coverage + ' · Fewer errors'
+              : field.errorRatio > 1000000
+                ? coverage + ' · More errors'
+                : coverage,
     running: running.observed
       ? ((100 * (running.sb + running.cs)) / 1000000).toFixed(1) + '%'
       : 'League avg',

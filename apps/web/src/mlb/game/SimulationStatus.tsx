@@ -93,9 +93,9 @@ const groups = [
         'Your catcher can change how often a runner gets caught stealing second.',
       ],
       [
-        2,
+        1,
         'Outfield arms',
-        'Individual throwing arms don’t affect runners taking extra bases.',
+        'Your left, center and right fielders can make a lone runner more or less likely to take an extra base on a single or double. Their arms affect the decision to hold. Throw-out odds stay at league rates.',
       ],
       [
         2,
@@ -164,7 +164,7 @@ export default function SimulationStatus() {
   return (
     <main className="sim-guide">
       <div className="guide-head">
-        <p className="kicker">MLB · Simulation 2.2</p>
+        <p className="kicker">MLB · Simulation 2.3</p>
         <h1 id="sim-heading" tabIndex={-1}>
           Simulation <em>status</em>
         </h1>

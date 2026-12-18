@@ -18,7 +18,9 @@ const editions = JSON.parse(
 const sim2 = json.filter((n) => n.startsWith('sim2-'));
 if (process.argv.includes('--simulation2') || sim2.length) {
   const years = JSON.parse(readFileSync('contracts/mlb-eras-v1.json')).years;
-  const hashes = JSON.parse(readFileSync('contracts/mlb-staff-hashes-v1.json'));
+  const hashes = JSON.parse(
+    readFileSync('contracts/mlb-outfield-hashes-v1.json'),
+  );
   assert.equal(sim2.length, years.length);
   for (const year of years) {
     const legacy = editions.find((e) => e.year === year);
@@ -87,6 +89,18 @@ if (process.argv.includes('--simulation2') || sim2.length) {
         assert.equal(bundle.profiles[p.id].provenance.playerId, p.id);
         assert.equal(bundle.profiles[p.id].sampleOpportunities, p.pa);
       }
+    }
+    for (const { id, positions } of bundle.catalog.players) {
+      const matrix = bundle.skills[id].outfieldArm;
+      if (!matrix) continue;
+      assert.equal(matrix.length, 3);
+      matrix.forEach((row, i) => {
+        assert.equal(row.length, 9);
+        for (const value of row) {
+          assert(Number.isInteger(value) && Math.abs(value) <= 25000);
+          if (value) assert(positions.includes(['LF', 'CF', 'RF'][i]));
+        }
+      });
     }
     assert.equal(bundle.catalog.defaultBudget, 65);
     assert.equal(bundle.catalog.pricingPolicy, 'mlb-2.1-season-rank-v1');

@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => {
   }
   const files =
     mode === 'simulation2'
-      ? eras.years.map((year) => asset('pitching/sim2-', 'sim2-', year))
+      ? eras.years.map((year) => asset('outfield/sim2-', 'sim2-', year))
       : [];
   const stats = files.map(({ year }) =>
     asset('advanced/stats-', 'stats-', year),

@@ -25,6 +25,7 @@ export function challengeId(
           'opportunity-nine-inning-v1',
           'full-league-162-v1',
           'opponentStaffV1',
+          'outfieldHoldsV1',
         ]
       : []),
     RULES,

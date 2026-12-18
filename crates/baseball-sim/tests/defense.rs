@@ -490,6 +490,7 @@ fn opposing_staff_is_versioned_directional_and_repeatable() {
     let mut s = skilled();
     let baseline = simulate_season(s.clone()).unwrap();
     let neutral = Staff {
+        left_delta: None,
         strikeout: 1_000_000,
         walk: 1_000_000,
         home_run: 1_000_000,
@@ -505,6 +506,7 @@ fn opposing_staff_is_versioned_directional_and_repeatable() {
     s.user_team.environment.as_mut().unwrap().staff = None;
     for t in &mut s.opponents {
         t.environment.as_mut().unwrap().staff = Some(Staff {
+            left_delta: None,
             strikeout: 1_500_000,
             walk: 500_000,
             home_run: 500_000,
@@ -598,4 +600,44 @@ fn double_play_ratings_follow_the_assigned_position() {
             .double_play = Some(matrix);
         assert!(season.validate().is_err());
     }
+}
+
+#[test]
+fn platoon_effect_requires_both_opponent_mix_and_hitter_evidence() {
+    let mut s = skilled();
+    s.games = 162;
+    s.pitching_environment.mode = PitchingMode::OpponentStaffV1;
+    for club in &mut s.opponents {
+        club.environment.as_mut().unwrap().staff = Some(Staff {
+            left_delta: Some(300000),
+            walk: 1000000,
+            strikeout: 1000000,
+            home_run: 1000000,
+        });
+    }
+    let baseline = simulate_season(s.clone()).unwrap();
+    for club in &mut s.opponents {
+        for batter in &mut club.lineup {
+            batter.skills.as_mut().unwrap().platoon_walk = Some(100000);
+        }
+    }
+    assert_eq!(baseline.games, simulate_season(s.clone()).unwrap().games);
+    for batter in &mut s.user_team.lineup {
+        batter.skills.as_mut().unwrap().platoon_walk = Some(100000);
+    }
+    let adjusted = simulate_season(s.clone()).unwrap();
+    assert!(adjusted.runs_scored > baseline.runs_scored);
+    assert_eq!(adjusted, simulate_season(s.clone()).unwrap());
+    s.user_team.lineup[0].skills.as_mut().unwrap().platoon_walk = Some(100001);
+    assert!(s.validate().is_err());
+    s.user_team.lineup[0].skills.as_mut().unwrap().platoon_walk = None;
+    s.opponents[0]
+        .environment
+        .as_mut()
+        .unwrap()
+        .staff
+        .as_mut()
+        .unwrap()
+        .left_delta = Some(-1000001);
+    assert!(s.validate().is_err());
 }

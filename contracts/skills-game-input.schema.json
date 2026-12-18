@@ -176,6 +176,11 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "platoonWalk": {
+              "type": "integer",
+              "minimum": -100000,
+              "maximum": 100000
+            },
             "doublePlay": {
               "type": "array",
               "minItems": 2,
@@ -265,6 +270,11 @@
               "additionalProperties": false,
               "required": ["strikeout", "walk", "homeRun"],
               "properties": {
+                "leftDelta": {
+                  "type": "integer",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                },
                 "strikeout": {
                   "type": "integer",
                   "minimum": 500000,

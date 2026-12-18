@@ -11,6 +11,9 @@ pub struct Skills {
     pub advance: i32,
     pub range: [i32; 7],
     pub catcher: i32,
+    /// Walk rate versus lefties minus righties, in millionths.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub platoon_walk: Option<i32>,
     /// 2B pivot and SS feed contributions with zero and one out, respectively.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub double_play: Option<[[i32; 2]; 2]>,
@@ -35,6 +38,9 @@ pub struct Environment {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Staff {
+    /// Staff left-handed PA share relative to the season mean.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub left_delta: Option<i32>,
     pub strikeout: u32,
     pub walk: u32,
     pub home_run: u32,
@@ -43,6 +49,9 @@ pub struct Staff {
 impl Skills {
     pub(crate) fn valid(&self) -> bool {
         self.advance.unsigned_abs() <= 150_000
+            && self
+                .platoon_walk
+                .is_none_or(|v| v.unsigned_abs() <= 100_000)
             && self.range.iter().all(|x| x.unsigned_abs() <= 10_000)
             && self.catcher.unsigned_abs() <= 100_000
             && self
@@ -58,9 +67,10 @@ impl Skills {
 impl Environment {
     pub(crate) fn valid(&self) -> bool {
         self.staff.is_none_or(|s| {
-            [s.strikeout, s.walk, s.home_run]
-                .iter()
-                .all(|v| (500_000..=1_500_000).contains(v))
+            s.left_delta.is_none_or(|v| v.unsigned_abs() <= 1_000_000)
+                && [s.strikeout, s.walk, s.home_run]
+                    .iter()
+                    .all(|v| (500_000..=1_500_000).contains(v))
         }) && self.opponent_range.unsigned_abs() <= 25_000
             && self.pickoff_first <= 10_000
             && self.pickoff_second <= 10_000

@@ -116,6 +116,22 @@ impl OutcomeDistribution {
         }
     }
 
+    /// Move weight between walks and other contact only. Do not invent
+    /// previously impossible outcomes or consume an extra random draw.
+    fn matchup(mut self, mix: i32, slope: i32) -> Self {
+        let walks = self.cumulative[4] - self.cumulative[3];
+        let contact = self.cumulative[8] - self.cumulative[7];
+        if walks == 0 || contact == 0 {
+            return self;
+        }
+        let shift = (i64::from(mix) * i64::from(slope) / i64::from(WEIGHT_SCALE))
+            .clamp(-i64::from(walks), i64::from(contact));
+        for limit in &mut self.cumulative[4..8] {
+            *limit = (i64::from(*limit) + shift) as u32;
+        }
+        self
+    }
+
     pub fn sample_index(&self, rng: &mut SplitMix64) -> usize {
         let ticket = rng.ticket();
         self.cumulative
@@ -177,7 +193,17 @@ pub(crate) fn simulate_game_prepared(
         });
     for (side, pitching) in [&input.teams.home, &input.teams.away].iter().enumerate() {
         if let Some(staff) = pitching.environment.as_ref().and_then(|e| e.staff) {
-            ordered[side] = ordered[side].map(|d| d.facing(staff));
+            let hitters = [&input.teams.away, &input.teams.home][side];
+            for (d, batter) in ordered[side].iter_mut().zip(&hitters.lineup) {
+                let slope = batter
+                    .skills
+                    .as_ref()
+                    .and_then(|s| s.platoon_walk)
+                    .unwrap_or_default();
+                *d = d
+                    .facing(staff)
+                    .matchup(staff.left_delta.unwrap_or_default(), slope);
+            }
         }
     }
     let mut rng = SplitMix64::new(input.seed.parse().expect("validated seed"));
@@ -296,6 +322,30 @@ pub(crate) fn simulate_game_prepared(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn handedness_changes_only_walk_and_contact_intervals() {
+        let d = OutcomeDistribution {
+            cumulative: [
+                100000, 120000, 130000, 160000, 240000, 250000, 500000, 500000, 1000000,
+            ],
+        };
+        let adjusted = d.matchup(100000, -30000);
+        assert_eq!(
+            adjusted.cumulative,
+            [
+                100000, 120000, 130000, 160000, 237000, 247000, 497000, 497000, 1000000
+            ]
+        );
+        assert_eq!(d.matchup(0, 30000).cumulative, d.cumulative);
+        assert_eq!(d.matchup(100000, 0).cumulative, d.cumulative);
+        let limited = d.matchup(1000000, -100000);
+        assert_eq!(limited.cumulative[4], limited.cumulative[3]);
+        assert_eq!(
+            limited.matchup(1000000, 100000).cumulative,
+            limited.cumulative
+        );
+    }
 
     #[test]
     fn reference_sequence_and_wrapping_seed_are_frozen() {

@@ -526,3 +526,30 @@ fn opposing_staff_is_versioned_directional_and_repeatable() {
     s.pitching_environment.mode = PitchingMode::LeagueAverage;
     assert!(s.validate().is_err());
 }
+
+#[test]
+fn arms_follow_the_assigned_outfielder_and_replay() {
+    let mut s = skilled();
+    s.games = 162;
+    let neutral = simulate_season(s.clone()).unwrap();
+    let lf = s.config.defense.as_ref().unwrap().assignments[5]
+        .batting_profile_id
+        .clone();
+    let i = s
+        .user_team
+        .lineup
+        .iter()
+        .position(|b| b.profile_id == lf)
+        .unwrap();
+    s.user_team.lineup[i].skills.as_mut().unwrap().outfield_arm =
+        Some([[0; 9], [25000; 9], [25000; 9]]);
+    assert_eq!(neutral.games, simulate_season(s.clone()).unwrap().games);
+    for b in &mut s.user_team.lineup {
+        b.skills.as_mut().unwrap().outfield_arm = Some([[25000; 9]; 3]);
+    }
+    let strong = simulate_season(s.clone()).unwrap();
+    assert_ne!(strong.games, neutral.games);
+    assert_eq!(strong, simulate_season(s.clone()).unwrap());
+    s.user_team.lineup[i].skills.as_mut().unwrap().outfield_arm = Some([[25001; 9]; 3]);
+    assert!(s.validate().is_err());
+}

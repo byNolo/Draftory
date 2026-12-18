@@ -11,6 +11,9 @@ pub struct Skills {
     pub advance: i32,
     pub range: [i32; 7],
     pub catcher: i32,
+    /// LF, CF, RF. Within each position, three safe advances per out count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outfield_arm: Option<[[i32; 9]; 3]>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,6 +42,10 @@ impl Skills {
         self.advance.unsigned_abs() <= 150_000
             && self.range.iter().all(|x| x.unsigned_abs() <= 10_000)
             && self.catcher.unsigned_abs() <= 100_000
+            && self
+                .outfield_arm
+                .as_ref()
+                .is_none_or(|m| m.iter().flatten().all(|v| v.unsigned_abs() <= 25_000))
     }
 }
 impl Environment {
@@ -75,6 +82,7 @@ pub(crate) fn advancement(
     cell: &TransitionCell,
     bases: &Bases,
     team: &Team,
+    arms: Option<&[i32; 9]>,
     ticket: u32,
 ) -> Option<usize> {
     let base = match cell.base_mask {
@@ -95,7 +103,14 @@ pub(crate) fn advancement(
         .skills
         .as_ref()?
         .advance;
-    let (a, b, shift) = pair(cell, base, hit, delta)?;
+    let scenario = match (base, hit) {
+        (1, 1) => 0,
+        (1, 2) => 1,
+        (2, 1) => 2,
+        _ => return None,
+    };
+    let hold = arms.map_or(0, |rates| rates[usize::from(cell.outs) * 3 + scenario]);
+    let (a, b, shift) = pair(cell, base, hit, delta - hold)?;
     let mut sum = 0;
     cell.choices.iter().enumerate().position(|(i, c)| {
         sum += c.weight as i32
@@ -114,7 +129,7 @@ use crate::{ContextualModel, GameInput, PlateAppearance, SplitMix64};
 
 /// Contributions are already weighted by the zone's share of eligible contact.
 /// Assign by profile identity, never by batting slot.
-pub(crate) fn assigned(input: &GameInput) -> (i32, i32) {
+pub(crate) fn assigned(input: &GameInput) -> (i32, i32, [i32; 9]) {
     let d = input.config.defense.as_ref().expect("validated defense");
     let team = if input.teams.away.id == d.team_id {
         &input.teams.away
@@ -123,6 +138,7 @@ pub(crate) fn assigned(input: &GameInput) -> (i32, i32) {
     };
     let mut range = 0;
     let mut catcher = 0;
+    let mut arms = [0; 9];
     for (slot, p) in d.assignments.iter().enumerate() {
         let skills = team
             .lineup
@@ -134,9 +150,16 @@ pub(crate) fn assigned(input: &GameInput) -> (i32, i32) {
             catcher = skills.catcher;
         } else {
             range += skills.range[slot - 1];
+            if let Some(matrix) = &skills.outfield_arm {
+                if let Some(index) = slot.checked_sub(5) {
+                    for (rate, value) in arms.iter_mut().zip(matrix[index]) {
+                        *rate += value;
+                    }
+                }
+            }
         }
     }
-    (range, catcher)
+    (range, catcher, arms)
 }
 
 /// Only clean singles and ordinary outs with nobody on can trade places.

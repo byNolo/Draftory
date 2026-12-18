@@ -176,6 +176,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "outfieldArm": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "array",
+                "minItems": 9,
+                "maxItems": 9,
+                "items": {
+                  "type": "integer",
+                  "minimum": -25000,
+                  "maximum": 25000
+                }
+              }
+            },
             "advance": {
               "type": "integer",
               "minimum": -150000,

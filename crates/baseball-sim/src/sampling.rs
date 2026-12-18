@@ -202,10 +202,10 @@ pub(crate) fn simulate_game_prepared(
     let running = skills || input.schema_version == crate::RUNNING_INPUT_VERSION;
     let mut attempts =
         SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5342_322d_4353_3201);
-    let (range, catcher) = if skills {
+    let (range, catcher, arms) = if skills {
         crate::skills::assigned(&input)
     } else {
-        (0, 0)
+        (0, 0, [0; 9])
     };
     let mut field_draw =
         SplitMix64::new(input.seed.parse::<u64>().expect("validated seed") ^ 0x5241_4e47_4500_0001);
@@ -250,7 +250,15 @@ pub(crate) fn simulate_game_prepared(
                 let ticket = rng.ticket();
                 teams
                     .as_ref()
-                    .and_then(|t| crate::skills::advancement(cell, &state.bases, &t[side], ticket))
+                    .and_then(|t| {
+                        crate::skills::advancement(
+                            cell,
+                            &state.bases,
+                            &t[side],
+                            (defensive_side == Some(side)).then_some(&arms),
+                            ticket,
+                        )
+                    })
                     .unwrap_or_else(|| {
                         let mut cumulative = 0;
                         cell.choices

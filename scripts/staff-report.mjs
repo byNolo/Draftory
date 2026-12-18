@@ -9,16 +9,15 @@ const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const all = [];
 const years = JSON.parse(readFileSync('contracts/mlb-eras-v1.json')).years;
 const old = JSON.parse(readFileSync('contracts/mlb-editions-v1.json')).editions;
-const outfield = process.argv.includes('--outfield');
-const turns = process.argv.includes('--turns');
-assert(!(turns && outfield));
+const steps = ['staff', 'outfield', 'turns', 'matchups'];
+const requested = steps.filter((step) => process.argv.includes('--' + step));
+assert(requested.length <= 1);
+const stage = requested[0] ?? 'staff';
+const index = steps.indexOf(stage);
+const folders = ['league', 'pitching', 'outfield', 'turns', 'matchups'];
 const controls = JSON.parse(
   readFileSync(
-    turns
-      ? 'contracts/mlb-outfield-hashes-v1.json'
-      : outfield
-        ? 'contracts/mlb-staff-hashes-v1.json'
-        : 'contracts/mlb-era-hashes-v1.json',
+    'contracts/mlb-' + (steps[index - 1] ?? 'era') + '-hashes-v1.json',
   ),
 );
 const hash = (name) =>
@@ -50,20 +49,26 @@ function describe(pairs) {
 }
 console.log('Year wins change margin 82% 90% RSchange RAchange');
 for (const year of years) {
-  const ref =
-    (turns ? 'outfield' : outfield ? 'pitching' : 'league') + '/sim2-' + year;
+  const ref = folders[index] + '/sim2-' + year;
   assert.equal(hash(ref), controls[year]);
   const source = load(ref);
-  const path =
-    (turns ? 'turns' : outfield ? 'outfield' : 'pitching') + '/sim2-' + year;
+  const path = folders[index + 1] + '/sim2-' + year;
   const next = load(path);
   hashes[year] = hash(path);
   assert.equal(next.template.pitchingEnvironment.mode, 'opponentStaffV1');
-  if (turns) {
+  if (stage === 'matchups') {
+    assert.notEqual(next.leagueId, source.leagueId);
+    next.leagueId = source.leagueId;
+    delete next.matchups;
+    for (const skill of Object.values(next.skills)) delete skill.platoonWalk;
+    for (const team of next.template.opponents)
+      delete team.environment.staff.leftDelta;
+    for (const label of next.opponentLabels) delete label.staffCounts.left;
+  } else if (stage === 'turns') {
     assert.notEqual(next.leagueId, source.leagueId);
     next.leagueId = source.leagueId;
     for (const s of Object.values(next.skills)) delete s.doublePlay;
-  } else if (outfield) {
+  } else if (stage === 'outfield') {
     assert.notEqual(next.leagueId, source.leagueId);
     next.leagueId = source.leagueId;
     for (const bundle of [source, next]) {
@@ -94,18 +99,14 @@ for (const year of years) {
     }
   }
   assert.deepEqual(source, next);
-  if ((outfield || turns) && process.argv.includes('--assets-only')) continue;
-  const previous = turns
-    ? load('outfield-pass-' + year)
-    : outfield
-      ? load('staff-pass-' + year)
+  if (process.argv.includes('--assets-only')) continue;
+  const previous =
+    index > 0
+      ? load(steps[index - 1] + '-pass-' + year)
       : load(
           'schedule-' + (old.some((e) => e.year === year) ? 'league' : year),
         ).filter((r) => r.year === year);
-  const rows = load(
-    (turns ? 'turns-pass-' : outfield ? 'outfield-pass-' : 'staff-pass-') +
-      year,
-  );
+  const rows = load(stage + '-pass-' + year);
   assert.equal(previous.length, 90);
   assert.equal(rows.length, 90);
   const pairs = rows.map(({ results, ...r }, i) => {
@@ -129,11 +130,7 @@ if (all.length) {
     ),
   );
 }
-const manifest = turns
-  ? 'contracts/mlb-turns-hashes-v1.json'
-  : outfield
-    ? 'contracts/mlb-outfield-hashes-v1.json'
-    : 'contracts/mlb-staff-hashes-v1.json';
+const manifest = 'contracts/mlb-' + stage + '-hashes-v1.json';
 if (process.argv.includes('--verify'))
   assert.deepEqual(hashes, JSON.parse(readFileSync(manifest)));
 else if (process.argv.includes('--pin'))

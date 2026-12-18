@@ -25,11 +25,11 @@ assert(
 );
 const generated = 'apps/web/src/generated';
 const era = Number(process.argv[3] ?? process.env.ERA_YEAR);
-const staff = process.env.STAFF_COMPARE === '1';
-const outfield = process.env.OUTFIELD_COMPARE === '1';
-const turns = process.env.TURNS_COMPARE === '1';
-const comparisons = [staff, outfield, turns].filter(Boolean);
-if (comparisons.length) assert(era && comparisons.length === 1);
+const modes = ['staff', 'outfield', 'turns', 'matchups'].filter(
+  (mode) => process.env[mode.toUpperCase() + '_COMPARE'] === '1',
+);
+if (modes.length) assert(era && modes.length === 1);
+const comparison = modes[0];
 const audit = era ? 'league' : process.env.SCHEDULE_AUDIT;
 if (era) assert(read('contracts/mlb-eras-v1.json').years.includes(era));
 if (audit)
@@ -60,22 +60,16 @@ async function run(budget) {
     const bundle = read(
       root +
         '/' +
-        (turns
-          ? 'turns'
-          : outfield
-            ? 'outfield'
-            : staff
-              ? 'pitching'
-              : audit === 'league'
-                ? 'league'
-                : pool) +
+        (comparison === 'staff'
+          ? 'pitching'
+          : (comparison ?? (audit === 'league' ? 'league' : pool))) +
         '/sim2-' +
         year +
         '.json',
     );
     // Hold the draft heuristic fixed when measuring a change to runner ratings.
     const prior =
-      outfield || turns
+      comparison && comparison !== 'staff'
         ? read(root + '/pitching/sim2-' + year + '.json')
         : bundle;
     const reference =
@@ -278,13 +272,7 @@ async function run(budget) {
   writeFileSync(
     audit
       ? root +
-          (turns
-            ? '/turns-pass-'
-            : outfield
-              ? '/outfield-pass-'
-              : staff
-                ? '/staff-pass-'
-                : '/schedule-') +
+          (comparison ? '/' + comparison + '-pass-' : '/schedule-') +
           (era || audit) +
           '.json'
       : root +

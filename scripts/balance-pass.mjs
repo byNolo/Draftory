@@ -26,7 +26,8 @@ assert(
 const generated = 'apps/web/src/generated';
 const era = Number(process.argv[3] ?? process.env.ERA_YEAR);
 const staff = process.env.STAFF_COMPARE === '1';
-if (staff) assert(era);
+const outfield = process.env.OUTFIELD_COMPARE === '1';
+if (staff || outfield) assert(era && !(staff && outfield));
 const audit = era ? 'league' : process.env.SCHEDULE_AUDIT;
 if (era) assert(read('contracts/mlb-eras-v1.json').years.includes(era));
 if (audit)
@@ -57,11 +58,21 @@ async function run(budget) {
     const bundle = read(
       root +
         '/' +
-        (staff ? 'pitching' : audit === 'league' ? 'league' : pool) +
+        (outfield
+          ? 'outfield'
+          : staff
+            ? 'pitching'
+            : audit === 'league'
+              ? 'league'
+              : pool) +
         '/sim2-' +
         year +
         '.json',
     );
+    // Hold the draft heuristic fixed when measuring a change to runner ratings.
+    const prior = outfield
+      ? read(root + '/pitching/sim2-' + year + '.json')
+      : bundle;
     const reference =
       audit === 'equal'
         ? Object.values(read(root + '/lighter/sim2-2025.json').profiles)[0]
@@ -116,7 +127,7 @@ async function run(budget) {
     };
     const running = (id) =>
       bundle.skills
-        ? bundle.skills[id].advance / 10000000 +
+        ? prior.skills[id].advance / 10000000 +
           (bundle.running[id].sb - 2 * bundle.running[id].cs) / 10000000
         : 0;
     for (let n = 0; n < count; n++) {
@@ -262,7 +273,11 @@ async function run(budget) {
   writeFileSync(
     audit
       ? root +
-          (staff ? '/staff-pass-' : '/schedule-') +
+          (outfield
+            ? '/outfield-pass-'
+            : staff
+              ? '/staff-pass-'
+              : '/schedule-') +
           (era || audit) +
           '.json'
       : root +

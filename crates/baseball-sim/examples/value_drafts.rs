@@ -18,16 +18,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .nth(1)
         .ok_or("Provide edition year")?
         .parse::<u16>()?;
-    let phase2 = std::env::args().nth(2).as_deref() == Some("--phase2");
-    let name = if phase2 {
+    let mode = std::env::args().nth(2);
+    if !matches!(
+        mode.as_deref(),
+        None | Some("--phase2" | "--valuation25" | "--valuation25-repeat")
+    ) {
+        return Err("Unknown valuation mode".into());
+    }
+    let repeat = mode.as_deref() == Some("--valuation25-repeat");
+    let current = repeat || mode.as_deref() == Some("--valuation25");
+    let paired = current || mode.as_deref() == Some("--phase2");
+    let name = if current {
+        format!("matchups/sim2-{year}.json")
+    } else if paired {
         format!("skills/sim2-{year}.json")
     } else {
         format!("bundle-{year}.json")
     };
     let data: Bundle = serde_json::from_slice(&fs::read(root.join(name))?)?;
     let mut audit = BTreeMap::<String, Vec<(String, String, i64)>>::new();
-    let dir = if phase2 { "paired" } else { "running" };
-    let strategies: &[&str] = if phase2 {
+    let dir = if current {
+        "paired25"
+    } else if paired {
+        "paired"
+    } else {
+        "running"
+    };
+    let strategies: &[&str] = if paired {
         &["first", "cheapest", "ops"]
     } else {
         &["first"]
@@ -35,9 +52,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut values: BTreeMap<String, Vec<i64>> = BTreeMap::new();
     for strategy in strategies {
         for n in 1..=8 {
-            let base: SeasonInput = serde_json::from_slice(&fs::read(
+            let mut base: SeasonInput = serde_json::from_slice(&fs::read(
                 root.join(format!("{dir}/{year}-{strategy}-{n}.json")),
             )?)?;
+            if repeat {
+                base.seed = (base.seed.parse::<u64>()? + 1000).to_string();
+            }
             let reference = simulate_season(base.clone())?.run_differential;
             for (id, profile) in &data.profiles {
                 // Avoid duplicating an incumbent. Average over its other paired rosters.
@@ -52,7 +72,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut input = base.clone();
                 let dh = &mut input.user_team.lineup[8];
                 dh.profile_id = profile.id.clone();
-                if phase2 {
+                if paired {
                     dh.skills = Some(data.skills[id].clone());
                 }
                 dh.id = format!("candidate:{id}");
@@ -64,7 +84,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut positions: Vec<_> = data.field[id].values().collect();
                 positions.sort_by_key(|p| std::cmp::Reverse(p.games.unwrap_or(0)));
                 let slot_index = values.get(id).map_or(0, Vec::len) % positions.len().max(1);
-                let position = if phase2 {
+                let position = if paired {
                     positions.get(slot_index).copied()
                 } else {
                     data.field[id].values().max_by_key(|p| p.games.unwrap_or(0))
@@ -79,7 +99,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 let diff = simulate_season(input)?.run_differential - reference;
                 values.entry(id.clone()).or_default().push(diff);
-                if phase2 {
+                if paired {
                     audit.entry(id.clone()).or_default().push((
                         format!("{strategy}-{n}"),
                         position.map_or("DH", |p| &p.position).to_string(),
@@ -91,10 +111,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     assert_eq!(values.len(), data.profiles.len());
-    if phase2 {
+    if paired {
         assert!(values.values().all(|v| v.len() >= 16));
         fs::write(
-            root.join(format!("valuation21-{year}.json")),
+            root.join(format!(
+                "valuation{}-{year}.json",
+                if repeat {
+                    "25-repeat"
+                } else if current {
+                    "25"
+                } else {
+                    "21"
+                }
+            )),
             serde_json::to_vec(&audit)?,
         )?;
         return Ok(());

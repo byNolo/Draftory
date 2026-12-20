@@ -4,7 +4,7 @@ This is an offline comparison of the published editions, 2000–2025. No changes
 
 ## Findings
 
-Keep the 65-credit cap and both goals. The ordered strategy reached 82 wins in 66.34% of seasons and 90 wins in 22.84%. These rates meet the current gameplay goals. The audit covers 117,000 strategy and control seasons and 16,800 substitution seasons. The next question is whether current valuations reflect the tradeoff between hitting and defense.
+Keep the 65-credit cap and both goals. The ordered strategy reached 82 wins in 66.34% of seasons and 90 wins in 22.84%. These rates meet the current gameplay goals. The audit covers 117,000 strategy and control seasons and 16,800 substitution seasons. The [2025 valuation follow-up](VALUATION_25.md) found too much variation between runs to recommend changing prices.
 
 | Strategy        |  Wins | Runs scored | Runs allowed |    82+ |    90+ | Spend | Spent all 65 |
 | --------------- | ----: | ----------: | -----------: | -----: | -----: | ----: | -----------: |

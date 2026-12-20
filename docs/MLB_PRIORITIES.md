@@ -21,7 +21,7 @@ The [Phase 5 audit](PHASE5_BALANCE.md) supports keeping the 65-credit cap and th
 
 ## Proposed order
 
-1. **Player valuation.** Check whether Simulation 2.5 valuations are stable across replay seeds before considering price changes.
+1. **Player valuation.** The [2025 repeatability check](VALUATION_25.md) found substantial variation across seeds. Keep live prices and test larger samples before expanding to other seasons.
 2. **Player season results and awards.** Make individual contributions easier to understand after a season.
 3. **Shareable teams and results.** Keep sharing optional and results informal.
 4. **Daily draft challenge.** Give friends the same set of draft choices.

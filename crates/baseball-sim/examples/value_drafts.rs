@@ -21,12 +21,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mode = std::env::args().nth(2);
     if !matches!(
         mode.as_deref(),
-        None | Some("--phase2" | "--valuation25" | "--valuation25-repeat")
+        None | Some("--phase2" | "--valuation25" | "--valuation25-repeat" | "--valuation25-batch")
     ) {
         return Err("Unknown valuation mode".into());
     }
     let repeat = mode.as_deref() == Some("--valuation25-repeat");
-    let current = repeat || mode.as_deref() == Some("--valuation25");
+    let batch = if mode.as_deref() == Some("--valuation25-batch") {
+        let index = std::env::args()
+            .nth(3)
+            .ok_or("Provide batch index starting at 2")?
+            .parse::<u32>()?;
+        if index < 2 {
+            return Err("Use the original replay modes for batches 0 and 1".into());
+        }
+        Some(index)
+    } else {
+        None
+    };
+    let current = batch.is_some() || repeat || mode.as_deref() == Some("--valuation25");
     let paired = current || mode.as_deref() == Some("--phase2");
     let name = if current {
         format!("matchups/sim2-{year}.json")
@@ -55,8 +67,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut base: SeasonInput = serde_json::from_slice(&fs::read(
                 root.join(format!("{dir}/{year}-{strategy}-{n}.json")),
             )?)?;
-            if repeat {
-                base.seed = (base.seed.parse::<u64>()? + 1000).to_string();
+            if current {
+                let offset = u64::from(batch.unwrap_or(u32::from(repeat))) * 1000;
+                base.seed = base
+                    .seed
+                    .parse::<u64>()?
+                    .checked_add(offset)
+                    .ok_or("Seed overflow")?
+                    .to_string();
             }
             let reference = simulate_season(base.clone())?.run_differential;
             for (id, profile) in &data.profiles {
@@ -116,12 +134,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fs::write(
             root.join(format!(
                 "valuation{}-{year}.json",
-                if repeat {
-                    "25-repeat"
+                if let Some(index) = batch {
+                    format!("25-batch-{index}")
+                } else if repeat {
+                    "25-repeat".to_owned()
                 } else if current {
-                    "25"
+                    "25".to_owned()
                 } else {
-                    "21"
+                    "21".to_owned()
                 }
             )),
             serde_json::to_vec(&audit)?,

@@ -30,6 +30,8 @@ const modes = ['staff', 'outfield', 'turns', 'matchups'].filter(
 );
 if (modes.length) assert(era && modes.length === 1);
 const comparison = modes[0];
+const phase5 = process.env.PHASE5 === '1';
+if (phase5) assert(comparison === 'matchups');
 const audit = era ? 'league' : process.env.SCHEDULE_AUDIT;
 if (era) assert(read('contracts/mlb-eras-v1.json').years.includes(era));
 if (audit)
@@ -77,7 +79,8 @@ async function run(budget) {
         ? Object.values(read(root + '/lighter/sim2-2025.json').profiles)[0]
             .weights
         : undefined;
-    const clubs = audit ? read(root + '/audit-' + year + '.json') : [];
+    const clubs =
+      audit === 'rotate' ? read(root + '/audit-' + year + '.json') : [];
     const catalog = registerPreview(
       bundle.history
         ? undefined
@@ -137,7 +140,9 @@ async function run(budget) {
           { length: 9 },
           (_, i) => clubs[(n * 9 + i * 7) % 30],
         );
-      for (const strategy of audit ? ['value'] : ['first', 'ops', 'value']) {
+      for (const strategy of audit && !phase5
+        ? ['value']
+        : ['first', 'ops', 'value']) {
         let d = engine.start(String(seed)),
           forced = 0;
         while (d.status === 'drafting') {
@@ -189,11 +194,13 @@ async function run(budget) {
         assert.equal(new Set(lineup).size, 9);
         assert(d.remainingBudget >= 0);
         for (const policy of strategy === 'value'
-          ? ['value', 'ordered']
+          ? phase5
+            ? ['value', 'ordered', 'neutral']
+            : ['value', 'ordered']
           : [strategy]) {
-          if (audit && policy !== 'ordered') continue;
+          if (audit && !phase5 && policy !== 'ordered') continue;
           const order = [...lineup];
-          if (policy === 'ordered') {
+          if (policy === 'ordered' || policy === 'neutral') {
             order.sort((a, b) => ops(b) - ops(a));
             const lead = order
               .slice(0, 5)
@@ -226,6 +233,23 @@ async function run(budget) {
             spent: budget - d.remainingBudget,
           });
           const input = previewSeason(year, d, order, String(seed * 10));
+          if (policy === 'neutral') {
+            // Synthetic control. Leave all hitting, running and staff inputs intact.
+            input.config.defense.assignments =
+              input.config.defense.assignments.map((a) => ({
+                ...a,
+                errorRatio: 1000000,
+              }));
+            for (const batter of input.userTeam.lineup) {
+              const { advance, platoonWalk } = batter.skills;
+              batter.skills = {
+                advance,
+                platoonWalk,
+                catcher: 0,
+                range: Array(7).fill(0),
+              };
+            }
+          }
           if (audit) {
             const weights = new Map(
               input.profiles.map((p) => [p.id, p.weights]),
@@ -268,11 +292,15 @@ async function run(budget) {
   }
   child.stdin.end();
   assert.equal((await done)[0], 0);
-  assert.equal(index, (era ? 1 : 3) * (audit ? 1 : 4) * count);
+  assert.equal(index, (era ? 1 : 3) * (phase5 ? 5 : audit ? 1 : 4) * count);
   writeFileSync(
     audit
       ? root +
-          (comparison ? '/' + comparison + '-pass-' : '/schedule-') +
+          (phase5
+            ? '/phase5-'
+            : comparison
+              ? '/' + comparison + '-pass-'
+              : '/schedule-') +
           (era || audit) +
           '.json'
       : root +

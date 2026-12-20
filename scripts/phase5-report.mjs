@@ -31,6 +31,7 @@ const rates = (rows) => {
 const policies = ['first', 'ops', 'value', 'ordered', 'neutral'];
 const all = Object.fromEntries(policies.map((p) => [p, []]));
 const pairs = [];
+const pools = [];
 const years =
   process.argv.length > 2
     ? process.argv.slice(2).map(Number)
@@ -42,7 +43,35 @@ for (const year of years) {
   const raw = readFileSync(root + 'matchups/sim2-' + year + '.json');
   assert.equal(createHash('sha256').update(raw).digest('hex'), hashes[year]);
   const b = JSON.parse(raw);
+  // Inspect the published league-average transitions before player adjustments.
+  const cells = b.template.config.contextualModel.cells;
+  const advances = [
+    ['single', 1, 3],
+    ['single', 2, 4],
+    ['double', 1, 4],
+  ].map(([event, base, target]) => {
+    const situations = cells.filter(
+      (c) => c.event === event && c.baseMask === base,
+    );
+    assert.equal(situations.length, 3);
+    return mean(
+      situations.map((c) => {
+        assert.equal(
+          c.choices.reduce((n, x) => n + x.weight, 0),
+          1000000,
+        );
+        return (
+          c.choices
+            .filter((x) => x.destinations[base] === target)
+            .reduce((n, x) => n + x.weight, 0) / 10000
+        );
+      }),
+    );
+  });
+  console.log('running', year, fmt(advances));
   const cards = new Map(b.catalog.players.map((p) => [p.id, p]));
+  const reach = ({ weights: w }) =>
+    (w.single + w.double + w.triple + w.homeRun + w.walk + w.hitByPitch) / 1e6;
   const drafts = load('phase5-' + year);
   assert.equal(drafts.length, 450);
   const rows = {};
@@ -74,6 +103,15 @@ for (const year of years) {
     rows[policy] = r;
     all[policy].push(...r);
   }
+  pools.push({
+    year,
+    size: cards.size,
+    small: b.catalog.players.filter((p) => p.pa < 200).length,
+    pool: mean(b.catalog.players.map((p) => reach(b.profiles[p.id]))),
+    first: mean(rows.first.map((r) => r.user)),
+    ordered: mean(rows.ordered.map((r) => r.user)),
+    opponents: mean(rows.ordered.map((r) => r.opposition)),
+  });
   // Demand exact parity with the original 2.5 evaluation.
   assert.deepEqual(rows.ordered, load('matchups-pass-' + year));
   const comparisons = load('phase5-cards-' + year);
@@ -153,4 +191,30 @@ for (const pos of ['DH', '1B', 'SS', 'CF']) {
       p.right.price,
       fmt([p.wins, p.margin, p.rs, p.ra]),
     );
+}
+
+console.log(
+  'Year pool size, <200 PA, reach rates per 1,000 PA: pool, first, ordered, opponents',
+);
+for (const p of pools)
+  console.log(
+    'pool',
+    p.year,
+    p.size,
+    p.small,
+    fmt([p.pool, p.first, p.ordered, p.opponents].map((n) => 1000 * n)),
+  );
+for (const p of policies.slice(0, 4)) {
+  const rows = all[p];
+  const meets = (k) =>
+    100 * mean(rows.map((r) => Number(mean(r.results.map((g) => g[0])) >= k)));
+  console.log(
+    p,
+    'draft means >=82, >=90, spent <=55 (%)',
+    fmt([
+      meets(82),
+      meets(90),
+      100 * mean(rows.map((r) => Number(r.spent <= 55))),
+    ]),
+  );
 }

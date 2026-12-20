@@ -288,7 +288,7 @@ async function run(budget) {
         }
       }
     }
-    console.log(year, budget, index * 10);
+    console.log(year, budget, 'season inputs queued', rows.length * 10);
   }
   child.stdin.end();
   assert.equal((await done)[0], 0);

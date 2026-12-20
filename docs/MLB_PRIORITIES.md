@@ -17,9 +17,11 @@ Draftory is a casual 162-game baseball simulator. Keep the 65-credit cap and the
 
 [Phase 4.5 defensive validation](DEFENSE_45.md) is complete. Keep range adjustments limited to empty bases and direct throw-outs at league rates.
 
+The [Phase 5 audit](PHASE5_BALANCE.md) supports keeping the 65-credit cap and the 82- and 90-win goals. Accept the shortened 2020 season as an exception.
+
 ## Proposed order
 
-1. **Review the [Phase 5 audit](PHASE5_BALANCE.md).** Investigate the 2020 pool and specialist value before testing price changes. The cap remains 65.
+1. **Player valuation.** Check whether Simulation 2.5 valuations are stable across replay seeds before considering price changes.
 2. **Player season results and awards.** Make individual contributions easier to understand after a season.
 3. **Shareable teams and results.** Keep sharing optional and results informal.
 4. **Daily draft challenge.** Give friends the same set of draft choices.

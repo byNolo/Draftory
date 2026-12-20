@@ -4,7 +4,7 @@ This is an offline comparison of the published editions, 2000–2025. No changes
 
 ## Findings
 
-Keep the cap at 65 pending playtesting. Across 117,000 strategy and control seasons and 16,800 substitution seasons, the clearest follow-ups are 2020's player pool and the tradeoff between hitting and defense. The experiment does not identify an optimal cap.
+Keep the 65-credit cap and both goals. The ordered strategy reached 82 wins in 66.34% of seasons and 90 wins in 22.84%. These rates meet the current gameplay goals. The audit covers 117,000 strategy and control seasons and 16,800 substitution seasons. The next question is whether current valuations reflect the tradeoff between hitting and defense.
 
 | Strategy        |  Wins | Runs scored | Runs allowed |    82+ |    90+ | Spend | Spent all 65 |
 | --------------- | ----: | ----------: | -----------: | -----: | -----: | ----: | -----------: |
@@ -18,9 +18,9 @@ Reordering added 0.60 ± 0.10 wins with identical players. Individual fielding a
 
 The ordered strategy left 7.03 credits on average, spent 55 or less in 32.74% of drafts and faced a single legal offer in 0.30% of drafts. Budget can still limit earlier offers. Only 4.15% of rosters averaged at least 90 wins over their ten replays, while 77.09% averaged at least 82. Ten replays give a noisy estimate of each team's strength.
 
-### Where to investigate
+### Interpretation
 
-1. **2020.** The ordered strategy reached 90 wins 34.33% of the time versus 16.78% in 2024. Even OPS reached 31.22% in 2020. Of 414 available cards, 290 had fewer than 200 PA, compared with 207 of 567 in 2019. On hits, walks and hit-by-pitches per 1,000 PA, ordered versus opponent profiles averaged 333.88 versus 324.63 in 2020 and 334.55 versus 330.10 in 2019. These are unweighted input probabilities before matchup adjustments. Check short-season smoothing and opponent construction before attributing the difference to price.
+1. **2020.** The ordered strategy reached 90 wins 34.33% of the time versus 16.78% in 2024. Even OPS reached 31.22% in 2020. Of 414 available cards, 290 had fewer than 200 PA, compared with 207 of 567 in 2019. On hits, walks and hit-by-pitches per 1,000 PA, ordered versus opponent profiles averaged 333.88 versus 324.63 in 2020 and 334.55 versus 330.10 in 2019. These are unweighted input probabilities before matchup adjustments. Accept the shortened 2020 season as an exception and leave it in the overall results. No special tuning is planned.
 2. **Defense and DH.** Check position use before changing a player's price. In 2025 Ryan Jeffers (5) beat Oneil Cruz (7) by 1.37 wins at DH. In 2019 Paul Goldschmidt (5) beat Jose Iglesias (7) by 2.26 at DH and Yandy Diaz (7) by 0.59 at first. In 2016 Nick Ahmed (1) beat Alexei Ramirez (1) by 0.62 wins at shortstop. These are examples selected for review, not general rankings.
 3. **Advancement.** All 26 editions share the same neutral probabilities in three tested situations. With one runner and equal weighting for zero, one and two outs, a runner goes first to third on a single 29.94%, scores from second on a single 54.75% and scores from first on a double 39.79%. These are published transition weights before runner and arm adjustments. Actual in-game frequencies can differ. Evaluate season-specific baselines separately before tuning.
 

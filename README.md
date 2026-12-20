@@ -1,8 +1,8 @@
 # Draftory
 
-[Build and play the MLB beta](docs/MLB_BETA.md) · [Release plan](docs/MLB_RELEASE_PLAN.md)
+[Build and play the MLB beta](docs/MLB_BETA.md) · [Release plan](docs/MLB_RELEASE_PLAN.md) · [Simulation 2.5 balance audit](docs/PHASE5_BALANCE.md)
 
-Draft nine real hitters from 2025, 2024 or 2016 for 65 credits, set the batting order and simulate 162 games. A winning season takes 82 wins. Reach 90 for the elite challenge. Redraft the same challenge to compare your previous record, run differential and changed picks. Prices and simulated results are experimental.
+Draft nine real hitters from any one MLB season from 2000 through 2025 for 65 credits, set the batting order and simulate 162 games. A winning season takes 82 wins. Reach 90 for the elite challenge. Redraft the same challenge to compare your previous record, run differential and changed picks. Prices and simulated results are experimental.
 
 Normal gameplay now loads verified static player shards and runs without a backend.
 Draft picks, rerolls, batting order and the season seed resume after a refresh;

@@ -1,5 +1,7 @@
 # Simulation 2.0 budget comparison
 
+This report preserves the original experiment. See the [Simulation 2.5 balance audit](PHASE5_BALANCE.md) for the current 26-season results.
+
 Keep the current 65-credit cap during playtesting. Test edition-specific price calibration first. Increasing the cap helps 2016, has little effect in 2024 and gives 2025 the highest ceiling. Even at 80 credits, the 2016 lineup strategy won 90 games in only 5.41% of seasons.
 
 ## What a draft buys

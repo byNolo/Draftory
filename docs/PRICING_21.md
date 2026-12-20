@@ -1,5 +1,7 @@
 # Simulation 2.1 pricing and balance
 
+This report preserves the original experiment. See the [Simulation 2.5 balance audit](PHASE5_BALANCE.md) for the current 26-season results.
+
 Keep 65 credits. Use the lighter season rank curve for the beta. It removes the 2016 affordability bottleneck in this sample while keeping modern mean wins close to the previous game. The editions still differ in difficulty. Playtest 2016 as the easier season before tuning again.
 
 ## What changes for players

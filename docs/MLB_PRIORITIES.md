@@ -15,14 +15,15 @@ Draftory is a casual 162-game baseball simulator. Keep the 65-credit cap and the
 | 4.3   | [Shortstop feeds and second-base pivots](DOUBLE_PLAYS.md)                       |
 | 4.4   | [Lefty and righty matchups](MATCHUPS.md)                                        |
 
+[Phase 4.5 defensive validation](DEFENSE_45.md) is complete. Keep range adjustments limited to empty bases and direct throw-outs at league rates.
+
 ## Proposed order
 
-1. **Expanded position-specific defense.** Evaluate range with runners aboard and direct outfield throws separately from holds. Require reliable attribution and legal runner outcomes.
-2. **Simulation and pricing audit.** Compare scoring, advancement and wins across all years. Replay identical drafts before adjusting any prices.
-3. **Player season results and awards.** Make individual contributions easier to understand after a season.
-4. **Shareable teams and results.** Keep sharing optional and results informal.
-5. **Daily draft challenge.** Give friends the same set of draft choices.
-6. **Additional historical decades.** Require reliable coverage and a balance check for each new edition.
-7. **Individual pitchers and bullpens.** Revisit after playtesting the simpler team pitching model.
+1. **Simulation and pricing audit.** Compare scoring, advancement and wins across all years. Replay identical drafts before adjusting any prices.
+2. **Player season results and awards.** Make individual contributions easier to understand after a season.
+3. **Shareable teams and results.** Keep sharing optional and results informal.
+4. **Daily draft challenge.** Give friends the same set of draft choices.
+5. **Additional historical decades.** Require reliable coverage and a balance check for each new edition.
+6. **Individual pitchers and bullpens.** Revisit after playtesting the simpler team pitching model.
 
 The [simulation status page](https://draftory-mlb.draftory.workers.dev/#simulation-status) describes live mechanics. Pitch-by-pitch play, weather and simulated ballpark effects remain outside the plan.

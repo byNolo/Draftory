@@ -350,6 +350,12 @@ if (sim2)
     await expect(
       page.getByText(/Your left, center and right fielders/),
     ).toBeVisible();
+    await expect(
+      page.getByText(/With the bases empty, a good defender/),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Throw-out odds stay at league rates/),
+    ).toBeVisible();
     await expect(page.getByText(/Each opponent’s season mix/)).toBeVisible();
     await expect(
       page.getByText(/your shortstop’s feed to second/),

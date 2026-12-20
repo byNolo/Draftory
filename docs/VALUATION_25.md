@@ -2,6 +2,10 @@
 
 This offline experiment checks whether the existing pricing procedure produces stable results when the current simulator replaces the old one. It does not publish a catalog. The [balance audit](PHASE5_BALANCE.md) remains the reference for 82+ and 90+ win rates.
 
+## Follow-up
+
+The [16-batch stability study](VALUATION_STABILITY.md) supersedes this pilot for sample-size decisions.
+
 ## Recommendation
 
 Keep the live prices. Across 25,392 simulated seasons, changing only the seeds moved more quotes than switching from the historical measurements to either new run. Some differences could be meaningful, but a single pass is too noisy to justify repricing all 26 editions. Test a larger seed sample and measure repeatability before reconsidering prices.

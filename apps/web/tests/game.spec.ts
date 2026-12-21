@@ -1,3 +1,10 @@
+import {
+  seasonLine,
+  sortedRows,
+  teamAwards,
+  visibleStats,
+  withOps,
+} from '../src/mlb/game/player-results';
 import { expect, test } from '@playwright/test';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { DraftEngine, type Catalog } from '../src/mlb/draft/engine';
@@ -205,6 +212,46 @@ test('stolen-base success distinguishes zero success, no attempts and missing co
     };
     expect(historicalBatting(p, expected, 2024).sbPct).toBe(percentage);
   }
+});
+
+test('result awards share ties, skip empty categories and preserve order during sorting', () => {
+  const line = seasonLine({
+    plateAppearances: 4,
+    atBats: 4,
+    hits: 1,
+    singles: 0,
+    doubles: 0,
+    triples: 0,
+    homeRuns: 1,
+    walks: 0,
+    intentionalWalks: 0,
+    hitByPitch: 0,
+    strikeouts: 0,
+    runs: 1,
+    runsBattedIn: 1,
+  });
+  const rows = [1, 2, 3].map((slot) => ({
+    slot,
+    id: String(slot),
+    name: 'Hitter ' + slot,
+    price: 1,
+    position: 'DH',
+    line: {
+      ...line,
+      OPS: slot === 1 ? null : line.OPS,
+      HR: slot === 1 ? 0 : 1,
+    },
+  }));
+  const keys = visibleStats(line, '1.3.0');
+  const awards = teamAwards(rows, keys);
+  expect(awards.map((a) => a.key)).toEqual(['OPS', 'HR', 'H', 'RBI']);
+  for (const award of awards.slice(0, 2))
+    expect(award.winners.map((r) => r.slot)).toEqual([2, 3]);
+  expect(visibleStats(line, '1.0.0')).not.toContain('SB');
+  expect(sortedRows(rows, 'HR', true).map((r) => r.slot)).toEqual([2, 3, 1]);
+  expect(sortedRows(rows, 'OPS', false).map((r) => r.slot)).toEqual([2, 3, 1]);
+  expect(sortedRows(rows, null, false).map((r) => r.slot)).toEqual([1, 2, 3]);
+  expect(withOps({ avg: null, obp: null, slg: 0.5 }).ops).toBeNull();
 });
 
 test('simulated rates handle zero denominators and walks already including IBB', () => {

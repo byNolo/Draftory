@@ -23,11 +23,12 @@ The [Phase 5 audit](PHASE5_BALANCE.md) supports keeping the 65-credit cap and th
 
 **Player valuation.** Keep the existing curve. The [2025 smoothing study](SUPERSTAR_PRICES.md) found that the most repeatable alternatives sharply discounted the top two hitters. Defer repricing other seasons.
 
+[Phase 7 sharing](MLB_BETA.md#share-a-season) adds a Discord-ready card and message for the completed lineup and season.
+
 ## Proposed order
 
-1. **Shareable teams and results.** Keep sharing optional and results informal.
-2. **Daily draft challenge.** Give friends the same set of draft choices.
-3. **Additional historical decades.** Require reliable coverage and a balance check for each new edition.
-4. **Individual pitchers and bullpens.** Revisit after playtesting the simpler team pitching model.
+1. **Daily draft challenge.** Give friends the same set of draft choices.
+2. **Additional historical decades.** Require reliable coverage and a balance check for each new edition.
+3. **Individual pitchers and bullpens.** Revisit after playtesting the simpler team pitching model.
 
 The [simulation status page](https://draftory-mlb.draftory.workers.dev/#simulation-status) describes live mechanics. Pitch-by-pitch play, weather and simulated ballpark effects remain outside the plan.

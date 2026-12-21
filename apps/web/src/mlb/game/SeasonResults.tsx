@@ -1,3 +1,5 @@
+import ShareSeason from './ShareSeason';
+import { shareResult } from './share-result';
 import { outcome, type Attempt } from './challenge';
 import SeasonDashboard, { type OpponentLabel } from './SeasonDashboard';
 import { rate, simulatedRates, type HistoricalBatting } from './batting';
@@ -111,6 +113,10 @@ export default function SeasonResults({
           {rate(simulatedRates(b.totals).obp)} · SLG{' '}
           {rate(simulatedRates(b.totals).slg)}
         </p>
+        <ShareSeason
+          key={s.seed}
+          result={shareResult(engine.catalog.year, s, b, rows)}
+        />
       </div>
       <PlayerResults
         key={s.seed}

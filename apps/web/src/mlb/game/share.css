@@ -1,0 +1,90 @@
+.scoreboard .share-season {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #fff9e9;
+  color: #143e35;
+  border: 0;
+  padding: 9px 20px;
+  margin-top: 18px;
+}
+.share-dialog {
+  width: min(455px, calc(100% - 24px));
+  max-height: 94dvh;
+  padding: 0;
+  background: #f7f4e9;
+  color: #133e34;
+  border: 1px solid #d5daca;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+.share-dialog::backdrop {
+  background: #08261fc4;
+}
+body:has(.share-dialog[open]) {
+  overflow: hidden;
+}
+.share-dialog > div {
+  padding: 10px clamp(12px, 4vw, 22px) 18px;
+}
+.share-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.share-dialog h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+.share-dialog header button {
+  font-size: 1.5rem;
+  width: 44px;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.share-dialog canvas:not([hidden]),
+.share-dialog textarea {
+  display: block;
+  width: min(100%, calc((94dvh - 210px) * 0.85714));
+  min-width: min(220px, 100%);
+  aspect-ratio: 6/7;
+  margin-inline: auto;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #c8cdbc;
+}
+.share-dialog textarea {
+  resize: none;
+  padding: 10px;
+  background: white;
+  font: 0.88rem/1.5 system-ui;
+  color: inherit;
+}
+.share-dialog p {
+  margin: 12px auto;
+  font-size: 0.87rem;
+  text-align: center;
+  color: #43594e;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.share-actions button {
+  flex: 1 0 auto;
+  font-size: clamp(0.8rem, 3.35vw, 0.92rem);
+  padding: 8px;
+}
+.share-dialog .native-share {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  margin-top: 4px;
+  font-size: 0.9rem;
+  padding: 6px;
+}

@@ -14,6 +14,14 @@ Select a stat heading to sort high to low, then select it again to reverse. Batt
 
 Team MVP goes to the highest unrounded simulated OPS. Slugger, Hits leader, Run producer and Steals leader use home runs, hits, runs batted in and stolen bases respectively. All tied leaders share the honor. A category with no positive result is omitted. Rankings are within the nine-player team. Neither prices nor historical metrics affect the awards.
 
+## Share a season
+
+Open **Share results** on the final scoreboard. Choose **Copy image** and paste the card into Discord. If the browser blocks image copying, choose **Save PNG** and attach the file. Devices that support sharing files can also open the system share sheet.
+
+**Copy text** provides a Discord-formatted record, awards and batting order with a link to the Draftory homepage. If copying is blocked, select the message manually. Shared honors include all tied leaders. Sorting the table leaves the shared batting order unchanged.
+
+The browser creates a 960 × 1120 PNG locally. These are informal snapshots. There is no account, server upload, Discord integration, replay link or verification. The shared content excludes seeds, profile identifiers, local storage and browser query parameters.
+
 ## Build a fresh checkout
 
 Install the [prerequisites](../README.md#prerequisites), including the pinned wasm-bindgen CLI. Run these commands from the root with Node 22.13+ or 24 and Python 3.12 via uv.

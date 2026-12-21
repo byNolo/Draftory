@@ -1,8 +1,79 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { editions } from '../src/mlb/editions';
 import { nativeResult, nativeDashboard } from './helpers';
 
 const sim2 = process.env.DRAFTORY_SIMULATION === '2';
+async function checkShare(page: Page) {
+  // No real clipboard reads, writes or external shares in the browser suite.
+  await page.evaluate(() => {
+    const root = document.documentElement.dataset;
+    Object.defineProperties(navigator, {
+      clipboard: {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            root.message = text;
+          },
+          write: async (items: ClipboardItem[]) => {
+            const png = await items[0].getType('image/png');
+            root.copied = String(png.size);
+          },
+        },
+      },
+      canShare: { configurable: true, value: () => true },
+      share: {
+        configurable: true,
+        value: async ({ files }: ShareData) => {
+          root.shared = files?.[0].name;
+        },
+      },
+    });
+  });
+  const open = page.getByRole('button', { name: 'Share results' });
+  const dialog = page.getByRole('dialog', { name: 'Share results' });
+  const record = await page.locator('.scoreboard h2').textContent();
+  await open.click();
+  await expect(dialog).toBeVisible();
+  const download = page.waitForEvent('download');
+  await dialog.getByText('Save PNG').click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^draftory-2025-\d+-\d+\.png$/);
+  const bytes = await readFile(await file.path());
+  expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([960, 1120]);
+  await dialog.getByText('Copy image').click();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-copied',
+    String(bytes.length),
+  );
+  await dialog.getByText('Copy text').click();
+  const text = await page.locator('html').getAttribute('data-message');
+  expect(text).toContain(record);
+  expect(text).toContain('Team MVP');
+  expect(text).not.toMatch(/seed|playtest|lahman:|localhost/i);
+  expect(text!.split('\n').filter((l) => /^\d\. /.test(l))).toHaveLength(9);
+  await dialog.getByText(/Share to another app/).click();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-shared',
+    file.suggestedFilename(),
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async () => {
+          throw new Error('Denied');
+        },
+      },
+    });
+  });
+  await dialog.getByText('Copy text').click();
+  await expect(dialog.getByRole('textbox')).toHaveValue(text!);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.scoreboard h2')).toHaveText(record!);
+}
+
 async function play(page: Page, alternate = false) {
   for (let i = 0; i < 9; i++) {
     const offers = page.locator('.pick-button');
@@ -190,6 +261,7 @@ for (const year of releaseYears)
       );
     }
     await play(page);
+    if (year === 2025 && sim2) await checkShare(page);
     if (sim2) {
       const score = await page.locator('.scoreboard h2').innerText();
       await page.getByRole('link', { name: 'Simulation status' }).click();

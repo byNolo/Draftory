@@ -1,3 +1,4 @@
+import { shareResult } from '../src/mlb/game/share-result';
 import {
   seasonLine,
   sortedRows,
@@ -215,7 +216,7 @@ test('stolen-base success distinguishes zero success, no attempts and missing co
 });
 
 test('result awards share ties, skip empty categories and preserve order during sorting', () => {
-  const line = seasonLine({
+  const s: BattingLine = {
     plateAppearances: 4,
     atBats: 4,
     hits: 1,
@@ -229,7 +230,8 @@ test('result awards share ties, skip empty categories and preserve order during 
     strikeouts: 0,
     runs: 1,
     runsBattedIn: 1,
-  });
+  };
+  const line = seasonLine(s);
   const rows = [1, 2, 3].map((slot) => ({
     slot,
     id: String(slot),
@@ -242,6 +244,30 @@ test('result awards share ties, skip empty categories and preserve order during 
       HR: slot === 1 ? 0 : 1,
     },
   }));
+  const share = shareResult(
+    2025,
+    {
+      wins: 92,
+      losses: 70,
+      runDifferential: 50,
+      runsScored: 750,
+      runsAllowed: 700,
+      seed: 'private-seed',
+      engineVersion: 'test',
+      schemaVersion: 'test',
+      games: 162,
+    },
+    { schemaVersion: '1.3.0', batters: [], teamId: 'test', totals: s },
+    rows,
+  );
+  expect(share.text).toContain('**Team MVP** · Hitter 2 / Hitter 3');
+  expect(share.text).not.toContain('Steals leader');
+  expect(share.lineup.map((r) => r.stats[0].leader)).toEqual([
+    false,
+    true,
+    true,
+  ]);
+  expect(JSON.stringify(share)).not.toContain('private-seed');
   const keys = visibleStats(line, '1.3.0');
   const awards = teamAwards(rows, keys);
   expect(awards.map((a) => a.key)).toEqual(['OPS', 'HR', 'H', 'RBI']);

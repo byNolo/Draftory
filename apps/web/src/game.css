@@ -666,59 +666,6 @@
   background: #8de4b6;
   color: #123d35;
 }
-.awards h3 {
-  font-size: 1.35rem;
-  margin: 22px 0 12px;
-}
-.awards > div {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.awards article {
-  background: #fffefa;
-  border: 1px solid #d3dacd;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: clamp(12px, 1.6vw, 22px);
-  overflow-wrap: anywhere;
-}
-.awards article:first-child {
-  background: #ffedc9;
-  border-color: #e3c487;
-}
-.awards article div {
-  font-weight: 700;
-  font-size: 0.8rem;
-  color: #52675c;
-}
-.awards article:first-child div {
-  color: #89541d;
-}
-.awards svg {
-  width: 18px;
-  height: 18px;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  fill: none;
-  stroke-linecap: round;
-}
-.awards strong {
-  font-size: clamp(1rem, 1.6vw, 1.32rem);
-}
-.awards article span {
-  margin-top: auto;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-@media (max-width: 800px) {
-  .awards > div {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 640px) {
   .recent {
     flex-direction: column;
@@ -1167,17 +1114,6 @@
   color: #205e4d;
   margin: 6px 0;
   line-height: 1.4;
-}
-
-@media (min-width: 1000px) {
-  .awards > div:has(article:nth-child(5)) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-@media (max-width: 999px) {
-  .awards article:nth-child(5) {
-    grid-column: 1/-1;
-  }
 }
 
 .field-options {

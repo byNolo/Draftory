@@ -1,0 +1,300 @@
+.awards h3,
+#season-batting {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  margin: 28px 0 12px;
+}
+.awards > div {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1.25fr 1fr 1fr;
+}
+.awards article {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 16px 20px;
+  background: #fffefa;
+  border: 1px solid #d3dacd;
+  border-radius: 12px;
+  min-width: 0;
+}
+.awards .mvp {
+  grid-row: span 2;
+  background: #153f35;
+  color: #fffdf3;
+  border-color: #153f35;
+  padding: clamp(20px, 2.4vw, 36px);
+  gap: 10px;
+}
+.awards article > div {
+  color: #54695f;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+}
+.awards .mvp > div {
+  color: #ffd28b;
+}
+.awards svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.awards strong {
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+.awards .mvp strong {
+  font-size: clamp(1.45rem, 2.7vw, 2.4rem);
+  letter-spacing: -0.035em;
+}
+.awards article span {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  color: #99452b;
+  font-weight: 700;
+}
+.awards .mvp span {
+  font-size: 1.08rem;
+  color: #ffd28b;
+}
+.awards .mvp p {
+  margin: 0;
+  color: #e2ecdf;
+  font-size: 0.9rem;
+}
+.awards strong button,
+.results .player-lines button {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+}
+.awards strong button {
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.awards article:has(strong button:only-child) {
+  position: relative;
+}
+.awards article:has(strong button:only-child) > div::after {
+  content: '›';
+  margin-left: auto;
+  font-size: 1.35rem;
+  line-height: 0.7;
+  opacity: 0.8;
+}
+.awards strong button:only-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.awards strong button:hover,
+.results .player-lines button:hover {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.awards article:focus-within,
+.awards article:has(button:hover) {
+  border-color: #ac542c;
+}
+.awards article:focus-within {
+  outline: 3px solid #bd582a;
+  outline-offset: 2px;
+}
+.awards > div:has(article:nth-child(4):last-child) article:last-child {
+  grid-column: span 2;
+}
+.results .player-lines table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.results .player-lines th,
+.results .player-lines td {
+  padding: 0 0.35rem;
+}
+.results .player-lines th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 0 1rem;
+  background: #e9eddf;
+  box-shadow: 1px 0 #d3dacd;
+}
+.results .player-lines tbody th:first-child {
+  background: #fffefa;
+}
+.results .player-lines tbody tr:hover > * {
+  background: #f3f4e9;
+}
+.results .player-lines tbody button {
+  padding: 9px 0;
+  width: 100%;
+  display: block;
+}
+.results .player-lines small {
+  margin-top: 2px;
+}
+.results .player-lines thead button {
+  min-width: 2.2rem;
+}
+.player-lines th:not(:first-child)[aria-sort] button {
+  color: #99452b;
+}
+.player-lines td.stat-leader {
+  font-weight: 800;
+  color: #99452b;
+}
+.results .player-lines tfoot td {
+  padding-block: 14px;
+}
+#season-batting {
+  scroll-margin-top: 70px;
+}
+.season-player {
+  color: #173b32;
+  background: #faf8ef;
+  border: 1px solid #c3cbb9;
+  border-radius: 18px;
+  width: min(460px, calc(100% - 24px));
+  max-height: 90dvh;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+}
+.season-player::backdrop {
+  background: #0d2a25a6;
+}
+body:has(.season-player[open]) {
+  overflow: hidden;
+}
+.season-player > div {
+  padding: clamp(14px, 4vw, 26px);
+}
+.season-player header,
+.season-player nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.season-player header button {
+  background: transparent;
+  font-size: 1.45rem;
+  padding: 0;
+  width: 44px;
+  flex: none;
+  border: 0;
+}
+.season-player small {
+  color: #57685f;
+  font-weight: 600;
+}
+.season-player h3 {
+  font-size: clamp(1.35rem, 5vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.season-player .player-honors {
+  font-size: 0.87rem;
+  color: #954328;
+  font-weight: 700;
+  margin: 0.6rem 0 0;
+}
+.results .season-player table {
+  margin-top: 20px;
+  font-size: clamp(0.74rem, 3.5vw, 0.92rem);
+}
+.results .season-player th,
+.results .season-player td {
+  padding: 10px 3px;
+}
+.results .season-player thead {
+  background: transparent;
+  font-size: 0.76rem;
+  color: #5a695d;
+}
+.season-player tbody tr:first-child {
+  font-weight: 750;
+  background: #e6eddf;
+}
+.season-player h4 {
+  margin: 20px 0 10px;
+}
+.season-player dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 4px;
+  margin: 0;
+}
+.season-player dt {
+  font-size: 0.74rem;
+  color: #55655c;
+}
+.season-player dd {
+  font-size: 1.12rem;
+  margin: 0;
+  font-weight: 700;
+}
+.season-player nav {
+  margin-top: 20px;
+  border-top: 1px solid #d3dacd;
+  padding-top: 14px;
+}
+.season-player nav button {
+  font-size: 0.9rem;
+  padding: 8px 12px;
+}
+@media (max-width: 850px) {
+  .awards > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .awards .mvp {
+    grid-column: 1/-1;
+    grid-row: auto;
+    gap: 6px;
+  }
+  .awards article:not(.mvp) {
+    padding: 14px;
+    align-content: start;
+  }
+  .awards article:not(.mvp) strong {
+    font-size: 1rem;
+  }
+  .awards article:not(.mvp) span {
+    align-self: end;
+  }
+}
+@media (max-width: 600px) {
+  .results .player-lines th:first-child {
+    padding: 0 0.65rem;
+    white-space: normal;
+    min-width: 8rem;
+    width: 8rem;
+    overflow-wrap: anywhere;
+  }
+  .results .player-lines th,
+  .results .player-lines td {
+    padding: 0 0.3rem;
+  }
+  .results .results .player-lines table {
+    font-size: 0.8rem;
+  }
+  .awards article > div {
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+  }
+}

@@ -135,7 +135,7 @@ const groups = [
       [
         0,
         'Stats and awards',
-        'Your record, batting totals and team awards come from the plays in your season.',
+        'Team MVP goes to the highest simulated OPS. Home runs, hits, RBIs and steals earn separate honors. Select a hitter to compare their simulated batting with their MLB season.',
       ],
       [2, 'Playoffs', 'The season ends after game 162.'],
       [3, 'Ballpark factors', 'The same hit has the same odds in every park.'],

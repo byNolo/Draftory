@@ -19,13 +19,15 @@ Draftory is a casual 162-game baseball simulator. Keep the 65-credit cap and the
 
 The [Phase 5 audit](PHASE5_BALANCE.md) supports keeping the 65-credit cap and the 82- and 90-win goals. Accept the shortened 2020 season as an exception.
 
+[Phase 6 player results and awards](MLB_BETA.md#player-results-and-awards) adds sortable simulated batting totals and individual player comparisons.
+
+**Player valuation.** Keep the existing curve. The [2025 smoothing study](SUPERSTAR_PRICES.md) found that the most repeatable alternatives sharply discounted the top two hitters. Defer repricing other seasons.
+
 ## Proposed order
 
-1. **Player valuation.** Keep the existing curve. The [2025 smoothing study](SUPERSTAR_PRICES.md) found that the most repeatable alternatives sharply discounted the top two hitters. Defer repricing other seasons.
-2. **Player season results and awards.** Make individual contributions easier to understand after a season.
-3. **Shareable teams and results.** Keep sharing optional and results informal.
-4. **Daily draft challenge.** Give friends the same set of draft choices.
-5. **Additional historical decades.** Require reliable coverage and a balance check for each new edition.
-6. **Individual pitchers and bullpens.** Revisit after playtesting the simpler team pitching model.
+1. **Shareable teams and results.** Keep sharing optional and results informal.
+2. **Daily draft challenge.** Give friends the same set of draft choices.
+3. **Additional historical decades.** Require reliable coverage and a balance check for each new edition.
+4. **Individual pitchers and bullpens.** Revisit after playtesting the simpler team pitching model.
 
 The [simulation status page](https://draftory-mlb.draftory.workers.dev/#simulation-status) describes live mechanics. Pitch-by-pitch play, weather and simulated ballpark effects remain outside the plan.

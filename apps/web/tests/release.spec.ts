@@ -41,24 +41,32 @@ async function play(page: Page, alternate = false) {
     .locator('#season-batting + .batting-scroll tbody tr')
     .evaluateAll((rows) =>
       rows.map((row) => ({
-        name: Array.from(row.querySelector('th')!.childNodes)
+        name: Array.from(row.querySelector('th button')!.childNodes)
           .filter((n) => n.nodeType === Node.TEXT_NODE)
           .map((n) => n.textContent)
           .join('')
           .replace(/^\d+\. /, '')
           .trim(),
-        stats: Array.from(row.querySelectorAll('td'), (cell) =>
-          Number(cell.textContent),
+        stats: Object.fromEntries(
+          Array.from(
+            row.querySelectorAll('td'),
+            (cell) => [cell.dataset.stat!, Number(cell.textContent)] as const,
+          ),
         ),
       })),
     );
-  const steals = sim2 && lines.some((line) => line.stats[10] > 0);
+  const steals = sim2 && lines.some((line) => line.stats.SB > 0);
   await expect(awards).toHaveCount(steals ? 5 : 4);
-  const ops = Math.max(...lines.map((line) => line.stats.at(-1)!));
+  const ops = Math.max(...lines.map((line) => line.stats.OPS));
   expect(parseFloat(await awards.first().locator('span').innerText())).toBe(
     ops,
   );
-  for (const [index, column] of [5, 2, 8, ...(steals ? [10] : [])].entries()) {
+  for (const [index, column] of [
+    'HR',
+    'H',
+    'RBI',
+    ...(steals ? ['SB'] : []),
+  ].entries()) {
     const high = Math.max(...lines.map((line) => line.stats[column]));
     const winners = lines
       .filter((line) => line.stats[column] === high)
@@ -66,6 +74,40 @@ async function play(page: Page, alternate = false) {
     await expect(awards.nth(index + 1).locator('strong')).toHaveText(
       winners.join(' · '),
     );
+  }
+  if (!alternate) {
+    const winner = awards.first().getByRole('button').first();
+    const winnerName = (await winner.textContent())!.trim();
+    await winner.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toHaveAccessibleName(winnerName);
+    await expect(dialog.getByRole('table')).toContainText('MLB');
+    await expect(
+      dialog.locator('tbody tr').first().locator('td').last(),
+    ).toHaveText(ops.toFixed(3).replace(/^0/, ''));
+    await dialog.getByRole('button', { name: /Next/ }).click();
+    await expect(dialog).not.toHaveAccessibleName(winnerName);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    const table = page.locator('.player-lines');
+    const button = table.getByRole('button', { name: 'HR', exact: true });
+    await button.click();
+    const homers = lines.map((l) => l.stats.HR);
+    const cells = table.locator('tbody [data-stat="HR"]');
+    await expect(cells).toHaveText(
+      [...homers].sort((a, b) => b - a).map(String),
+    );
+    await button.click();
+    await expect(cells).toHaveText(
+      [...homers].sort((a, b) => a - b).map(String),
+    );
+    await table.getByRole('button', { name: /Batting order/ }).click();
+    await expect(cells).toHaveText(homers.map(String));
+    await table.locator('tbody button').first().click();
+    await expect(dialog).toHaveAccessibleName(lines[0].name);
+    await dialog.getByRole('button', { name: /Previous/ }).click();
+    await expect(dialog).toHaveAccessibleName(lines[8].name);
+    await dialog.getByRole('button', { name: 'Close player details' }).click();
   }
 }
 

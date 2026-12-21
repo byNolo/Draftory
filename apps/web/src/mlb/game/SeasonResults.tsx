@@ -1,59 +1,18 @@
 import { outcome, type Attempt } from './challenge';
 import SeasonDashboard, { type OpponentLabel } from './SeasonDashboard';
-import { rate, simulatedRates } from './batting';
-import type { SeasonSuccess, BattingLine } from '../../workers/protocol';
+import { rate, simulatedRates, type HistoricalBatting } from './batting';
+import type { SeasonSuccess } from '../../workers/protocol';
 import { DraftEngine, type DraftState } from '../draft/engine';
 import type { BattingOrder } from '../draft/batting-order';
 
-function Cells({
-  stats,
-  sacrifices,
-  running,
-  pickoffs,
-}: {
-  stats: BattingLine;
-  sacrifices: boolean;
-  running: boolean;
-  pickoffs: boolean;
-}) {
-  const r = simulatedRates(stats);
-  return (
-    <>
-      <td>{stats.plateAppearances}</td>
-      <td>{stats.atBats}</td>
-      <td>{stats.hits}</td>
-      <td>{stats.doubles}</td>
-      <td>{stats.triples}</td>
-      <td>{stats.homeRuns}</td>
-      <td>{stats.walks}</td>
-      <td>{stats.strikeouts}</td>
-      <td>{stats.runsBattedIn}</td>
-      <td>{stats.runs}</td>
-      {running && (
-        <>
-          <td>{stats.stolenBases ?? 0}</td>
-          <td>{stats.caughtStealing ?? 0}</td>
-        </>
-      )}
-      {pickoffs && <td>{stats.pickedOff ?? 0}</td>}
-      {sacrifices && (
-        <>
-          <td>{stats.sacrificeHits ?? 0}</td>
-          <td>{stats.sacrificeFlies ?? 0}</td>
-        </>
-      )}
-      <td>{rate(r.avg)}</td>
-      <td>{rate(r.obp)}</td>
-      <td>{rate(r.slg)}</td>
-      <td>{rate(r.obp === null || r.slg === null ? null : r.obp + r.slg)}</td>
-    </>
-  );
-}
+import PlayerResults from './PlayerResults';
+import { seasonLine } from './player-results';
 export default function SeasonResults({
   result,
   engine,
   draft,
   order,
+  history,
   previous,
   onRedraft,
 }: {
@@ -66,6 +25,7 @@ export default function SeasonResults({
   engine: DraftEngine;
   draft: DraftState;
   order: BattingOrder;
+  history: Record<string, HistoricalBatting>;
 }) {
   const { summary: s, batting: b } = result;
   const best = result.dashboard?.games.reduce((a, g) =>
@@ -77,13 +37,21 @@ export default function SeasonResults({
   );
   if (!b || !['1.0.0', '1.1.0', '1.2.0', '1.3.0'].includes(b.schemaVersion))
     throw new Error('Missing batting projection.');
-  const rows = order.map((id) => {
+  const rows = order.map((id, index) => {
     const pick = draft.history.find((p) => p.playerId === id)!;
     const player = engine.player(pick.playerId);
     const box = b.batters.find(
       (p) => p.batterId === `draft:${engine.catalog.year}:${player.id}`,
     )!;
-    return { position: pick.position, pick, player, stats: box.stats };
+    return {
+      id,
+      slot: index + 1,
+      position: pick.position,
+      price: pick.price,
+      name: player.name,
+      line: seasonLine(box.stats),
+      history: history[id],
+    };
   });
   return (
     <section aria-label="Simulated season results" className="results">
@@ -144,54 +112,12 @@ export default function SeasonResults({
           {rate(simulatedRates(b.totals).slg)}
         </p>
       </div>
-      <section aria-label="Team awards" className="awards">
-        <h3>Team awards</h3>
-        <div>
-          {(
-            [
-              ['Team MVP', 'ops', 'OPS'],
-              ['Slugger', 'homeRuns', 'HR'],
-              ['Hits leader', 'hits', 'H'],
-              ['Run producer', 'runsBattedIn', 'RBI'],
-              ...(['1.2.0', '1.3.0'].includes(b.schemaVersion)
-                ? [['Steals leader', 'stolenBases', 'SB'] as const]
-                : []),
-            ] as const
-          ).map(([title, field, unit]) => {
-            const values = rows.map(({ stats }) => {
-              if (field !== 'ops') return stats[field] ?? 0;
-              const { obp, slg } = simulatedRates(stats);
-              return obp === null || slg === null ? -Infinity : obp + slg;
-            });
-            const best = Math.max(...values);
-            if (
-              !Number.isFinite(best) ||
-              (field === 'stolenBases' && best === 0)
-            )
-              return null;
-            return (
-              <article key={field}>
-                <div>
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10" />
-                  </svg>
-                  {title}
-                </div>
-                <strong>
-                  {rows
-                    .filter((_, i) => values[i] === best)
-                    .map((r) => r.player.name)
-                    .join(' · ')}
-                </strong>
-                <span>
-                  {field === 'ops' ? rate(best) : best} {unit}
-                  {field === 'ops' ? ' · Team high' : ''}
-                </span>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+      <PlayerResults
+        key={s.seed}
+        rows={rows}
+        batting={b}
+        year={engine.catalog.year}
+      />
       <div className="rematch">
         <div>
           {previous ? (
@@ -220,96 +146,6 @@ export default function SeasonResults({
           Redraft this challenge
         </button>
       </div>
-      <p className="model-label">
-        {result.dashboard?.defenseModelId
-          ? ['1.2.0', '1.3.0'].includes(b.schemaVersion)
-            ? b.schemaVersion === '1.3.0'
-              ? 'Position-specific fielding · Baserunning'
-              : 'Infield error avoidance · Steals of second'
-            : 'Experimental error avoidance on'
-          : 'Your defense: neutral'}{' '}
-        ·{' '}
-        {b.schemaVersion === '1.3.0'
-          ? 'Opponent team defense'
-          : 'Opponent defense: neutral'}{' '}
-        ·{' '}
-        {b.schemaVersion === '1.3.0'
-          ? 'Opponent pitching by team'
-          : 'Standardized pitching'}
-      </p>
-      <h3 id="season-batting">Season batting</h3>
-
-      <div
-        className="batting-scroll"
-        role="region"
-        aria-label="Season batting table, scroll for all statistics"
-        tabIndex={0}
-      >
-        <table>
-          <caption className="sr-only">
-            Simulated player and team batting totals
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Player</th>
-              {[
-                'PA',
-                'AB',
-                'H',
-                '2B',
-                '3B',
-                'HR',
-                'BB',
-                'SO',
-                'RBI',
-                'R',
-                ...(['1.2.0', '1.3.0'].includes(b.schemaVersion)
-                  ? ['SB', 'CS']
-                  : []),
-                ...(b.schemaVersion === '1.3.0' ? ['Picked off'] : []),
-                ...(b.schemaVersion !== '1.0.0' ? ['SH', 'SF'] : []),
-                'AVG',
-                'OBP',
-                'SLG',
-                'OPS',
-              ].map((k) => (
-                <th scope="col" key={k}>
-                  {k}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ player, position, pick, stats }, index) => (
-              <tr key={player.id}>
-                <th scope="row">
-                  {index + 1}. {player.name}
-                  <small>
-                    {position} · {pick.price} credits
-                  </small>
-                </th>
-                <Cells
-                  stats={stats}
-                  pickoffs={b.schemaVersion === '1.3.0'}
-                  running={['1.2.0', '1.3.0'].includes(b.schemaVersion)}
-                  sacrifices={b.schemaVersion !== '1.0.0'}
-                />
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Team totals</th>
-              <Cells
-                stats={b.totals}
-                pickoffs={b.schemaVersion === '1.3.0'}
-                running={['1.2.0', '1.3.0'].includes(b.schemaVersion)}
-                sacrifices={b.schemaVersion !== '1.0.0'}
-              />
-            </tr>
-          </tfoot>
-        </table>
-      </div>
       {result.dashboard && (
         <SeasonDashboard
           key={s.seed}
@@ -328,6 +164,23 @@ export default function SeasonResults({
           Fixed lineups play a synthetic schedule. An opponent may share a
           hitter with you. This model tends to produce extra hits and double
           plays and less scoring variation than real baseball.
+        </p>
+        <p className="model-label">
+          {result.dashboard?.defenseModelId
+            ? ['1.2.0', '1.3.0'].includes(b.schemaVersion)
+              ? b.schemaVersion === '1.3.0'
+                ? 'Position-specific fielding · Baserunning'
+                : 'Infield error avoidance · Steals of second'
+              : 'Experimental error avoidance on'
+            : 'Your defense: neutral'}{' '}
+          ·{' '}
+          {b.schemaVersion === '1.3.0'
+            ? 'Opponent team defense'
+            : 'Opponent defense: neutral'}{' '}
+          ·{' '}
+          {b.schemaVersion === '1.3.0'
+            ? 'Opponent pitching by team'
+            : 'Standardized pitching'}
         </p>
       </details>
     </section>

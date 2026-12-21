@@ -772,6 +772,7 @@ export default function MLBGame() {
               )}
               {result && (
                 <SeasonResults
+                  history={stats}
                   result={result}
                   engine={engine}
                   draft={draft}

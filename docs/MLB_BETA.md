@@ -6,6 +6,14 @@ For Simulation 2.5, including [lefty and righty matchups](MATCHUPS.md), [double 
 
 The release is a static React game. Python verifies historical publications offline. Rust runs 162 games in a browser worker. No Cloudflare database, login, telemetry or simulation service is needed. The [scope and human playtest](MLB_RELEASE_PLAN.md) and [data credits](DATA_ATTRIBUTION.md) apply.
 
+## Player results and awards
+
+Select an award winner or a name in Season batting to open their player card. The first row shows simulated AVG, OBP, SLG and OPS. The second shows the hitter's actual MLB rates for the draft year when available. Only the simulated season contributes to awards and the totals below the comparison. Previous and Next follow batting order, even after sorting the table.
+
+Select a stat heading to sort high to low, then select it again to reverse. Batting order restores the original sequence. The player column stays visible while scrolling. Highlighted cells mark the award leaders.
+
+Team MVP goes to the highest unrounded simulated OPS. Slugger, Hits leader, Run producer and Steals leader use home runs, hits, runs batted in and stolen bases respectively. All tied leaders share the honor. A category with no positive result is omitted. Rankings are within the nine-player team. Neither prices nor historical metrics affect the awards.
+
 ## Build a fresh checkout
 
 Install the [prerequisites](../README.md#prerequisites), including the pinned wasm-bindgen CLI. Run these commands from the root with Node 22.13+ or 24 and Python 3.12 via uv.

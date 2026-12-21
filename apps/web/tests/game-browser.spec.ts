@@ -456,7 +456,7 @@ test('custom batting order: keyboard, pointer/touch, native parity, result ident
       `${i + 1}. ${player.name}`,
     );
     await expect(rows.nth(i).getByRole('rowheader')).toContainText(position);
-    await expect(rows.nth(i).getByRole('cell').first()).toHaveText(
+    await expect(rows.nth(i).locator('[data-stat=PA]')).toHaveText(
       String(stats.plateAppearances),
     );
   }

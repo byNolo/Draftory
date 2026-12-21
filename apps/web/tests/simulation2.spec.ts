@@ -57,10 +57,10 @@ for (const year of [2025, 2024, 2016]) {
       await expect(
         table.getByRole('columnheader', { name: label, exact: true }),
       ).toBeVisible();
-    await expect(table.locator('tfoot td').nth(10)).toHaveText(
+    await expect(table.locator('tfoot [data-stat=SB]')).toHaveText(
       String(result.batting.totals.stolenBases ?? 0),
     );
-    await expect(table.locator('tfoot td').nth(11)).toHaveText(
+    await expect(table.locator('tfoot [data-stat=CS]')).toHaveText(
       String(result.batting.totals.caughtStealing ?? 0),
     );
     expect(

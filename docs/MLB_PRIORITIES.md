@@ -21,7 +21,7 @@ The [Phase 5 audit](PHASE5_BALANCE.md) supports keeping the 65-credit cap and th
 
 ## Proposed order
 
-1. **Player valuation.** The [2025 stability study](VALUATION_STABILITY.md) supports eight batches per estimate with a separate validation run. Review high-priced cards before expanding to other seasons. Keep live prices unchanged.
+1. **Player valuation.** Keep the existing curve. The [2025 smoothing study](SUPERSTAR_PRICES.md) found that the most repeatable alternatives sharply discounted the top two hitters. Defer repricing other seasons.
 2. **Player season results and awards.** Make individual contributions easier to understand after a season.
 3. **Shareable teams and results.** Keep sharing optional and results informal.
 4. **Daily draft challenge.** Give friends the same set of draft choices.

@@ -30,6 +30,13 @@ const modes = ['staff', 'outfield', 'turns', 'matchups'].filter(
 );
 if (modes.length) assert(era && modes.length === 1);
 const comparison = modes[0];
+const study = process.env.CURVE_STUDY;
+if (study) {
+  assert(
+    comparison === 'matchups' && era === 2025 && process.env.PHASE5 !== '1',
+  );
+  assert(/^(live|pooled)-(current|linear-[0-9]+)$/.test(study));
+}
 const phase5 = process.env.PHASE5 === '1';
 if (phase5) assert(comparison === 'matchups');
 const audit = era ? 'league' : process.env.SCHEDULE_AUDIT;
@@ -92,6 +99,12 @@ async function run(budget) {
           ),
       bundle,
     );
+    if (study) {
+      // Private in-memory catalog copy from disk. Keep identities and tiers fixed.
+      const prices = read(root + '/study-' + year + '.json')[study];
+      assert.equal(Object.keys(prices).length, catalog.players.length);
+      for (const player of catalog.players) player.price = prices[player.id];
+    }
     const engine = new DraftEngine(catalog, { ...DEFAULTS, budget });
     const dir = generated + '/browser-' + year + '/';
     const stats = new Map(
@@ -296,11 +309,13 @@ async function run(budget) {
   writeFileSync(
     audit
       ? root +
-          (phase5
-            ? '/phase5-'
-            : comparison
-              ? '/' + comparison + '-pass-'
-              : '/schedule-') +
+          (study
+            ? '/study-' + study + '-'
+            : phase5
+              ? '/phase5-'
+              : comparison
+                ? '/' + comparison + '-pass-'
+                : '/schedule-') +
           (era || audit) +
           '.json'
       : root +

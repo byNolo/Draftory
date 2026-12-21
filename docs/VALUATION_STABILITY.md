@@ -2,6 +2,8 @@
 
 ## Decision
 
+The [superstar pricing follow-up](SUPERSTAR_PRICES.md) tested eight smoother curves and retained the current prices.
+
 Use eight batches per estimate for a future 2025 pricing review, averaging 189 simulations per player (152–192 after duplicate exclusions). Validate against another eight disjoint batches and require at least 511 of 537 cards within one credit on that comparison. Flag unstable cards separately. Keep current live prices.
 
 Five batches first cleared 95% on average but only passed in 37 of 64 comparisons. Eight passed in 62 of 64, including the prespecified even/odd split (97.95%). No tested size passed every split. The full sample supersedes interim averages based on fewer batches.

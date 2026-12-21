@@ -49,3 +49,20 @@ def test_valuation_repeats_pool_runs_before_pricing_and_require_matching_trials(
     players[0]["price"] = 2
     with pytest.raises(DataError, match="live prices"):
         compare(players, original, original, reverse)
+
+
+def test_smoothing_is_monotone_and_leaves_the_lower_97_percent_alone():
+    from draftory_data.curve_study import candidates
+    from draftory_data.pricing import round_half_up
+
+    values = {str(i): Fraction(i) for i in range(101)}
+    baseline = quotes(values, LIGHTER)
+    for name, curve in candidates():
+        prices = quotes(values, curve)
+        assert prices["100"] == curve[-1][1]
+        assert list(prices.values()) == sorted(prices.values())
+        assert all(prices[str(i)] == baseline[str(i)] for i in range(98))
+        if name == "current":
+            assert prices == baseline
+        else:
+            assert prices["99"] == round_half_up(Fraction(11 + 2 * curve[-1][1], 3))

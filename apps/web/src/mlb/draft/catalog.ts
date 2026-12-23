@@ -57,10 +57,13 @@ export async function loadPublishedCatalog(year = 2024): Promise<Catalog> {
   return parseCatalog(await response.json(), year);
 }
 
-export async function loadCatalog(year = 2024): Promise<Catalog> {
-  if (isArchiveYear(year)) return previewCatalog(year);
+export async function loadCatalog(
+  year = 2024,
+  active?: () => boolean,
+): Promise<Catalog> {
+  if (isArchiveYear(year)) return previewCatalog(year, undefined, active);
   const original = await loadPublishedCatalog(year);
   return import.meta.env.MODE === 'simulation2'
-    ? previewCatalog(year, original)
+    ? previewCatalog(year, original, active)
     : original;
 }

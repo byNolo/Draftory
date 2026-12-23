@@ -107,6 +107,7 @@ function Game({
   toggle?: () => void;
 }) {
   const [directDaily] = useState(Boolean(pending));
+  const waiting = directDaily && pending;
   const [initial] = useState(records);
   const official = day && !practice;
   const saveKey = day ? 'draftory.daily.draft' : SAVE_KEY;
@@ -192,6 +193,7 @@ function Game({
   const complete = draft?.status === 'complete';
   useEffect(() => {
     let active = true;
+    if (waiting) return;
     async function restore() {
       let discard = true;
       let ready = true;
@@ -226,7 +228,9 @@ function Game({
         }
         const saved = parseSave(raw);
         discard = false;
-        const next = new DraftEngine(await loadCatalog(saved.year));
+        const next = new DraftEngine(
+          await loadCatalog(saved.year, () => active),
+        );
         if (day) {
           if (
             saved.year !== day.year ||
@@ -275,7 +279,7 @@ function Game({
     return () => {
       active = false;
     };
-  }, [metrics, day, practice, saveKey, initial]);
+  }, [metrics, day, practice, saveKey, initial, waiting]);
   useEffect(() => {
     if (!restored || practice) return;
     try {
@@ -371,7 +375,11 @@ function Game({
     setNotice('');
     setResult(undefined);
     try {
-      const next = engine ?? new DraftEngine(await loadCatalog(year));
+      const next =
+        engine ??
+        new DraftEngine(
+          await loadCatalog(year, () => token === revision.current),
+        );
       if (day) {
         chosenSeed = day.seed;
         chosenSeasonSeed = day.season;
@@ -790,7 +798,7 @@ function Game({
             )}
           </div>
         )}
-        {directDaily && pending ? (
+        {waiting ? (
           <p role="status">Opening today’s challenge…</p>
         ) : revealing && result?.dashboard?.games.length === 162 ? (
           <SeasonReveal

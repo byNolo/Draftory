@@ -94,7 +94,11 @@ export function archivedBatting(year: number, id: string) {
     })),
   };
 }
-export async function previewCatalog(year: number, original?: Catalog) {
+export async function previewCatalog(
+  year: number,
+  original?: Catalog,
+  active?: () => boolean,
+) {
   if (!__MLB_BUNDLES__[year]) throw new Error('Unknown edition');
   const [response, metrics] = await Promise.all([
     fetch(__MLB_BUNDLES__[year]),
@@ -140,6 +144,8 @@ export async function previewCatalog(year: number, original?: Catalog) {
     )
       throw new Error('Mismatched historical season');
   }
+  // A late response from the previous mode must not evict the active season.
+  if (active && !active()) throw new DOMException('Draft closed', 'AbortError');
   return registerPreview(original, bundle);
 }
 

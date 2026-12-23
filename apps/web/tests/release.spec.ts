@@ -755,3 +755,46 @@ if (sim2)
     await classic.click();
     await expect(page.getByText('Start your draft')).toBeVisible();
   });
+
+if (sim2)
+  test('a late Classic catalog cannot displace Daily stats', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/daily', (route) =>
+      route.fulfill({
+        json: {
+          id: 2,
+          year: 2023,
+          now: 1,
+          reset: 86400000,
+          seed: '23',
+          season: '52',
+        },
+      }),
+    );
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/assets/sim2-2025-*.json', async (route) => {
+      const data = await route.fetch();
+      await gate;
+      await route.fulfill({ response: data });
+    });
+    await page.goto('/');
+    const pending = page.waitForRequest('**/assets/sim2-2025-*.json');
+    await page.getByText('Start your draft').click();
+    await pending;
+    await page.getByRole('link', { name: 'Daily Challenge' }).click();
+    await page.getByText('Play today’s challenge').click();
+    const pick = page.locator('.pick-button:enabled').first();
+    await expect(pick).toBeVisible({ timeout: 15000 });
+    const response = page.waitForResponse('**/assets/sim2-2025-*.json');
+    release();
+    await (await response).finished();
+    await pick.click();
+    await expect(page.getByText('Round 2 of 9')).toBeVisible();
+    await expect(pick).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });

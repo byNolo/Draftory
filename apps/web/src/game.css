@@ -518,7 +518,8 @@
   font-weight: 800;
 }
 .offer-statistics {
-  min-height: 10rem;
+  /* Allow for the full stat row and rounded font metrics before data arrives. */
+  min-height: 10.5rem;
 }
 .offer h2 {
   margin-bottom: 0;

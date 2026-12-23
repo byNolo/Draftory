@@ -139,18 +139,6 @@
   border-left: 1px solid #b4bbab;
   padding-left: 14px;
 }
-.game footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px 24px;
-  flex-wrap: wrap;
-  padding: 12px 0;
-  margin-top: 36px;
-}
-.game footer details[open] {
-  max-width: 46rem;
-}
 .game button {
   border-radius: 8px;
 }
@@ -1264,18 +1252,124 @@
   }
 }
 
-.game footer .privacy[open] {
-  flex-basis: 100%;
-}
-.game footer .privacy label {
-  display: inline-flex;
+.game .game-footer {
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 22px;
+  padding: 24px 0 32px;
+  font-size: 14px;
+}
+.game .game-footer > p {
+  margin: 0 auto 0 0;
+  font-weight: 400;
+}
+.game-footer strong {
+  display: block;
+  color: #213e35;
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.footer-links,
+.panel-heading,
+.footer-panel label,
+.discord-feedback {
+  display: flex;
+  align-items: center;
+}
+.footer-links {
+  gap: 18px;
+}
+.game .footer-links button {
+  border: 0;
+  background: transparent;
+  color: #284739;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.footer-links > button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.game .discord-feedback {
   min-height: 44px;
+  justify-content: center;
+  gap: 9px;
+  background: #e6ebdf;
+  color: #203f36;
+  border-radius: 9px;
+  text-decoration: none;
+  padding: 0 14px;
+  font-weight: 650;
+}
+.game .discord-feedback:hover {
+  background: #dbe4d5;
+}
+.footer-panel {
+  margin: auto;
+  width: min(30rem, calc(100% - 28px));
+  max-height: 85dvh;
+  border: 0;
+  border-radius: 16px;
+  background: #faf8ef;
+  color: #243e35;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.footer-panel::backdrop {
+  background: #102b25a6;
+}
+.footer-panel > div {
+  padding: 16px 22px 22px;
+}
+.panel-heading,
+.footer-panel label {
+  justify-content: space-between;
+  gap: 10px;
+}
+.game .panel-heading h2 {
+  font-size: 21px;
+  margin: 0;
+}
+.game .panel-heading button {
+  font-size: 27px;
+  width: 44px;
+  margin-right: -10px;
+}
+.game .footer-panel p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 12px 0 0;
+}
+.footer-panel label {
+  margin-top: 18px;
+  padding: 12px;
+  background: #e6ebdf;
+  border-radius: 9px;
+  font-weight: 650;
   cursor: pointer;
 }
-.game footer .privacy input {
-  width: 18px;
-  height: 18px;
+.footer-panel input {
+  width: 21px;
+  height: 21px;
   accent-color: #113e36;
+  flex-shrink: 0;
+}
+@media (max-width: 850px) {
+  .game .game-footer {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .game .game-footer > p {
+    margin: 0;
+  }
+  .footer-panel {
+    text-align: left;
+  }
+  .discord-feedback {
+    width: min(100%, 320px);
+  }
 }

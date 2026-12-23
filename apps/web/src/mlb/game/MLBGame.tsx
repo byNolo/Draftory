@@ -1,5 +1,5 @@
 import SimulationStatus from './SimulationStatus';
-import Feedback from './Feedback';
+import GameFooter from './GameFooter';
 import { milestones } from './metrics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserPlayerData } from '../browser-data';
@@ -1017,33 +1017,7 @@ export default function MLBGame() {
             </details>
           )}
       </main>
-      <footer>
-        <p>Draftory · Independent baseball game</p>
-        {sim2 && <Feedback />}
-        <details>
-          <summary>Data credits & limitations</summary>
-          <p>
-            Historical data:{' '}
-            <a href="https://sabr.org/lahman-database/">
-              SABR Lahman Baseball Database
-            </a>
-            , created by Sean Lahman; annual update by Bryan Walko; Negro League
-            data from Seamheads.{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/3.0/">
-              CC BY-SA 3.0
-            </a>
-            . Simulated statistics are separate from historical records.
-            Draftory combines batting stints and calculates fictional prices and
-            player profiles. Adapted Lahman data is shared under the same
-            license. Drafts are saved in this browser.
-          </p>
-          <p>
-            The information used here was obtained free of charge from and is
-            copyrighted by Retrosheet. Interested parties may contact Retrosheet
-            at <a href="https://www.retrosheet.org/">www.retrosheet.org</a>.
-          </p>
-        </details>
-      </footer>
+      <GameFooter analytics={sim2} />
     </div>
   );
 }

@@ -2,14 +2,15 @@ const preference = 'draftory.mlb.analytics.off';
 const progress = 'draftory.mlb.stage';
 let disabled = false;
 
+export function privacySignal() {
+  return (
+    navigator.doNotTrack === '1' ||
+    Boolean(Reflect.get(navigator, 'globalPrivacyControl'))
+  );
+}
 export function allowed() {
   try {
-    return (
-      !disabled &&
-      !localStorage.getItem(preference) &&
-      navigator.doNotTrack !== '1' &&
-      !Reflect.get(navigator, 'globalPrivacyControl')
-    );
+    return !disabled && !localStorage.getItem(preference) && !privacySignal();
   } catch {
     return false;
   }

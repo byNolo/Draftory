@@ -203,13 +203,22 @@ if (sim2)
     await pick.click();
     await page.locator('.undo-pick').click();
     await pick.click();
-    await page.getByText('Privacy & analytics').click();
+    await page.getByRole('button', { name: 'Privacy & analytics' }).click();
     await page.getByLabel('Allow gameplay analytics').uncheck();
     await page.reload();
-    await page.getByText('Privacy & analytics').click();
+    await page.getByRole('button', { name: 'Privacy & analytics' }).click();
     await expect(page.getByLabel('Allow gameplay analytics')).not.toBeChecked();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await pick.click();
+    await page.getByRole('button', { name: 'Privacy & analytics' }).click();
     await page.getByLabel('Allow gameplay analytics').check();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Data credits' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Retrosheet');
+    await page.keyboard.press('Escape');
+    await expect(
+      page.getByRole('button', { name: 'Data credits' }),
+    ).toBeFocused();
     await pick.click();
     await expect
       .poll(() => events)

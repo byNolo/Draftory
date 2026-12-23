@@ -59,7 +59,7 @@ jobs:
             apps/web/src/generated/browser-*
             apps/web/src/generated/mlb-*-2016-*.json
             apps/web/src/generated/opponents-2016-v1.json
-          key: browser-data-${{ hashFiles('scripts/build-browser.mjs', 'data/pipeline/src/**', 'data/pipeline/uv.lock', 'infra/d1/migrations/**', 'contracts/**', 'data/publications/**') }}
+          key: browser-data-${{ hashFiles('scripts/build-browser.mjs', 'data/pipeline/src/**/*.py', 'data/pipeline/src/**/*.json', 'data/pipeline/uv.lock', 'infra/d1/migrations/**', 'contracts/**', 'data/publications/**') }}
       - run: npm run build:browser-data
       - run: npm run types:api
       # The mounted workspace belongs to the host runner, not container root.
@@ -82,12 +82,13 @@ jobs:
       - run: npm run test:playable -- --workers=2
         env:
           HOME: /root
-      - run: npm run test:integration -- --workers=2
+      # Integration and alpha share one local API per suite. Keep their requests serial.
+      - run: npm run test:integration
         env:
           HOME: /root
       - run: npm run check:alpha
       - run: npm run test:alpha:tools
-      - run: npm run test:alpha -- --workers=2
+      - run: npm run test:alpha
         env:
           HOME: /root
       - run: npm run check:api

@@ -1,3 +1,4 @@
+import { daily } from './daily';
 interface Env {
   EVENTS: {
     writeDataPoint(point: { blobs: string[]; doubles: number[] }): void;
@@ -7,6 +8,10 @@ interface Env {
 export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
+    if (url.pathname === '/daily' && request.method === 'GET')
+      return Response.json(daily(Date.now()), {
+        headers: { 'Cache-Control': 'no-store' },
+      });
     const reject = () => new Response(null, { status: 404 });
     if (
       url.pathname !== '/events' ||
@@ -27,7 +32,13 @@ export default {
       !Number.isInteger(value)
     )
       return reject();
-    switch (event) {
+    if (typeof event !== 'string') return reject();
+    const mode = event.startsWith('daily_')
+      ? 'daily'
+      : event.startsWith('practice_')
+        ? 'practice'
+        : 'classic';
+    switch (mode === 'classic' ? event : event.slice(mode.length + 1)) {
       case 'start':
       case 'share':
         if (value !== 0) return reject();
@@ -42,7 +53,13 @@ export default {
       default:
         return reject();
     }
-    env.EVENTS.writeDataPoint({ blobs: [event], doubles: [year, value] });
+    env.EVENTS.writeDataPoint({
+      blobs: [event],
+      doubles:
+        mode === 'classic'
+          ? [year, value]
+          : [year, value, daily(Date.now()).id],
+    });
     return new Response(null, { status: 204 });
   },
 };

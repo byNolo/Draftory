@@ -475,3 +475,51 @@ test('gameplay endpoint only records bounded same-origin events', async () => {
   expect((await send(['season', 2025, 90])).status).toBe(204);
   expect(points).toEqual([{ blobs: ['season'], doubles: [2025, 90] }]);
 });
+
+test('Daily rotates every edition and resets at Eastern midnight across DST', async () => {
+  const { daily } = await import('../../../services/daily');
+  const first = Date.UTC(2026, 11, 22, 5);
+  const days = Array.from({ length: 52 }, (_, i) =>
+    daily(first + i * 86400000),
+  );
+  for (const cycle of [days.slice(0, 26), days.slice(26)])
+    expect(new Set(cycle.map((d) => d.year)).size).toBe(26);
+  for (const [start, hours] of [
+    ['2027-03-14T05:00:00Z', 23],
+    ['2027-11-07T04:00:00Z', 25],
+  ] as const) {
+    const today = daily(Date.parse(start));
+    expect(today.reset - today.now).toBe(hours * 3600000);
+    expect(daily(today.reset - 1).seed).toBe(today.seed);
+    expect(daily(today.reset).id).toBe(today.id + 1);
+  }
+});
+
+test('Daily offers survive divergent picks, replay and budget pressure', () => {
+  const board = new DraftEngine(catalog, {
+    ...engine.config,
+    budget: 65,
+  }).dailyBoard('42');
+  let low = board.start('42'),
+    high = board.start('42');
+  let blocked = false;
+  while (low.status !== 'complete') {
+    expect(high.offers).toEqual(low.offers);
+    expect(board.canReroll(low)).toBe(false);
+    const ids = [...low.offers].sort(
+      (a, b) => board.player(a).price - board.player(b).price,
+    );
+    low = board.select(low, ids[0]);
+    const choices = ids.filter((id) => board.destinations(high, id).length);
+    if (choices.length < 3) blocked = true;
+    high = board.select(high, choices.at(-1)!);
+  }
+  expect(blocked).toBe(true);
+  expect(high.remainingBudget).toBeGreaterThanOrEqual(0);
+  expect(
+    board.replay(
+      '42',
+      high.history.map((p) => p.playerId),
+    ),
+  ).toEqual(high);
+});

@@ -308,6 +308,59 @@ export class DraftEngine {
     this.costs.set(key, value);
     return value;
   }
+  private board?: string[][];
+  get daily() {
+    return !!this.board;
+  }
+  // Unique identities make the cheapest remaining path exact.
+  dailyBoard(seed: string) {
+    let rng = Number(seed);
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const used = new Set<string>();
+      const rounds = this.config.order.map((pos) => {
+        const pool = this.pools[pos]
+          .filter((p) => !used.has(p.id))
+          .sort((a, b) => (a.id < b.id ? -1 : 1));
+        const picks: string[] = [];
+        while (pool.length && picks.length < 3) {
+          const [i, next] = drawIndex(rng, pool.length);
+          rng = next;
+          const id = pool.splice(i, 1)[0].id;
+          used.add(id);
+          picks.push(id);
+        }
+        return picks;
+      });
+      if (rounds.some((r) => r.length !== 3)) continue;
+      const prices = rounds.map((r) => r.map((id) => this.player(id).price));
+      const min = prices.reduce((s, r) => s + Math.min(...r), 0);
+      const max = prices.reduce((s, r) => s + Math.max(...r), 0);
+      if (
+        max <= this.config.budget ||
+        prices.some(
+          (r) => min + Math.max(...r) - Math.min(...r) > this.config.budget,
+        )
+      )
+        continue;
+      // Count legal paths by spend. Reject boards where the cap barely matters
+      // or leaves too few ways to finish.
+      let totals = [1];
+      for (const round of prices) {
+        const next = Array<number>(this.config.budget + 1).fill(0);
+        totals.forEach((count, spent) => {
+          for (const price of round)
+            if (spent + price <= this.config.budget)
+              next[spent + price] += count;
+        });
+        totals = next;
+      }
+      const fraction = totals.reduce((sum, n) => sum + n, 0) / 3 ** 9;
+      if (fraction < 0.4 || fraction > 0.8) continue;
+      this.board = rounds;
+      return this;
+    }
+    throw new DraftError('Daily offers unavailable');
+  }
   start(seed: string): DraftState {
     check(
       /^(0|[1-9][0-9]{0,9})$/.test(seed) && BigInt(seed) <= 4294967295n,
@@ -350,6 +403,11 @@ export class DraftEngine {
     state: DraftState,
     excluded: readonly string[] = [],
   ): DraftState {
+    if (this.board)
+      return frozen({
+        ...state,
+        offers: [...this.board[state.history.length]],
+      });
     const { candidates, safe: allSafe } = this.safeCandidates(state);
     const safe = allSafe.filter((p) => !excluded.includes(p.id));
     check(safe.length, 'No legal continuation: no safe offer');
@@ -420,6 +478,7 @@ export class DraftEngine {
     );
   }
   canReroll(state: DraftState): boolean {
+    if (this.board) return false;
     if (
       state.status !== 'drafting' ||
       (state.rerollRounds?.length ?? 0) >= REROLL_LIMIT
@@ -458,6 +517,22 @@ export class DraftEngine {
       )
     )
       return false;
+    if (this.board) {
+      if (
+        this.config.order
+          .slice(0, history.length)
+          .some((pos) => !occupied.has(pos))
+      )
+        return false;
+      return (
+        this.board
+          .slice(history.length)
+          .reduce(
+            (s, r) => s + Math.min(...r.map((id) => this.player(id).price)),
+            0,
+          ) <= budget
+      );
+    }
     const cost = this.minimum(
       this.config.order.filter((pos) => !occupied.has(pos)),
       history.map((p) => p.playerId),

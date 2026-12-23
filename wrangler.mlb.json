@@ -4,7 +4,12 @@
   "compatibility_date": "2026-10-25",
   "workers_dev": true,
   "preview_urls": false,
+  "main": "services/mlb-events.ts",
+  "analytics_engine_datasets": [
+    { "binding": "EVENTS", "dataset": "draftory_mlb_v1" }
+  ],
   "assets": {
+    "run_worker_first": ["/events"],
     "directory": "./target/mlb-public",
     "not_found_handling": "404-page"
   }

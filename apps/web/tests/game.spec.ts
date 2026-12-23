@@ -441,3 +441,37 @@ test('local balance diagnostics: first, cheapest and most expensive offered stra
     JSON.stringify({ catalogId: catalog.id, sessions }, null, 2),
   );
 });
+
+test('gameplay endpoint only records bounded same-origin events', async () => {
+  const worker = (await import('../../../services/mlb-events')).default;
+  const points: unknown[] = [];
+  const send = (body: unknown, origin = 'https://beta.test') => {
+    const text = JSON.stringify(body);
+    return worker.fetch(
+      new Request('https://beta.test/events', {
+        method: 'POST',
+        headers: {
+          origin,
+          'content-type': 'application/json',
+          'content-length': String(text.length),
+        },
+        body: text,
+      }),
+      { EVENTS: { writeDataPoint: (p) => points.push(p) } },
+    );
+  };
+  for (const body of [
+    ['season', 2025, 90, 'extra'],
+    ['pick', 2025, 10],
+    ['foo', 2025, 0],
+    ['repeat', 2025, 163],
+    ['start', 1999, 0],
+    ['share', 2025, '0'],
+  ])
+    expect((await send(body)).status).toBe(404);
+  expect((await send(['start', 2025, 0], 'https://other.test')).status).toBe(
+    404,
+  );
+  expect((await send(['season', 2025, 90])).status).toBe(204);
+  expect(points).toEqual([{ blobs: ['season'], doubles: [2025, 90] }]);
+});

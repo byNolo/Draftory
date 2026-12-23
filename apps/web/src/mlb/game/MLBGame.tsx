@@ -67,21 +67,18 @@ const decades = [
   years: playableYears.filter((y) => y >= start && y < start + 10),
 }));
 import { DailySession } from './daily';
+import { useMode } from './useMode';
 import { type Daily, records, finish } from './daily-record';
 import type { ReactNode } from 'react';
 export default function MLBGame() {
-  const [daily, setDaily] = useState(sim2 && location.hash === '#daily');
-  useEffect(() => {
-    function navigate() {
-      if (!location.hash || location.hash === '#daily')
-        setDaily(sim2 && location.hash === '#daily');
-    }
-    window.addEventListener('hashchange', navigate);
-    return () => window.removeEventListener('hashchange', navigate);
-  }, []);
-  if (!daily) return <Game />;
+  if (!sim2) return <Game />;
+  return <Modes />;
+}
+function Modes() {
+  const { day, pending, error } = useMode();
+  if (!day) return <Game pending={pending} dailyError={error} />;
   return (
-    <DailySession>
+    <DailySession key={day.id} day={day}>
       {(day, practice, timer, toggle) => (
         <Game
           key={day.id + String(practice)}
@@ -95,16 +92,21 @@ export default function MLBGame() {
   );
 }
 function Game({
+  pending,
+  dailyError,
   day,
   practice = false,
   timer,
   toggle,
 }: {
+  pending?: boolean;
+  dailyError?: boolean;
   day?: Daily;
   practice?: boolean;
   timer?: ReactNode;
   toggle?: () => void;
 }) {
+  const [directDaily] = useState(Boolean(pending));
   const [initial] = useState(records);
   const official = day && !practice;
   const saveKey = day ? 'draftory.daily.draft' : SAVE_KEY;
@@ -634,13 +636,64 @@ function Game({
           </svg>
           <span>Draftory</span>
         </a>
+        {sim2 && !guide && (
+          <nav className="modes" aria-label="Draft mode" aria-busy={pending}>
+            <span className="mode-pill" aria-hidden="true" />
+            <a
+              href="#"
+              aria-label="Classic Draft"
+              aria-current={!day ? 'page' : undefined}
+            >
+              Classic
+            </a>
+            <a
+              href="#daily"
+              aria-label="Daily Challenge"
+              aria-current={day ? 'page' : undefined}
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="3" />
+                <path d="M7 2v6m10-6v6M3 11h18" />
+              </svg>
+              Daily
+            </a>
+          </nav>
+        )}
         {sim2 ? (
           <a
             id="guide-link"
+            aria-label={guide ? 'Back to game' : 'Simulation status'}
+            title={guide ? 'Back to game' : 'Simulation status'}
             className="guide-link"
             href={guide ? (day ? '#daily' : '#') : '#simulation-status'}
           >
-            {guide ? '← Back to game' : 'Simulation status'}
+            {guide ? (
+              '← Back to game'
+            ) : (
+              <>
+                <span>Simulation status</span>
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v6m0-10v2" />
+                </svg>
+              </>
+            )}
           </a>
         ) : (
           <span className="league-tag">
@@ -649,15 +702,11 @@ function Game({
         )}
       </header>
       {guide && <SimulationStatus back={day ? '#daily' : '#'} />}
-      {sim2 && !guide && (
-        <nav className="modes" aria-label="Draft mode">
-          <a href="#" aria-current={!day ? 'page' : undefined}>
-            Classic Draft
-          </a>
-          <a href="#daily" aria-current={day ? 'page' : undefined}>
-            Daily Challenge
-          </a>
-        </nav>
+      {dailyError && (
+        <p role="alert">
+          Daily challenge unavailable.{' '}
+          <button onClick={() => location.reload()}>Retry</button>
+        </p>
       )}
       {day && draft && !guide && (
         <div className="daily-strip">
@@ -668,6 +717,7 @@ function Game({
         </div>
       )}
       <main
+        data-restoring={!restored && !error}
         onClick={
           day
             ? (event) => {
@@ -740,7 +790,9 @@ function Game({
             )}
           </div>
         )}
-        {revealing && result?.dashboard?.games.length === 162 ? (
+        {directDaily && pending ? (
+          <p role="status">Opening today’s challenge…</p>
+        ) : revealing && result?.dashboard?.games.length === 162 ? (
           <SeasonReveal
             games={result.dashboard.games}
             onFinish={setRevealing}

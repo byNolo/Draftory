@@ -716,3 +716,42 @@ if (sim2)
     });
     await expect(page.getByText('Play today’s challenge')).toBeEnabled();
   });
+
+if (sim2)
+  test('mode switch preserves the current screen on a slow or cancelled request', async ({
+    page,
+  }) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/daily', async (route) => {
+      await gate;
+      await route.fulfill({
+        json: {
+          id: 17,
+          year: 2020,
+          now: 100,
+          reset: 3600000,
+          seed: '2',
+          season: '1',
+        },
+      });
+    });
+    await page.goto('/');
+    const classic = page.getByRole('link', { name: 'Classic Draft' });
+    const daily = page.getByRole('link', { name: 'Daily Challenge' });
+    await expect(page.locator('.masthead .modes')).toBeVisible();
+    await daily.click();
+    await expect(page.locator('.modes')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByText('Start your draft')).toBeVisible();
+    await classic.click();
+    await expect(classic).toHaveAttribute('aria-current', 'page');
+    release();
+    await expect(page.locator('.modes')).toHaveAttribute('aria-busy', 'false');
+    await daily.click();
+    await expect(page.getByText('Play today’s challenge')).toBeVisible();
+    await expect(daily).toHaveAttribute('aria-current', 'page');
+    await classic.click();
+    await expect(page.getByText('Start your draft')).toBeVisible();
+  });

@@ -1263,3 +1263,19 @@
     grid-template-columns: minmax(0, 1fr) 78px;
   }
 }
+
+.game footer .privacy[open] {
+  flex-basis: 100%;
+}
+.game footer .privacy label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.game footer .privacy input {
+  width: 18px;
+  height: 18px;
+  accent-color: #113e36;
+}

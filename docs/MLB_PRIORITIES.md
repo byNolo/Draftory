@@ -25,6 +25,8 @@ The [Phase 5 audit](PHASE5_BALANCE.md) supports keeping the 65-credit cap and th
 
 [Phase 7 sharing](MLB_BETA.md#share-a-season) adds a Discord-ready card and message for the completed lineup and season.
 
+[Phase 7.5](MLB_ANALYTICS.md) adds gameplay counts, browser opt-out and a Discord feedback link. Verify the free plan before enabling collection.
+
 ## Proposed order
 
 1. **Daily draft challenge.** Give friends the same set of draft choices.

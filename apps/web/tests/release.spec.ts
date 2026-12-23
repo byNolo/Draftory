@@ -182,6 +182,40 @@ async function play(page: Page, alternate = false) {
   }
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/events', (route) => route.fulfill({ status: 204 }));
+});
+
+if (sim2)
+  test('analytics honors opt-out across reloads and counts each step once', async ({
+    page,
+  }) => {
+    const events: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('/events')) events.push(r.postData() ?? '');
+    });
+    await page.goto('/');
+    await expect(
+      page.getByRole('link', { name: /feedback on Discord/ }),
+    ).toHaveAttribute('href', 'https://bnlo.ca/discord');
+    await page.getByText('Start your draft').click();
+    const pick = page.locator('.pick-button').first();
+    await pick.click();
+    await page.locator('.undo-pick').click();
+    await pick.click();
+    await page.getByText('Privacy & analytics').click();
+    await page.getByLabel('Allow gameplay analytics').uncheck();
+    await page.reload();
+    await page.getByText('Privacy & analytics').click();
+    await expect(page.getByLabel('Allow gameplay analytics')).not.toBeChecked();
+    await pick.click();
+    await page.getByLabel('Allow gameplay analytics').check();
+    await pick.click();
+    await expect
+      .poll(() => events)
+      .toEqual(['["start",2025,0]', '["pick",2025,1]', '["pick",2025,3]']);
+  });
+
 test('public surface excludes developer routes, tools and API', async ({
   page,
   request,

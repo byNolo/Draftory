@@ -1,4 +1,6 @@
 import SimulationStatus from './SimulationStatus';
+import Feedback from './Feedback';
+import { milestones } from './metrics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserPlayerData } from '../browser-data';
 import { SeasonClient } from '../../workers/season-client';
@@ -130,6 +132,7 @@ export default function MLBGame() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
+  const [metrics] = useState(milestones);
   const revision = useRef(0);
   const operation = useRef(false);
   const [restored, setRestored] = useState(false);
@@ -163,6 +166,7 @@ export default function MLBGame() {
         if (!active) return;
         setYear(saved.year);
         setEngine(next);
+        metrics.restore(state.draft.history.length);
         setDraft(state.draft);
         setBattingOrder(state.order);
         setSeed(saved.seed);
@@ -194,7 +198,7 @@ export default function MLBGame() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [metrics]);
   useEffect(() => {
     if (!restored) return;
     try {
@@ -284,6 +288,7 @@ export default function MLBGame() {
       const next = engine ?? new DraftEngine(await loadCatalog(year));
       const state = next.start(chosenSeed);
       if (token !== revision.current) return;
+      metrics.start(year);
       remember(compare);
       setEngine(next);
       setDraft(state);
@@ -319,6 +324,7 @@ export default function MLBGame() {
       setNotice(
         `${engine.player(id).name} selected at ${position} for ${engine.player(id).price} credits.`,
       );
+      metrics.pick(year, next.history.length);
       setDraft(next);
       if (next.status === 'complete')
         setBattingOrder(defaultBattingOrder(next));
@@ -419,6 +425,7 @@ export default function MLBGame() {
       setRevealing(
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       );
+      metrics.season(year, value.summary.wins);
       setResult({
         ...value,
         battingOrder: order,
@@ -1012,6 +1019,7 @@ export default function MLBGame() {
       </main>
       <footer>
         <p>Draftory · Independent baseball game</p>
+        {sim2 && <Feedback />}
         <details>
           <summary>Data credits & limitations</summary>
           <p>

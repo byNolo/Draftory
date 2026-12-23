@@ -1,3 +1,4 @@
+import { count } from './metrics';
 import { useEffect, useRef, useState } from 'react';
 import { drawCard } from './share-card';
 import type { ShareResult } from './share-result';
@@ -7,7 +8,13 @@ export default function ShareSeason({ result }: { result: ShareResult }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="share-season" onClick={() => setOpen(true)}>
+      <button
+        className="share-season"
+        onClick={() => {
+          count('share', result.year);
+          setOpen(true);
+        }}
+      >
         <svg
           width="18"
           height="18"

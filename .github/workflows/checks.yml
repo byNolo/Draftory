@@ -52,6 +52,14 @@ jobs:
           name: simulation-builds
       - run: chmod +x target/release/examples/calibrate target/release/examples/season target/release/examples/project_season
       - run: npm run build:pilot
+      # build-browser verifies the manifest and regenerates missing publications.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            apps/web/src/generated/browser-*
+            apps/web/src/generated/mlb-*-2016-*.json
+            apps/web/src/generated/opponents-2016-v1.json
+          key: browser-data-${{ hashFiles('scripts/build-browser.mjs', 'data/pipeline/src/**', 'data/pipeline/uv.lock', 'infra/d1/migrations/**', 'contracts/**', 'data/publications/**') }}
       - run: npm run build:browser-data
       - run: npm run types:api
       # The mounted workspace belongs to the host runner, not container root.
@@ -62,24 +70,24 @@ jobs:
       - run: npm run build
       - run: npm run build:release
       - run: npm run check:release
-      - run: npm run test:release
+      - run: npm run test:release -- --workers=2
         env:
           HOME: /root
       - run: npm run build:diagnostics
-      - run: npm run test:browser
+      - run: npm run test:browser -- --workers=2
         env:
           HOME: /root
       - run: npm run test:api
       - run: npm run test:data-client
-      - run: npm run test:playable
+      - run: npm run test:playable -- --workers=2
         env:
           HOME: /root
-      - run: npm run test:integration
+      - run: npm run test:integration -- --workers=2
         env:
           HOME: /root
       - run: npm run check:alpha
       - run: npm run test:alpha:tools
-      - run: npm run test:alpha
+      - run: npm run test:alpha -- --workers=2
         env:
           HOME: /root
       - run: npm run check:api

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// The deployment test replaces the served site. Keep it exclusive in CI.
+const afterDeployment = process.env.CI ? ['deployment'] : [];
+
 export default defineConfig({
   testDir: './apps/web/tests',
   timeout: 60_000,
@@ -17,16 +20,19 @@ export default defineConfig({
     },
     {
       name: 'chromium',
+      dependencies: afterDeployment,
       use: { ...devices['Desktop Chrome'] },
       testMatch: /(?:parity|delivery)\.spec\.ts/,
     },
     {
       name: 'firefox',
+      dependencies: afterDeployment,
       use: { ...devices['Desktop Firefox'] },
       testMatch: /(?:parity|delivery)\.spec\.ts/,
     },
     {
       name: 'webkit',
+      dependencies: afterDeployment,
       use: { ...devices['Desktop Safari'] },
       testMatch: /(?:parity|delivery)\.spec\.ts/,
     },
@@ -37,11 +43,13 @@ export default defineConfig({
     },
     {
       name: 'mobile-chromium',
+      dependencies: afterDeployment,
       use: { ...devices['Pixel 7'] },
       testMatch: '**/parity.spec.ts',
     },
     {
       name: 'mobile-webkit',
+      dependencies: afterDeployment,
       use: { ...devices['iPhone 13'] },
       testMatch: '**/parity.spec.ts',
     },

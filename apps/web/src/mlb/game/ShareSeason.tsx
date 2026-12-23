@@ -11,7 +11,14 @@ export default function ShareSeason({ result }: { result: ShareResult }) {
       <button
         className="share-season"
         onClick={() => {
-          count('share', result.year);
+          count(
+            result.daily
+              ? result.daily.practice
+                ? 'practice_share'
+                : 'daily_share'
+              : 'share',
+            result.year,
+          );
           setOpen(true);
         }}
       >
@@ -156,6 +163,9 @@ function ShareDialog({
         )}
         <p role="status">
           {message ||
+            (snapshot.daily
+              ? 'Copy text hides your lineup. The image includes picks.'
+              : null) ||
             (failed
               ? 'Image unavailable. Share your results as text.'
               : imageCopy
@@ -191,7 +201,9 @@ function ShareDialog({
               Back to card
             </button>
           ) : (
-            <button onClick={() => void copyText()}>Copy text</button>
+            <button onClick={() => void copyText()}>
+              {snapshot.daily ? 'Copy spoiler-free text' : 'Copy text'}
+            </button>
           )}
         </div>
         {native && (

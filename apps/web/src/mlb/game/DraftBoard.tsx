@@ -164,8 +164,13 @@ export function OfferCards({
                 )}
               </div>
               <p className="balance">
-                {draft.remainingBudget - p.price} left ·{' '}
-                {8 - draft.history.length} open
+                {slots.length
+                  ? draft.remainingBudget -
+                    p.price +
+                    ' left · ' +
+                    (8 - draft.history.length) +
+                    ' open'
+                  : 'Save credits for remaining picks'}
               </p>
               {occupant && (
                 <small className="swap-hint">
@@ -176,11 +181,12 @@ export function OfferCards({
                 <select
                   aria-label={`Position for ${p.name}`}
                   value={slot}
-                  disabled={busy || slots.length === 1}
+                  disabled={busy || slots.length <= 1}
                   onChange={(e) =>
                     setChoices({ ...choices, [id]: e.target.value as Position })
                   }
                 >
+                  {!slots.length && <option value={target}>{target}</option>}
                   {slots.map((pos) => (
                     <option key={pos} value={pos}>
                       {pos}
@@ -190,10 +196,10 @@ export function OfferCards({
                 <button
                   className="pick-button"
                   aria-label={`Draft ${p.name}`}
-                  disabled={busy || !s}
+                  disabled={busy || !s || !slots.length}
                   onClick={() => onPick(id, slot)}
                 >
-                  <span>Draft</span>
+                  <span>{slots.length ? 'Draft' : 'Over budget'}</span>
                   <span className="sr-only"> {p.name}</span>
                 </button>
               </div>
@@ -201,51 +207,53 @@ export function OfferCards({
           );
         })}
       </div>
-      <div
-        className={`offer-actions ${available ? 'reroll-active' : ''}`}
-        role="group"
-        aria-label="Reroll current offers"
-      >
-        <div className="reroll-description" id="reroll-help">
-          <strong>
-            {remaining === 0
-              ? 'All three rerolls used'
-              : 'Want different players?'}
-          </strong>
-          <p>
-            {remaining === 0
-              ? 'Choose from these offers to keep building your lineup.'
-              : !available
-                ? 'Too few affordable alternatives to replace every player. Your rerolls are saved.'
-                : `Replace all ${draft.offers.length} offers. Keep your picks and credits.`}
-          </p>
-        </div>
-        <button
-          className="reroll-button"
-          disabled={busy || !available}
-          onClick={onReroll}
-          aria-describedby="reroll-help"
-          aria-label={`Reroll players (${remaining} left)`}
+      {!engine.daily && (
+        <div
+          className={`offer-actions ${available ? 'reroll-active' : ''}`}
+          role="group"
+          aria-label="Reroll current offers"
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
+          <div className="reroll-description" id="reroll-help">
+            <strong>
+              {remaining === 0
+                ? 'All three rerolls used'
+                : 'Want different players?'}
+            </strong>
+            <p>
+              {remaining === 0
+                ? 'Choose from these offers to keep building your lineup.'
+                : !available
+                  ? 'Too few affordable alternatives to replace every player. Your rerolls are saved.'
+                  : `Replace all ${draft.offers.length} offers. Keep your picks and credits.`}
+            </p>
+          </div>
+          <button
+            className="reroll-button"
+            disabled={busy || !available}
+            onClick={onReroll}
+            aria-describedby="reroll-help"
+            aria-label={`Reroll players (${remaining} left)`}
           >
-            <path
-              d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3M18 18a8 8 0 0 1-13-3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span>Reroll players</span>
-          <span className="reroll-count">{remaining} left</span>
-        </button>
-      </div>
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <path
+                d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3M18 18a8 8 0 0 1-13-3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Reroll players</span>
+            <span className="reroll-count">{remaining} left</span>
+          </button>
+        </div>
+      )}
     </>
   );
 }

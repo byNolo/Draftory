@@ -474,6 +474,13 @@ test('gameplay endpoint only records bounded same-origin events', async () => {
   );
   expect((await send(['season', 2025, 90])).status).toBe(204);
   expect(points).toEqual([{ blobs: ['season'], doubles: [2025, 90] }]);
+  expect((await send(['daily_season', 2016, 82])).status).toBe(204);
+  expect((await send(['practice_pick', 2016, 1])).status).toBe(204);
+  expect((await send(['daily_invalid', 2016, 1])).status).toBe(404);
+  expect(points.slice(1)).toEqual([
+    { blobs: ['daily_season'], doubles: [2016, 82, expect.any(Number)] },
+    { blobs: ['practice_pick'], doubles: [2016, 1, expect.any(Number)] },
+  ]);
 });
 
 test('Daily rotates every edition and resets at Eastern midnight across DST', async () => {
@@ -522,4 +529,31 @@ test('Daily offers survive divergent picks, replay and budget pressure', () => {
       high.history.map((p) => p.playerId),
     ),
   ).toEqual(high);
+});
+
+test('Daily participation streaks count losses and skip practice', async () => {
+  const { daily } = await import('../../../services/daily');
+  const { finish, records } = await import('../src/mlb/game/daily-record');
+  const store = new Map();
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key),
+      setItem: (key: string, value: string) => store.set(key, value),
+    },
+  });
+  try {
+    const complete = (day: number) =>
+      finish(daily(Date.UTC(2026, 11, 22 + day, 12)), 'save', {}, 62);
+    complete(0);
+    expect(() => complete(0)).toThrow();
+    complete(1);
+    expect(records().streak).toBe(2);
+    complete(3);
+    expect(records()).toMatchObject({ streak: 1, best: 2, wins: [62, 62, 62] });
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else Reflect.deleteProperty(globalThis, 'localStorage');
+  }
 });

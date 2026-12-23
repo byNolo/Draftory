@@ -51,7 +51,8 @@ async function checkShare(page: Page) {
   const text = await page.locator('html').getAttribute('data-message');
   expect(text).toContain(record);
   expect(text).toContain('Team MVP');
-  expect(text).not.toMatch(/seed|playtest|lahman:|localhost/i);
+  expect(text).not.toMatch(/seed|playtest|lahman:/i);
+  expect(text).toContain(new URL(page.url()).origin + '/');
   expect(text!.split('\n').filter((l) => /^\d\. /.test(l))).toHaveLength(9);
   await dialog.getByText(/Share to another app/).click();
   await expect(page.locator('html')).toHaveAttribute(
@@ -619,4 +620,99 @@ if (sim2)
     await expect(
       page.locator('.with-war').first().locator('dd').last(),
     ).toHaveText('-0.4');
+  });
+
+if (sim2)
+  test('daily challenge keeps official results separate from practice and Classic', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const events: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('/events'))
+        events.push(JSON.parse(r.postData()!)[0]);
+    });
+    await page.goto('/');
+    await page.getByText('Start your draft').click();
+    const offers = page.locator('.offer h2');
+    await expect(offers).toHaveCount(3);
+    const classic = await offers.allTextContents();
+    await page.getByRole('link', { name: 'Daily Challenge' }).click();
+    await page.getByText('Play today’s challenge').waitFor();
+    await page.screenshot({ path: 'target/day-' + info.project.name + '.png' });
+    await page.getByText('Play today’s challenge').click();
+    const pick = page.locator('.pick-button:enabled');
+    await pick.first().click();
+    await page.locator('.undo-pick').click();
+    await pick.last().click();
+    await page.reload();
+    await expect(offers).toHaveCount(3);
+    const second = await offers.allTextContents();
+    await expect(page.locator('.reroll-button')).toHaveCount(0);
+    await expect(page.getByText('Start practice')).toHaveCount(0);
+    for (let n = 1; n < 9; n++) await pick.first().click();
+    await page
+      .getByRole('button', { name: 'Simulate 162-game season' })
+      .click();
+    const score = page.locator('.scoreboard h2');
+    await expect(score).toBeVisible({ timeout: 20000 });
+    const record = await score.innerText();
+    await page.reload();
+    await expect(score).toHaveText(record);
+    await page.getByRole('link', { name: 'Player statistics' }).click();
+    await expect(page.getByText('Practice today’s draft')).toBeVisible();
+    await expect(page.locator('.undo-pick')).toHaveCount(0);
+    await page.getByText('Share results', { exact: true }).click();
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text: string) => {
+            document.documentElement.dataset.daily = text;
+          },
+        },
+      }),
+    );
+    await page.getByText('Copy spoiler-free text').click();
+    const message = await page.locator('html').getAttribute('data-daily');
+    expect(message).toContain(new URL(page.url()).origin + '/#daily');
+    expect(message).not.toContain('Batting order');
+    expect(message?.match(/[🟩🟨🟥]/gu)).toHaveLength(9);
+
+    await page.keyboard.press('Escape');
+    await page.getByText('Practice today’s draft').click();
+    await page.getByText('Start practice').click();
+    await pick.first().click();
+    await expect(offers).toHaveText(second);
+    await page.getByText('Official results', { exact: true }).click();
+    await expect(score).toHaveText(record);
+    await page.getByRole('link', { name: 'Classic Draft' }).click();
+    await expect(offers).toHaveText(classic);
+    expect(events.filter((x) => x === 'daily_season')).toHaveLength(1);
+    expect(events).toContain('practice_pick');
+  });
+
+if (sim2)
+  test('an open Daily tab switches to the next Eastern challenge', async ({
+    page,
+  }) => {
+    let visits = 0;
+    await page.route('**/daily', (route) => {
+      visits++;
+      return route.fulfill({
+        json: {
+          id: visits,
+          year: visits === 1 ? 2010 : 2012,
+          now: 100,
+          reset: visits === 1 ? 3100 : 86400100,
+          seed: String(visits),
+          season: '8',
+        },
+      });
+    });
+    await page.goto('/#daily');
+    await expect(page.getByRole('heading', { name: /Daily #1/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Daily #2/ })).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(page.getByText('Play today’s challenge')).toBeEnabled();
   });

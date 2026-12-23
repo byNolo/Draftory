@@ -56,7 +56,15 @@ export function drawCard(canvas: HTMLCanvasElement, result: ShareResult) {
   c.fill(new Path2D('M16 32h8l-4 4Z'));
   c.restore();
   text('Draftory', 109, 56, 40, cream, 800);
-  text(result.year + ' MLB   /   162 GAMES', 918, 57, 24, cream, 700, 'right');
+  text(
+    result.year + ' MLB   /   ' + (result.daily?.title ?? '162 GAMES'),
+    918,
+    57,
+    result.daily ? 20 : 24,
+    cream,
+    700,
+    'right',
+  );
   box(44, 108, 872, 2, '#47695b');
   text(result.record, 40, 191, 106, cream, 800, 'left', 416);
   text(result.label, 46, 272, 30, gold, 700, 'left', 418);

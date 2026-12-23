@@ -1,0 +1,61 @@
+.game .modes,
+.daily-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.game .modes {
+  gap: 0;
+  width: fit-content;
+  border-radius: 30px;
+  background: #e7e8dc;
+  padding: 4px;
+}
+.game .modes a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #244237;
+  text-decoration: none;
+}
+.game .modes a[aria-current] {
+  background: #203e35;
+  color: #fffdf4;
+}
+.daily-strip {
+  justify-content: space-between;
+  font-size: 15px;
+  color: #964324;
+  font-weight: 700;
+}
+.reset-time {
+  font-variant-numeric: tabular-nums;
+  color: #4e6057;
+  font-weight: 500;
+}
+.daily-records {
+  margin: 16px 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.daily-records summary {
+  font-weight: 700;
+}
+.game .daily-start {
+  margin-top: 20px;
+}
+@media (max-width: 450px) {
+  .game .modes a {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .daily-strip {
+    gap: 4px;
+  }
+}

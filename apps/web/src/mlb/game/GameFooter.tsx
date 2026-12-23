@@ -45,8 +45,8 @@ function Privacy() {
     <Panel title="Privacy & analytics">
       <p>
         Your draft stays in this browser. We count drafts, picks reached, wins,
-        repeat simulations and share panel opens by MLB year. We exclude player
-        IDs, lineups and draft codes.
+        repeat simulations and share panel opens by MLB year, mode and daily
+        challenge number. We exclude player IDs, lineups and draft codes.
       </p>
       <label>
         Allow gameplay analytics

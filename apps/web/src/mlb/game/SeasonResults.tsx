@@ -16,8 +16,10 @@ export default function SeasonResults({
   order,
   history,
   previous,
+  daily,
   onRedraft,
 }: {
+  daily?: { title: string; practice: boolean; streak: number };
   previous?: Attempt;
   onRedraft: () => void;
   result: SeasonSuccess & {
@@ -115,7 +117,14 @@ export default function SeasonResults({
         </p>
         <ShareSeason
           key={s.seed}
-          result={shareResult(engine.catalog.year, s, b, rows)}
+          result={shareResult(
+            engine.catalog.year,
+            s,
+            b,
+            rows,
+            daily,
+            result.dashboard?.games,
+          )}
         />
       </div>
       <PlayerResults
@@ -124,34 +133,37 @@ export default function SeasonResults({
         batting={b}
         year={engine.catalog.year}
       />
-      <div className="rematch">
-        <div>
-          {previous ? (
-            <>
-              <strong>
-                Previous record {previous.wins}–{162 - previous.wins}
-              </strong>
-              <div>
-                Run differential {previous.differential} → {s.runDifferential} ·{' '}
-                {
-                  draft.history.filter(
-                    (p, i) => p.playerId !== previous.picks[i],
-                  ).length
-                }{' '}
-                of 9 picks changed
-              </div>
-            </>
-          ) : (
-            <>
-              <strong>Think you can beat {s.wins} wins?</strong>
-              <div>Try different picks on the same challenge.</div>
-            </>
-          )}
+      {!daily && (
+        <div className="rematch">
+          <div>
+            {previous ? (
+              <>
+                <strong>
+                  Previous record {previous.wins}–{162 - previous.wins}
+                </strong>
+                <div>
+                  Run differential {previous.differential} → {s.runDifferential}{' '}
+                  ·{' '}
+                  {
+                    draft.history.filter(
+                      (p, i) => p.playerId !== previous.picks[i],
+                    ).length
+                  }{' '}
+                  of 9 picks changed
+                </div>
+              </>
+            ) : (
+              <>
+                <strong>Think you can beat {s.wins} wins?</strong>
+                <div>Try different picks on the same challenge.</div>
+              </>
+            )}
+          </div>
+          <button className="primary" onClick={onRedraft}>
+            Redraft this challenge
+          </button>
         </div>
-        <button className="primary" onClick={onRedraft}>
-          Redraft this challenge
-        </button>
-      </div>
+      )}
       {result.dashboard && (
         <SeasonDashboard
           key={s.seed}

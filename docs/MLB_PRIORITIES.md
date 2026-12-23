@@ -27,9 +27,11 @@ The [Phase 5 audit](PHASE5_BALANCE.md) supports keeping the 65-credit cap and th
 
 [Phase 7.5](MLB_ANALYTICS.md) adds gameplay counts, browser opt-out and a Discord feedback link. Verify the free plan before enabling collection.
 
+[Phase 8 Daily Draft Challenge](MLB_BETA.md#daily-draft-challenge) adds shared offers, official results, streaks, practice and spoiler-free sharing.
+
 ## Proposed order
 
-1. **Daily draft challenge.** Give friends the same set of draft choices.
+1. **Career history and personal records.** Extend the local record beyond Daily.
 2. **Additional historical decades.** Require reliable coverage and a balance check for each new edition.
 3. **Individual pitchers and bullpens.** Revisit after playtesting the simpler team pitching model.
 

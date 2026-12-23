@@ -144,7 +144,9 @@ const groups = [
   ],
 ] as const;
 
-export default function SimulationStatus() {
+export default function SimulationStatus({
+  back = '#',
+}: { back?: string } = {}) {
   const [filter, setFilter] = useState(-1);
   useEffect(() => {
     const old = document.title;
@@ -208,7 +210,7 @@ export default function SimulationStatus() {
           </section>
         ) : null;
       })}
-      <a className="guide-return" href="#">
+      <a className="guide-return" href={back}>
         ← Back to game
       </a>
     </main>

@@ -26,11 +26,7 @@ export function toggleMetrics(enable: boolean) {
   }
 }
 
-export function count(
-  event: 'start' | 'pick' | 'season' | 'repeat' | 'share',
-  year: number,
-  value = 0,
-) {
+export function count(event: string, year: number, value = 0) {
   if (import.meta.env.MODE !== 'simulation2' || !allowed()) return;
   void fetch('/events', {
     method: 'POST',
@@ -45,12 +41,13 @@ export function count(
 }
 
 // 0–9 are draft milestones. 10 means this draft has produced a result.
-export function milestones() {
+export function milestones(prefix = '') {
+  const key = prefix + progress;
   let stage = 0;
   function advance(next: number) {
     stage = next;
     try {
-      localStorage.setItem(progress, String(stage));
+      localStorage.setItem(key, String(stage));
     } catch {
       /* In-memory only */
     }
@@ -59,7 +56,7 @@ export function milestones() {
     restore(picks: number) {
       stage = picks;
       try {
-        const saved = Number(localStorage.getItem(progress));
+        const saved = Number(localStorage.getItem(key));
         if (Number.isInteger(saved) && saved > stage && saved <= 10)
           stage = saved;
       } catch {
@@ -68,16 +65,16 @@ export function milestones() {
     },
     start(year: number) {
       advance(0);
-      count('start', year);
+      count(prefix + 'start', year);
     },
     pick(year: number, picks: number) {
       if (picks > stage) {
         advance(picks);
-        count('pick', year, picks);
+        count(prefix + 'pick', year, picks);
       }
     },
     season(year: number, wins: number) {
-      count(stage === 10 ? 'repeat' : 'season', year, wins);
+      count(prefix + (stage === 10 ? 'repeat' : 'season'), year, wins);
       advance(10);
     },
   };

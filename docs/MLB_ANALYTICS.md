@@ -28,3 +28,20 @@ These are event totals. Drafts can cross reporting windows. Restores, multiple t
 ## Privacy
 
 Privacy & analytics in the footer turns reporting off for this browser. Global Privacy Control, Do Not Track or inaccessible storage also suppress reporting. The draft progress number stays local to prevent duplicate milestone counts. No cookies, referrer, draft IDs, player names or message text are sent in the event request. Cloudflare still handles normal network metadata. The Worker writes only the validated event, year and number. No public reports or read credentials are bundled.
+
+## Daily Challenge
+
+Existing Classic queries keep the original event names. For official Daily activity use `daily_start`, `daily_pick`, `daily_season` and `daily_share`. Practice events use the `practice_` prefix. The Worker adds the current Eastern challenge number in `double3`. As with Classic, `double1` is MLB year and `double2` is pick number or wins. Keep practice out of official results.
+
+For a Cloudflare Top List panel showing average official wins per challenge, use the dashboard time picker and this query.
+
+```sql
+SELECT format('Daily #{}', toUInt32(double3)), round(avg(double2), 2)
+FROM events.analyticsEngine.draftory_mlb_v1
+WHERE {{filters}} AND blob1 = 'daily_season'
+GROUP BY double3
+ORDER BY double3 DESC
+LIMIT 26
+```
+
+The beta counts attempts per browser and accepts client events. These numbers support game tuning only. No leaderboard or unique-player tracking is provided.

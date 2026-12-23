@@ -66,8 +66,53 @@ const decades = [
   start,
   years: playableYears.filter((y) => y >= start && y < start + 10),
 }));
+import { DailySession } from './daily';
+import { type Daily, records, finish } from './daily-record';
+import type { ReactNode } from 'react';
 export default function MLBGame() {
-  const [year, setYear] = useState(playableYears[0]);
+  const [daily, setDaily] = useState(sim2 && location.hash === '#daily');
+  useEffect(() => {
+    function navigate() {
+      if (!location.hash || location.hash === '#daily')
+        setDaily(sim2 && location.hash === '#daily');
+    }
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+  if (!daily) return <Game />;
+  return (
+    <DailySession>
+      {(day, practice, timer, toggle) => (
+        <Game
+          key={day.id + String(practice)}
+          day={day}
+          practice={practice}
+          timer={timer}
+          toggle={toggle}
+        />
+      )}
+    </DailySession>
+  );
+}
+function Game({
+  day,
+  practice = false,
+  timer,
+  toggle,
+}: {
+  day?: Daily;
+  practice?: boolean;
+  timer?: ReactNode;
+  toggle?: () => void;
+}) {
+  const [initial] = useState(records);
+  const official = day && !practice;
+  const saveKey = day ? 'draftory.daily.draft' : SAVE_KEY;
+  const dailyTitle = day
+    ? 'Daily #' + day.id + (practice ? ' · Practice' : '')
+    : '';
+
+  const [year, setYear] = useState(day?.year ?? playableYears[0]);
   const activeYears = decades.find((d) => d.years.includes(year))!.years;
   const api = useMemo(() => new BrowserPlayerData(year), [year]);
   const pilot = useMemo(
@@ -79,6 +124,7 @@ export default function MLBGame() {
   );
   const [previous, setPrevious] = useState(readPrevious);
   function remember(attempt?: Attempt) {
+    if (day) return;
     setPrevious(attempt);
     try {
       if (attempt) localStorage.setItem(PREVIOUS_KEY, JSON.stringify(attempt));
@@ -132,7 +178,9 @@ export default function MLBGame() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
-  const [metrics] = useState(milestones);
+  const [metrics] = useState(() =>
+    milestones(day ? (practice ? 'practice_' : 'daily_') : ''),
+  );
   const revision = useRef(0);
   const operation = useRef(false);
   const [restored, setRestored] = useState(false);
@@ -146,9 +194,25 @@ export default function MLBGame() {
       let discard = true;
       let ready = true;
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        if (practice) return;
+        if (day) {
+          try {
+            localStorage.setItem('draftory.daily.check', '1');
+            localStorage.removeItem('draftory.daily.check');
+          } catch {
+            ready = false;
+            setError(
+              'Allow browser storage to save your daily score, or play Classic.',
+            );
+            return;
+          }
+        }
+        const locked = day && initial.id === day.id;
+        const raw = locked ? initial.game : localStorage.getItem(saveKey);
+        if (day && !locked && raw && JSON.parse(raw).seed !== day.seed) return;
         if (!raw) {
           if (
+            !day &&
             sim2 &&
             (localStorage.getItem('draftory.mlb.game.v1') ||
               localStorage.getItem('draftory.mlb.sim2.v1'))
@@ -161,6 +225,16 @@ export default function MLBGame() {
         const saved = parseSave(raw);
         discard = false;
         const next = new DraftEngine(await loadCatalog(saved.year));
+        if (day) {
+          if (
+            saved.year !== day.year ||
+            saved.seed !== day.seed ||
+            saved.seasonSeed !== day.season
+          )
+            throw Error();
+          next.dailyBoard(day.seed);
+        }
+
         discard = true;
         const state = restoreSave(next, saved);
         if (!active) return;
@@ -174,7 +248,8 @@ export default function MLBGame() {
         setDefenseEnabled(
           import.meta.env.MODE === 'diagnostics' && saved.defenseEnabled,
         );
-        setNotice('Draft restored.');
+        if (locked) setResult(initial.result as NonNullable<typeof result>);
+        else setNotice('Draft restored.');
       } catch {
         if (!active) return;
         if (!discard) {
@@ -186,7 +261,7 @@ export default function MLBGame() {
         }
         setNotice('A saved game could not be restored. Start a new draft.');
         try {
-          localStorage.removeItem(SAVE_KEY);
+          localStorage.removeItem(saveKey);
         } catch {
           /* Storage may be disabled. */
         }
@@ -198,14 +273,14 @@ export default function MLBGame() {
     return () => {
       active = false;
     };
-  }, [metrics]);
+  }, [metrics, day, practice, saveKey, initial]);
   useEffect(() => {
-    if (!restored) return;
+    if (!restored || practice) return;
     try {
       if (isSeasonSeed(seasonSeed)) savedSeasonSeed.current = seasonSeed;
       if (engine && draft)
         localStorage.setItem(
-          SAVE_KEY,
+          saveKey,
           JSON.stringify(
             saveGame(
               engine,
@@ -216,7 +291,7 @@ export default function MLBGame() {
             ),
           ),
         );
-      else localStorage.removeItem(SAVE_KEY);
+      else localStorage.removeItem(saveKey);
     } catch {
       queueMicrotask(() =>
         setNotice(
@@ -224,7 +299,16 @@ export default function MLBGame() {
         ),
       );
     }
-  }, [restored, engine, draft, battingOrder, seasonSeed, defenseEnabled]);
+  }, [
+    restored,
+    engine,
+    draft,
+    battingOrder,
+    seasonSeed,
+    defenseEnabled,
+    practice,
+    saveKey,
+  ]);
   useEffect(
     () => () => {
       revision.current++;
@@ -286,6 +370,11 @@ export default function MLBGame() {
     setResult(undefined);
     try {
       const next = engine ?? new DraftEngine(await loadCatalog(year));
+      if (day) {
+        chosenSeed = day.seed;
+        chosenSeasonSeed = day.season;
+        next.dailyBoard(day.seed);
+      }
       const state = next.start(chosenSeed);
       if (token !== revision.current) return;
       metrics.start(year);
@@ -422,11 +511,7 @@ export default function MLBGame() {
         )
       )
         throw new Error('The season returned an incomplete batting result.');
-      setRevealing(
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      );
-      metrics.season(year, value.summary.wins);
-      setResult({
+      const finished = {
         ...value,
         battingOrder: order,
         errorAvoidance: defenseEnabled,
@@ -453,7 +538,26 @@ export default function MLBGame() {
             }
           : {}),
         endToEndMs: performance.now() - started,
-      });
+      };
+      if (day && official) {
+        const current: Daily = await fetch('/daily', {
+          cache: 'no-store',
+        }).then((r) => r.json());
+        if (token !== revision.current) return;
+        if (current.id !== day.id)
+          throw Error('Today’s challenge has changed. Reload to play.');
+        finish(
+          day,
+          JSON.stringify(saveGame(engine, draft, order, nextSeed, false)),
+          finished,
+          value.summary.wins,
+        );
+      }
+      setRevealing(
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      );
+      metrics.season(year, value.summary.wins);
+      setResult(finished);
       setSeasonSeed(nextSeed);
       setNotice('Season complete.');
     } catch (e) {
@@ -499,6 +603,8 @@ export default function MLBGame() {
     a.click();
     URL.revokeObjectURL(url);
   }
+  const last = day && result ? records() : initial;
+  const streak = day && last.id >= day.id - 1 ? last.streak : 0;
   const target = draft ? openPositions(draft)[0] : undefined;
   const field =
     engine && draft ? (
@@ -532,7 +638,7 @@ export default function MLBGame() {
           <a
             id="guide-link"
             className="guide-link"
-            href={guide ? '#' : '#simulation-status'}
+            href={guide ? (day ? '#daily' : '#') : '#simulation-status'}
           >
             {guide ? '← Back to game' : 'Simulation status'}
           </a>
@@ -542,8 +648,48 @@ export default function MLBGame() {
           </span>
         )}
       </header>
-      {guide && <SimulationStatus />}
-      <main hidden={guide} ref={title} aria-busy={busy || !restored}>
+      {guide && <SimulationStatus back={day ? '#daily' : '#'} />}
+      {sim2 && !guide && (
+        <nav className="modes" aria-label="Draft mode">
+          <a href="#" aria-current={!day ? 'page' : undefined}>
+            Classic Draft
+          </a>
+          <a href="#daily" aria-current={day ? 'page' : undefined}>
+            Daily Challenge
+          </a>
+        </nav>
+      )}
+      {day && draft && !guide && (
+        <div className="daily-strip">
+          <strong>
+            {dailyTitle} · {year} MLB
+          </strong>
+          {timer}
+        </div>
+      )}
+      <main
+        onClick={
+          day
+            ? (event) => {
+                // Keep #daily on refresh after jumping to a section of the scorecard.
+                const link =
+                  event.target instanceof Element
+                    ? event.target.closest('a')
+                    : null;
+                if (link?.hash && link.hash !== '#daily') {
+                  const section = document.getElementById(link.hash.slice(1));
+                  if (section) {
+                    event.preventDefault();
+                    section.scrollIntoView();
+                  }
+                }
+              }
+            : undefined
+        }
+        hidden={guide}
+        ref={title}
+        aria-busy={busy || !restored}
+      >
         <div
           className={`feedback${busy ? ' is-busy' : /unavailable|could not|restored|cancelled/i.test(notice) ? ' warning' : ''}`}
           aria-live="polite"
@@ -599,6 +745,37 @@ export default function MLBGame() {
             games={result.dashboard.games}
             onFinish={setRevealing}
           />
+        ) : day && !draft ? (
+          <section className="welcome">
+            <div className="welcome-copy">
+              <p className="kicker">
+                {practice
+                  ? 'Unofficial practice'
+                  : 'One official season · 65 credits'}
+              </p>
+              <h1>
+                {year} MLB
+                <br />
+                <em>Daily #{day.id}</em>
+              </h1>
+              <p className="intro">
+                Same offers for everyone. Undo picks freely.{' '}
+                {practice
+                  ? 'Your official score stays saved.'
+                  : 'Simulating locks your score in this browser.'}
+              </p>
+              <button
+                className="primary daily-start"
+                disabled={!restored || busy}
+                onClick={() => void start()}
+              >
+                {practice ? 'Start practice' : 'Play today’s challenge'}
+              </button>
+              {practice && <button onClick={toggle}>Official results</button>}
+              <p>{timer} · Midnight ET</p>
+            </div>
+            <Ballpark />
+          </section>
         ) : !draft ? (
           <section className="welcome">
             <div className="welcome-copy">
@@ -779,6 +956,9 @@ export default function MLBGame() {
               )}
               {result && (
                 <SeasonResults
+                  daily={
+                    day ? { title: dailyTitle, practice, streak } : undefined
+                  }
                   history={stats}
                   result={result}
                   engine={engine}
@@ -951,56 +1131,87 @@ export default function MLBGame() {
                     Undo last pick
                   </button>
                 )}
-                <button
-                  className={result ? 'primary' : undefined}
-                  aria-label="Start a new draft"
-                  disabled={busy}
-                  onClick={() => void start(differentSeed(draft.seed))}
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  {result ? 'Start a new draft' : 'New draft'}
-                </button>
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    remember();
-                    setDraft(undefined);
-                    setEngine(undefined);
-                    setResult(undefined);
-                    setError('');
-                    setNotice('');
-                    setSeed(randomSeed());
-                  }}
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <rect x="3" y="5" width="18" height="16" rx="3" />
-                    <path d="M7 3v4m10-4v4M3 10h18" />
-                  </svg>
-                  Change season
-                </button>
-                {result && (
+                {day ? (
+                  <>
+                    {result && (
+                      <button
+                        className="primary"
+                        onClick={practice ? () => void start() : toggle}
+                      >
+                        {practice ? 'Practice again' : 'Practice today’s draft'}
+                      </button>
+                    )}
+                    {practice && (
+                      <button onClick={toggle}>Official results</button>
+                    )}
+                    <a href="#">Play Classic</a>
+                  </>
+                ) : (
                   <>
                     <button
+                      className={result ? 'primary' : undefined}
+                      aria-label="Start a new draft"
                       disabled={busy}
-                      onClick={() => setResult(undefined)}
+                      onClick={() => void start(differentSeed(draft.seed))}
                     >
-                      Edit batting order
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      {result ? 'Start a new draft' : 'New draft'}
                     </button>
                     <button
                       disabled={busy}
-                      onClick={() =>
-                        void simulate(differentSeed(result.summary.seed))
-                      }
+                      onClick={() => {
+                        remember();
+                        setDraft(undefined);
+                        setEngine(undefined);
+                        setResult(undefined);
+                        setError('');
+                        setNotice('');
+                        setSeed(randomSeed());
+                      }}
                     >
-                      Simulate same team
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <rect x="3" y="5" width="18" height="16" rx="3" />
+                        <path d="M7 3v4m10-4v4M3 10h18" />
+                      </svg>
+                      Change season
                     </button>
+                    {result && (
+                      <>
+                        <button
+                          disabled={busy}
+                          onClick={() => setResult(undefined)}
+                        >
+                          Edit batting order
+                        </button>
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            void simulate(differentSeed(result.summary.seed))
+                          }
+                        >
+                          Simulate same team
+                        </button>
+                      </>
+                    )}
                   </>
                 )}
               </div>
             </>
           )
+        )}
+        {day && (!draft || result) && last.wins.length > 0 && (
+          <details className="daily-records">
+            <summary>{streak}-day streak · Daily records</summary>
+            {last.wins.length} completed · Best streak {last.best} · Best season{' '}
+            {Math.max(...last.wins)} wins · Average{' '}
+            {(last.wins.reduce((a, b) => a + b, 0) / last.wins.length).toFixed(
+              1,
+            )}{' '}
+            wins · {last.wins.filter((n) => n >= 82).length} winning ·{' '}
+            {last.wins.filter((n) => n >= 90).length} elite
+          </details>
         )}
         {import.meta.env.MODE === 'diagnostics' &&
           new URLSearchParams(location.search).has('playtest') && (

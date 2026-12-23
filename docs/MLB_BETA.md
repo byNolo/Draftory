@@ -69,3 +69,25 @@ The other two strategies choose the cheapest card or use all available rerolls e
 [SABR](https://sabr.org/lahman-database/) lists seasons through 2025. A December 2026 feasibility check used [Retrosheet parsed plays](https://www.retrosheet.org/downloads/plays.html) for regular-season games. On matching 2025 player/team keys, AB, H, HR, BB and SO agreed. There were 29 unmatched Angels team keys using ANA. Comparing distinct fielding games by player and position to Appearances found 19 count differences, none changing the ten-game threshold. Among 2026 batters with a plate appearance, 107 Retrosheet IDs lacked a matching entry in the pinned People file. Full stint and batting-count reconciliation is outstanding. Preserve missing data and use a separately verified source version before expanding the current 2000–2025 policy.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at [www.retrosheet.org](https://www.retrosheet.org/).
+
+## Daily Draft Challenge
+
+Classic opens by default. Open `#daily` on the current site to play Daily. The Worker returns a shared challenge and reset time from `GET /daily` without caching. Day 1 is December 22, 2026. Midnight in America/New_York starts a new challenge, including on 23- and 25-hour days. Each shuffled 26-day cycle uses every season from 2000 through 2025 once.
+
+Every round has three fixed cards. No player appears twice. Draft in position order and swap eligible players among filled positions. The game reserves the cheapest remaining picks and disables selections that leave too few credits. Undo remains available until simulation. No rerolls. Identical lineups and positions use identical simulation inputs. Different lineups can consume randomness differently.
+
+The first successful result locks locally. Return to Daily to reopen it or practice without changing your score. Official streaks count consecutive days completed regardless of wins. Only the latest result, draft progress and daily records live in this browser. Clearing storage or changing browsers can reset attempts. Practice progress is temporary. Classic keeps its own save.
+
+Share text hides picks and shows nine 18-game stretches. Green means a winning stretch, yellow means even and red means losing. The image includes the full team. Links use the current site and omit query parameters. A Daily link opens the challenge active when the recipient visits.
+
+### Balance check
+
+After building the beta and the release balance example, run `node scripts/check-daily.mjs` with Node 22. Each card must fit at least one lineup and 40–80% of all 19,683 combinations must fit the cap. The first rotation had 12,770–15,712 legal combinations per board. Three strategies each ran 260 seasons (26 boards × ten consecutive simulation seeds including the official seed).
+
+| Pick strategy             | Average wins | 82+ | 90+ |
+| ------------------------- | -----------: | --: | --: |
+| First available           |        77.62 |  64 |  13 |
+| Cheapest                  |        66.98 |   4 |   0 |
+| Most expensive affordable |        83.75 | 160 |  49 |
+
+These are automated strategies with default batting order. Actual player outcomes and individual challenge difficulty will vary.

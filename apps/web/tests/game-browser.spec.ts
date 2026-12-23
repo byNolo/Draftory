@@ -75,9 +75,12 @@ test('season dashboard reconciles games and opponent totals, filters, details an
   await expect(
     page.getByRole('img', { name: 'Cumulative wins across the season' }),
   ).toBeVisible();
-  await expect(
-    page.getByText('Your defense: neutral', { exact: false }),
-  ).toBeVisible();
+  const guide = page.getByText('How to read these results', { exact: true });
+  const defense = page.getByText('Your defense: neutral', { exact: false });
+  await guide.click();
+  await expect(defense).toBeVisible();
+  await guide.click();
+  await expect(defense).toBeHidden();
   const opponent = opponentPublication.opponents[0];
   await page
     .getByRole('combobox', { name: 'Opponent', exact: true })

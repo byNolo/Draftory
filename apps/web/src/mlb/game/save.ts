@@ -15,6 +15,7 @@ export const SAVE_KEY =
     ? 'draftory.mlb.sim2.rank.v1'
     : 'draftory.mlb.game.v1';
 export interface SavedGame {
+  awaitingReplacement?: boolean;
   schemaVersion: '1.0.0' | '1.1.0';
   layouts?: (Position[] | null)[];
   year: number;
@@ -42,6 +43,8 @@ export function parseSave(raw: string): SavedGame {
     (s.schemaVersion !== '1.0.0' && s.schemaVersion !== '1.1.0') ||
     !playableYears.includes(s.year) ||
     typeof s.catalogId !== 'string' ||
+    (s.awaitingReplacement !== undefined &&
+      typeof s.awaitingReplacement !== 'boolean') ||
     !isSeasonSeed(s.seed) ||
     BigInt(s.seed) > 4294967295n ||
     !isSeasonSeed(s.seasonSeed) ||

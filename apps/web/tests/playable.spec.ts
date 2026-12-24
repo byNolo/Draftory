@@ -63,13 +63,10 @@ test('real historical draft, restore, order, WASM season, replay and reset witho
   const picks = page.getByRole('button', { name: /^Draft / });
   await expect(picks.first()).toBeEnabled();
   await expect(page.locator('.offer').first()).toContainText('historical PA');
-  const name = await picks.first().textContent();
   await picks.first().click();
-  await page
-    .getByRole('button', { name: 'Undo last pick', exact: true })
-    .click();
-  await expect(picks.first()).toHaveText(name!);
-  await picks.first().click();
+  await expect(
+    page.getByRole('button', { name: 'Undo last pick' }),
+  ).toHaveCount(0);
   await page.reload();
   await expect(page.getByLabel('Your lineup', { exact: true })).toContainText(
     '1 / 9',

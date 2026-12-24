@@ -8,13 +8,13 @@ Ship one free, mobile-friendly game at one URL. **Pick a year, draft nine hitter
 
 ## What changes for a player
 
-| Moment         | What the player sees and can do                                                                                                                                                                                                     |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Open           | Resume the local draft or start fresh. Default new games to the newest verified year. Show the budget, nine positions and goal next to one start button. Keep seed controls collapsed.                                              |
-| Pick           | Compare up to three players at the same position. Surface team, season, price, credits left after picking, open slots, OBP, power and sample size. Give stat abbreviations plain-language help. Keep three shared rerolls and undo. |
-| Set the lineup | See all nine hitters, adjust batting order or play immediately. Explain that everyone plays the full season, pitching is standardized and opponents use fixed lineups.                                                              |
-| Finish         | Lead with the record, goal, runs for and against, and one concrete highlight from the game log. Keep the full batting table, game details and opponent splits below.                                                                |
-| Try again      | Lead with **Redraft this challenge**. Keep both seeds and show previous vs new record, run differential and changed picks. Label fresh randomness separately. Offer a new draft or year.                                            |
+| Moment         | What the player sees and can do                                                                                                                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open           | Resume the local draft or start fresh. Default new games to the newest verified year. Show the budget, nine positions and goal next to one start button. Keep seed controls collapsed.                                                              |
+| Pick           | Compare up to three players at the same position. Surface team, season, price, credits left after picking, open slots, OBP, power and sample size. Give stat abbreviations plain-language help. Keep three shared rerolls. Classic picks are final. |
+| Set the lineup | See all nine hitters, adjust batting order or play immediately. Explain that everyone plays the full season, pitching is standardized and opponents use fixed lineups.                                                                              |
+| Finish         | Lead with the record, goal, runs for and against, and one concrete highlight from the game log. Keep the full batting table, game details and opponent splits below.                                                                                |
+| Try again      | Lead with **Redraft this challenge**. Keep both seeds and show previous vs new record, run differential and changed picks. Label fresh randomness separately. Offer a new draft or year.                                                            |
 
 **Test a winning season (82+ wins) as the first goal and 90 as the stretch.** A tie at 81–81 falls one win short. Keep a single difficulty and the existing simulation. Show the last comparable attempt on this device only. Compare only matching edition, rules, model settings and seeds. Different picks can change later offers and simulated events. Describe what changed without claiming one hitter caused the win difference.
 

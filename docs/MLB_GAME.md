@@ -102,8 +102,7 @@ validates the batting order. Corrupt/incompatible saves recover to a new game;
 temporary catalog-loading errors retain the save for retry. If browser storage
 is disabled, play continues in the current tab. Completed results are not stored:
 simulate the restored seed to reproduce them. No historical dataset is stored in
-the save. **Undo last pick** replays the preceding round, preserving earlier picks,
-its rerolls and the refunded budget so a replacement can be selected.
+the save. Classic picks are final. **Undo last pick** in Daily restores the previous offers and budget. Official drafts require a replacement before another undo, even after a reload. Practice allows consecutive undos.
 Local diagnostic exports include the current order and the result's order snapshot.
 
 Controls have accessible player-specific names, 48px targets, native keyboard

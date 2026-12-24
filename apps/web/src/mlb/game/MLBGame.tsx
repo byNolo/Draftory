@@ -137,6 +137,7 @@ function Game({
     }
   }
   const [engine, setEngine] = useState<DraftEngine>();
+  const [awaitingReplacement, setAwaitingReplacement] = useState(false);
   const [draft, setDraft] = useState<DraftState>();
   const [stats, setStats] = useState<Record<string, HistoricalBatting>>({});
   const [battingOrder, setBattingOrder] = useState<BattingOrder>([]);
@@ -248,6 +249,7 @@ function Game({
         setEngine(next);
         metrics.restore(state.draft.history.length);
         setDraft(state.draft);
+        setAwaitingReplacement(saved.awaitingReplacement === true);
         setBattingOrder(state.order);
         setSeed(saved.seed);
         setSeasonSeed(saved.seasonSeed);
@@ -287,15 +289,16 @@ function Game({
       if (engine && draft)
         localStorage.setItem(
           saveKey,
-          JSON.stringify(
-            saveGame(
+          JSON.stringify({
+            ...saveGame(
               engine,
               draft,
               battingOrder,
               savedSeasonSeed.current,
               defenseEnabled,
             ),
-          ),
+            ...(awaitingReplacement ? { awaitingReplacement: true } : {}),
+          }),
         );
       else localStorage.removeItem(saveKey);
     } catch {
@@ -307,6 +310,7 @@ function Game({
     }
   }, [
     restored,
+    awaitingReplacement,
     engine,
     draft,
     battingOrder,
@@ -391,6 +395,7 @@ function Game({
       remember(compare);
       setEngine(next);
       setDraft(state);
+      setAwaitingReplacement(false);
       setBattingOrder([]);
       if (!compare) setDefenseEnabled(false);
       setStats({});
@@ -424,6 +429,7 @@ function Game({
         `${engine.player(id).name} selected at ${position} for ${engine.player(id).price} credits.`,
       );
       metrics.pick(year, next.history.length);
+      setAwaitingReplacement(false);
       setDraft(next);
       if (next.status === 'complete')
         setBattingOrder(defaultBattingOrder(next));
@@ -819,10 +825,10 @@ function Game({
                 <em>Daily #{day.id}</em>
               </h1>
               <p className="intro">
-                Same offers for everyone. Undo picks freely.{' '}
+                Same offers for everyone.{' '}
                 {practice
-                  ? 'Your official score stays saved.'
-                  : 'Simulating locks your score in this browser.'}
+                  ? 'Undo freely. Your official score stays saved.'
+                  : 'Only your latest pick can be undone. Simulating locks your score.'}
               </p>
               <button
                 className="primary daily-start"
@@ -1172,25 +1178,29 @@ function Game({
                 aria-label={result ? 'Play again' : 'Draft actions'}
               >
                 {result && <h3>Play again</h3>}
-                {!result && draft.history.length > 0 && (
-                  <button
-                    className="undo-pick"
-                    disabled={busy}
-                    onClick={() => {
-                      setDraft(undoPick(engine, draft));
-                      setBattingOrder([]);
-                      setResult(undefined);
-                      setNotice(
-                        'Last pick removed. Choose a replacement from that round.',
-                      );
-                    }}
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M9 5 3 11l6 6M3 11h11a7 7 0 0 1 7 7" />
-                    </svg>
-                    Undo last pick
-                  </button>
-                )}
+                {day &&
+                  !result &&
+                  draft.history.length > 0 &&
+                  !awaitingReplacement && (
+                    <button
+                      className="undo-pick"
+                      disabled={busy}
+                      onClick={() => {
+                        setDraft(undoPick(engine, draft));
+                        setAwaitingReplacement(!practice);
+                        setBattingOrder([]);
+                        setResult(undefined);
+                        setNotice(
+                          'Last pick removed. Choose a replacement from that round.',
+                        );
+                      }}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M9 5 3 11l6 6M3 11h11a7 7 0 0 1 7 7" />
+                      </svg>
+                      Undo last pick
+                    </button>
+                  )}
                 {day ? (
                   <>
                     {result && (

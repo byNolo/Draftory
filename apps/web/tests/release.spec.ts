@@ -202,8 +202,7 @@ if (sim2)
     await page.getByText('Start your draft').click();
     const pick = page.locator('.pick-button').first();
     await pick.click();
-    await page.locator('.undo-pick').click();
-    await pick.click();
+    await expect(page.locator('.undo-pick')).toHaveCount(0);
     await page.getByRole('button', { name: 'Privacy & analytics' }).click();
     await page.getByLabel('Allow gameplay analytics').uncheck();
     await page.reload();
@@ -461,9 +460,12 @@ test('assign a second catcher at DH, swap, refresh and keep batting order', asyn
   await expect(page.locator('.offer h2')).toHaveText(cards);
   await page.reload();
   await expect(at('DH')).toHaveAttribute('title', second!);
-  await page.getByText('Undo last pick').click();
+  await expect(page.locator('.undo-pick')).toHaveCount(0);
+  await at('DH').click();
+  await at('C').click();
   await expect(at('DH')).toHaveAttribute('title', name);
-  for (let i = 1; i < 9; i++) await pick.click();
+  for (let i = 2; i < 9; i++) await pick.click();
+  await expect(page.locator('.undo-pick')).toHaveCount(0);
   const order = page.getByRole('list', { name: 'Batting order' });
   await order
     .getByRole('button', { name: /^Move .* down$/ })
@@ -648,6 +650,18 @@ if (sim2)
     await page.reload();
     await expect(offers).toHaveCount(3);
     const second = await offers.allTextContents();
+    const undo = page.locator('.undo-pick');
+    await pick.first().click();
+    await undo.click();
+    await expect(offers).toHaveText(second);
+    await expect(undo).toHaveCount(0);
+    await page.reload();
+    await expect(offers).toHaveText(second);
+    await expect(undo).toHaveCount(0);
+    await pick.last().click();
+    await undo.click();
+    await expect(offers).toHaveText(second);
+    await expect(undo).toHaveCount(0);
     await expect(page.locator('.reroll-button')).toHaveCount(0);
     await expect(page.getByText('Start practice')).toHaveCount(0);
     for (let n = 1; n < 9; n++) await pick.first().click();
@@ -683,6 +697,11 @@ if (sim2)
     await page.getByText('Start practice').click();
     await pick.first().click();
     await expect(offers).toHaveText(second);
+    await pick.first().click();
+    await undo.click();
+    await undo.click();
+    await expect(undo).toHaveCount(0);
+    await expect(page.locator('h1')).toHaveText('Who’s your C?');
     await page.getByText('Official results', { exact: true }).click();
     await expect(score).toHaveText(record);
     await page.getByRole('link', { name: 'Classic Draft' }).click();
